@@ -4,20 +4,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { localizedPath } from "@/lib/i18n/request-locale";
-import { toPolygon } from "@/lib/maps/geo";
+import { parseBoundaryInput } from "@/lib/maps/boundary";
 import { setFieldBoundary } from "@/modules/fields";
 import { getActiveMembershipContext } from "@/modules/organizations";
-
-function parseBoundary(value: FormDataEntryValue | null) {
-  if (typeof value !== "string" || value === "" || value.length > 20_000) {
-    return null;
-  }
-  try {
-    return toPolygon(JSON.parse(value));
-  } catch {
-    return null;
-  }
-}
 
 // Saves a drawn boundary (ADR 0025). The field id is bound by the page; RLS
 // decides whether the caller may edit that field, and the database checks
@@ -31,7 +20,7 @@ export async function saveBoundaryAction(fieldId: string, formData: FormData) {
   if (!id.success) {
     redirect(await localizedPath("/dashboard"));
   }
-  const boundary = parseBoundary(formData.get("boundary"));
+  const boundary = parseBoundaryInput(formData.get("boundary"));
   if (!boundary) {
     redirect(await localizedPath(`/dashboard/fields/${id.data}/boundary?error=invalid`));
   }

@@ -144,8 +144,9 @@ sign-in may be added for staff if required. Application data must
 not depend on provider-specific user identifiers beyond the stable
 profiles.id relationship. Keep provider-specific logic inside the
 auth integration module.
-• Maps: MapLibre with OpenStreetMap-compatible tiles. No paid map
-provider in the MVP.
+• Maps: MapLibre with OpenStreetMap-compatible tiles, plus Esri World
+Imagery satellite tiles on its free tier (ADR 0027). No paid map plan
+in the MVP.
 
 Do not add FastAPI, Redis, Celery, Kubernetes, Kafka, or additional
 services before a concrete requirement exists. Do not assume a

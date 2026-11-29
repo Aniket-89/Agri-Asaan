@@ -261,7 +261,7 @@ function JobCard({
           <div className="p-2 pt-0">
             <FieldMap
               label={t.maps.jobFields}
-              labels={{ loading: t.maps.loading, failed: t.maps.failed }}
+              labels={t.maps}
               pins={job.fields.map((field) => ({
                 id: field.fieldId,
                 label: field.fieldName,

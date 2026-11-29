@@ -218,7 +218,7 @@ async function FarmerDetailContent({
           {fields.length === 0 ? <p className="text-ink-muted">{t.fields.none}</p> : null}
           <FieldMap
             label={format(t.maps.farmerFields, { name: farmer.fullName })}
-            labels={{ loading: t.maps.loading, failed: t.maps.failed }}
+            labels={t.maps}
             pins={fields.map((field) => ({
               id: field.id,
               label: field.name,
@@ -264,6 +264,7 @@ async function FarmerDetailContent({
             crops={crops}
             center={farmer.villageLocation}
             open={fields.length === 0}
+            locale={locale}
             t={t}
           />
         </div>

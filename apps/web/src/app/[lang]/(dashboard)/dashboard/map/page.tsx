@@ -112,7 +112,7 @@ async function FieldMapContent({
         <FieldMap
           heightClass="h-[28rem]"
           label={format(t.maps.overviewMap, { region: region.name })}
-          labels={{ loading: t.maps.loading, failed: t.maps.failed }}
+          labels={t.maps}
           pins={pins.map((pin) => ({
             ...pin,
             detail: format(t.maps.fieldDetail, {

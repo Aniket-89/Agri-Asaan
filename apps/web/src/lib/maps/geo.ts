@@ -68,6 +68,18 @@ export function pinBounds(pins: readonly MapPin[]): Bounds | null {
   ];
 }
 
+// The same box grown around its centre by `factor` on each side's span, so
+// a field shown in it leaves room for its surroundings: at 2, the field
+// spans about half the map's width and height, about a quarter of the map.
+export function widenBounds([[west, south], [east, north]]: Bounds, factor = 2): Bounds {
+  const growLng = ((east - west) * (factor - 1)) / 2;
+  const growLat = ((north - south) * (factor - 1)) / 2;
+  return [
+    [Math.max(west - growLng, -180), Math.max(south - growLat, -90)],
+    [Math.min(east + growLng, 180), Math.min(north + growLat, 90)],
+  ];
+}
+
 // Parses a coordinate typed into a form input; null when empty or invalid.
 export function parseCoordinate(value: string, limit: 90 | 180): number | null {
   if (value.trim() === "") {

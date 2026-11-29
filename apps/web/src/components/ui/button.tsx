@@ -1,36 +1,10 @@
+"use client";
+
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useFormStatus } from "react-dom";
+import { CircleNotchIcon } from "@phosphor-icons/react";
 
-export type ButtonVariant = "primary" | "accent" | "secondary" | "quiet" | "danger";
-export type ButtonSize = "md" | "sm";
-
-const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-white shadow-button hover:bg-brand-strong active:shadow-none",
-  // Sprout green with dark text, for the one call to action on a green surface.
-  accent: "bg-leaf text-forest shadow-soft hover:brightness-105 active:shadow-none",
-  secondary: "bg-surface text-ink shadow-soft hover:shadow-raised active:shadow-none",
-  quiet: "bg-transparent text-brand hover:bg-brand-soft",
-  danger: "bg-clay text-white shadow-soft hover:brightness-95 active:shadow-none",
-};
-
-const SIZES: Record<ButtonSize, string> = {
-  md: "min-h-12 px-5 text-base",
-  sm: "min-h-10 px-3.5 text-sm",
-};
-
-// Class string for anything that should look like a button (links too).
-export function buttonClass({
-  variant = "primary",
-  size = "md",
-  block = false,
-}: { variant?: ButtonVariant; size?: ButtonSize; block?: boolean } = {}): string {
-  return [
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition",
-    "disabled:pointer-events-none disabled:opacity-50",
-    VARIANTS[variant],
-    SIZES[size],
-    block ? "w-full" : "",
-  ].join(" ");
-}
+import { buttonClass, type ButtonSize, type ButtonVariant } from "./button-class";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -39,6 +13,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: ReactNode;
 };
 
+// A submit button shows a spinner and stops further taps while its form's
+// server action runs, so a slow connection does not send the form twice.
 export function Button({
   variant,
   size,
@@ -47,15 +23,28 @@ export function Button({
   className = "",
   children,
   type = "submit",
+  disabled,
   ...props
 }: ButtonProps) {
+  const { pending } = useFormStatus();
+  const busy = type === "submit" && pending;
   return (
     <button
       type={type}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       className={`${buttonClass({ variant, size, block })} ${className}`}
       {...props}
     >
-      {icon}
+      {busy ? (
+        <CircleNotchIcon
+          weight="bold"
+          className="size-5 shrink-0 motion-safe:animate-spin"
+          aria-hidden
+        />
+      ) : (
+        icon
+      )}
       {children}
     </button>
   );

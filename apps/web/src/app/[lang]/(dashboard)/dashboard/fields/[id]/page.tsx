@@ -319,6 +319,7 @@ function LayerPanel({
               }))}
               pin={pin}
               label={mapLabel}
+              basemapLabels={t.maps}
               fallback={
                 <IndexHeatmap
                   boundary={boundary}

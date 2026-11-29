@@ -5,8 +5,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-import { MAP_STYLE_URL, pinBounds, type MapPin, type PinTone } from "@/lib/maps/geo";
+import { MAP_STYLE_URL, pinBounds, widenBounds, type MapPin, type PinTone } from "@/lib/maps/geo";
 
+import { addBasemapToggle, type BasemapLabels } from "./basemap-toggle";
 import { loadMapLibre } from "./load-maplibre";
 
 const TONE_COLORS: Record<PinTone, string> = {
@@ -19,7 +20,7 @@ type Props = {
   pins: MapPin[];
   // Accessible name for the map region, e.g. "Map of Ramesh's fields".
   label: string;
-  labels: { loading: string; failed: string };
+  labels: { loading: string; failed: string } & BasemapLabels;
   heightClass?: string;
 };
 
@@ -28,6 +29,7 @@ type Props = {
 // which keeps list pages light on low-end phones. Coordinates stay visible
 // as text elsewhere on each page, so the map is never the only source.
 export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
+  const { satellite, streets } = labels;
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"waiting" | "loading" | "ready" | "failed">("waiting");
   // Re-create the map only when the pins actually change.
@@ -36,7 +38,9 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
   useEffect(() => {
     const element = container.current;
     const current: MapPin[] = JSON.parse(pinsKey);
-    const bounds = pinBounds(current);
+    const tight = pinBounds(current);
+    // Room around the fields, so they show in their surroundings.
+    const bounds = tight && widenBounds(tight);
     if (!element || !bounds) {
       return;
     }
@@ -54,12 +58,13 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
           container: element,
           style: MAP_STYLE_URL,
           bounds,
-          fitBoundsOptions: { padding: 48, maxZoom: 16 },
+          fitBoundsOptions: { padding: 24, maxZoom: 16 },
           attributionControl: { compact: true },
           // One finger scrolls the page; two fingers move the map.
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+        addBasemapToggle(map, "streets", { satellite, streets });
         const loadedMap = map;
         loadedMap.on("error", () => {
           if (!loadedMap.loaded()) {
@@ -125,7 +130,7 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
       observer.disconnect();
       map?.remove();
     };
-  }, [pinsKey]);
+  }, [pinsKey, satellite, streets]);
 
   if (pins.length === 0) {
     return null;

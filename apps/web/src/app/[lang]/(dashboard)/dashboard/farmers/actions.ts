@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { localizedPath } from "@/lib/i18n/request-locale";
+import { parseBoundaryInput } from "@/lib/maps/boundary";
 import {
   farmerInputSchema,
   farmerPlacementSchema,
@@ -62,10 +63,14 @@ export async function addFieldAction(formData: FormData) {
     redirect(await localizedPath(`${farmerPath}?error=invalid`));
   }
 
-  const result = await addField(context, parsed.data);
+  const result = await addField(context, parsed.data, parseBoundaryInput(formData.get("boundary")));
   redirect(
     await localizedPath(
-      result.ok ? `${farmerPath}?status=saved` : `${farmerPath}?error=${result.error}`
+      !result.ok
+        ? `${farmerPath}?error=${result.error}`
+        : result.boundaryError
+          ? `/dashboard/fields/${result.fieldId}/boundary?error=${result.boundaryError}&added=1`
+          : `${farmerPath}?status=saved`
     )
   );
 }

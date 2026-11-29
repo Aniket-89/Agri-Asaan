@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { localizedPath } from "@/lib/i18n/request-locale";
+import { parseBoundaryInput } from "@/lib/maps/boundary";
 import { getOwnFarmer } from "@/modules/bookings";
 import { addField, fieldInputSchema } from "@/modules/fields";
 import { getActiveMembershipContext } from "@/modules/organizations";
@@ -33,10 +34,14 @@ export async function addOwnFieldAction(formData: FormData) {
     redirect(await localizedPath(`${MY_FARM_PATH}?fieldError=invalid`));
   }
 
-  const result = await addField(context, parsed.data);
+  const result = await addField(context, parsed.data, parseBoundaryInput(formData.get("boundary")));
   redirect(
     await localizedPath(
-      result.ok ? `${MY_FARM_PATH}?status=fieldSaved` : `${MY_FARM_PATH}?fieldError=${result.error}`
+      !result.ok
+        ? `${MY_FARM_PATH}?fieldError=${result.error}`
+        : result.boundaryError
+          ? `/dashboard/fields/${result.fieldId}/boundary?error=${result.boundaryError}&added=1`
+          : `${MY_FARM_PATH}?status=fieldSaved`
     )
   );
 }

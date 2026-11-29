@@ -265,6 +265,8 @@ export const en = {
   },
   maps: {
     loading: "Loading map…",
+    satellite: "Satellite",
+    streets: "Map",
     failed: "The map couldn't load on this device. The coordinates are listed below.",
     farmerFields: "Map of {name}'s fields",
     bookingFields: "Map of this booking's fields",
@@ -409,6 +411,12 @@ export const en = {
     add: "Add a field",
     name: "Field name",
     crop: "Crop",
+    locationLegend: "Where is the field?",
+    modePin: "Drop a pin",
+    modeBoundary: "Draw boundary",
+    boundaryNote:
+      "The boundary is optional. With it, crop health from satellite images appears for this field. The field's pin goes in the middle of the boundary.",
+    finishBoundary: "Finish the boundary, or choose Drop a pin.",
     chooseCrop: "Choose a crop",
     area: "Area (acres)",
     latitude: "Latitude",
@@ -474,12 +482,14 @@ export const en = {
   },
   boundary: {
     title: "Boundary: {field}",
-    hint: "Tap each corner of the field, in order around the edge. Use two fingers to move the map.",
+    hint: "Tap each corner of the field, in order around the edge. Drag a corner to move it, or drag the small dot in the middle of a side to add a corner. Use two fingers to move the map.",
+    cornerHandle: "Corner {number}, drag to move",
+    addCorner: "Add a corner here",
     map: "Map for drawing the field boundary",
     corners: "{count} corners",
     area: "about {area} acres",
     recordedArea: "Recorded area {area} acres",
-    undo: "Undo corner",
+    undo: "Undo",
     clear: "Start again",
     save: "Save boundary",
     remove: "Remove boundary",
@@ -495,6 +505,8 @@ export const en = {
     },
     invalid:
       "The boundary couldn't be saved. It must be around the field's pin, and its edges must not cross.",
+    addedWithoutBoundary:
+      "The field was added, but its boundary couldn't be saved. It must be one shape whose edges don't cross. Adjust it and save again.",
     needsMap: "Drawing a boundary needs the map, which couldn't load on this device.",
   },
   payments: {

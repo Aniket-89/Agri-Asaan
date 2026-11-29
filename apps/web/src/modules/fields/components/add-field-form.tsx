@@ -1,11 +1,10 @@
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 
-import { PinPicker } from "@/components/maps/pin-picker";
-import { UseLocationButton } from "@/components/shared/use-location-button";
 import { Button, controlOnTintClass, Field } from "@/components/ui";
 import type { Dictionary } from "@/lib/i18n";
 
 import type { CropOption } from "../field.service";
+import { FieldLocationInput } from "./field-location-input";
 
 // "Add a field" for a farmer: used by staff on the farmer page and by the
 // farmer on their own page (ADR 0021). The database decides who may add.
@@ -16,6 +15,7 @@ export function AddFieldForm({
   crops,
   center,
   open,
+  locale,
   t,
 }: {
   action: (formData: FormData) => Promise<void>;
@@ -23,6 +23,7 @@ export function AddFieldForm({
   crops: CropOption[];
   center: { latitude: number; longitude: number } | null;
   open: boolean;
+  locale: string;
   t: Dictionary;
 }) {
   return (
@@ -61,49 +62,41 @@ export function AddFieldForm({
           />
         </Field>
         <div className="sm:col-span-2">
-          <PinPicker
-            latitudeName="latitude"
-            longitudeName="longitude"
+          <FieldLocationInput
             center={center}
-            label={t.maps.picker}
-            labels={{ hint: t.maps.pickHint, loading: t.maps.loading, failed: t.maps.failed }}
-          />
-        </div>
-        <div className="sm:col-span-2">
-          <UseLocationButton
-            latitudeName="latitude"
-            longitudeName="longitude"
+            locale={locale}
             labels={{
-              idle: t.fields.useMyLocation,
+              legend: t.fields.locationLegend,
+              modePin: t.fields.modePin,
+              modeBoundary: t.fields.modeBoundary,
+              boundaryNote: t.fields.boundaryNote,
+              finishBoundary: t.fields.finishBoundary,
+              picker: t.maps.picker,
+              pickHint: t.maps.pickHint,
+              failed: t.maps.failed,
+              latitude: t.fields.latitude,
+              longitude: t.fields.longitude,
+              useMyLocation: t.fields.useMyLocation,
               locating: t.fields.locating,
-              unavailable: t.fields.locationUnavailable,
+              locationUnavailable: t.fields.locationUnavailable,
+              editor: {
+                map: t.boundary.map,
+                hint: t.boundary.hint,
+                corners: t.boundary.corners,
+                area: t.boundary.area,
+                undo: t.boundary.undo,
+                clear: t.boundary.clear,
+                cornerHandle: t.boundary.cornerHandle,
+                addCorner: t.boundary.addCorner,
+                loading: t.maps.loading,
+                needsMap: t.boundary.needsMap,
+                problems: t.boundary.problems,
+                satellite: t.maps.satellite,
+                streets: t.maps.streets,
+              },
             }}
           />
         </div>
-        <Field label={t.fields.latitude}>
-          <input
-            name="latitude"
-            type="number"
-            inputMode="decimal"
-            step="0.000001"
-            min="-90"
-            max="90"
-            required
-            className={controlOnTintClass}
-          />
-        </Field>
-        <Field label={t.fields.longitude}>
-          <input
-            name="longitude"
-            type="number"
-            inputMode="decimal"
-            step="0.000001"
-            min="-180"
-            max="180"
-            required
-            className={controlOnTintClass}
-          />
-        </Field>
         <Button className="sm:col-span-2" block>
           {t.fields.submit}
         </Button>

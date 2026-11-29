@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 
-import { buttonClass } from "./button";
+import { buttonClass } from "./button-class";
 
 // A quiet "back to the list" link above a detail or form page.
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
