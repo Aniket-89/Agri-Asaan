@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -240,15 +241,24 @@ function JobCard({
                   {field.cropName}, {formatAcres(field.areaAcres, locale, t.bookings)}
                 </span>
               </span>
-              <a
-                className={buttonClass({ variant: "quiet", size: "sm" })}
-                href={mapHref(field.latitude, field.longitude)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <NavigationArrowIcon weight="fill" className="size-4" aria-hidden />
-                {t.jobs.openMap}
-              </a>
+              <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                <Link
+                  className={buttonClass({ variant: "quiet", size: "sm" })}
+                  href={withLocale(locale, `/dashboard/fields/${field.fieldId}/drone-survey`)}
+                >
+                  <DroneIcon weight="fill" className="size-4" aria-hidden />
+                  {t.droneSurvey.open}
+                </Link>
+                <a
+                  className={buttonClass({ variant: "quiet", size: "sm" })}
+                  href={mapHref(field.latitude, field.longitude)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <NavigationArrowIcon weight="fill" className="size-4" aria-hidden />
+                  {t.jobs.openMap}
+                </a>
+              </span>
             </li>
           ))}
         </ul>
