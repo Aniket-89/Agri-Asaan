@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { PolygonIcon, GlobeHemisphereEastIcon } from "@phosphor-icons/react/dist/ssr";
+import { CloudIcon, PolygonIcon, GlobeHemisphereEastIcon } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 
 import { StatusBanner } from "@/components/shared/status-banner";
@@ -27,6 +27,7 @@ import {
   healthStatus,
   indexColor,
   INDEX_KINDS,
+  INDEX_SCALES,
   listFieldHealth,
   loadPixelCells,
   STALE_AFTER_DAYS,
@@ -43,7 +44,11 @@ import {
 } from "@/modules/crop-monitoring/components/crop-health-card";
 import { CropHealthMap } from "@/modules/crop-monitoring/components/crop-health-map";
 import { IndexHeatmap, IndexLegend } from "@/modules/crop-monitoring/components/index-heatmap";
-import { TrendLine } from "@/modules/crop-monitoring/components/trend-line";
+import { ChangeText } from "@/modules/crop-monitoring/components/change-text";
+import { HealthZones } from "@/modules/crop-monitoring/components/health-zones";
+import { PassHistory } from "@/modules/crop-monitoring/components/pass-history";
+import { TrendChart } from "@/modules/crop-monitoring/components/trend-chart";
+import { passChanges, zoneShares } from "@/modules/crop-monitoring/pass-summary";
 import { canDrawBoundary, getField } from "@/modules/fields";
 import { getActiveMembershipContext } from "@/modules/organizations";
 
@@ -52,6 +57,9 @@ export const instant = false;
 const searchSchema = z.object({
   layer: z.enum(INDEX_KINDS).catch("ndvi"),
   status: z.enum(["boundarySaved", "boundaryRemoved"]).optional().catch(undefined),
+  // The pass to show (one of the recent clear passes); the latest otherwise.
+  pass: z.uuid().optional().catch(undefined),
+  clear: z.literal("1").optional().catch(undefined),
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -95,11 +103,29 @@ async function FieldHealthContent({
     : undefined;
   const latest = health?.latestClear ?? null;
   const newest = health?.observations[0] ?? null;
-  const [pixels, scanStatus] = await Promise.all([
-    latest ? loadPixelCells(context, latest) : null,
+  // Pixels of every recent clear pass: the selected one fills the map, the
+  // rest draw the history thumbnails. Fetched together, so one round trip.
+  const clearPasses = health?.observations.filter((pass) => pass.quality !== "cloudy") ?? [];
+  const [pixelList, scanStatus] = await Promise.all([
+    Promise.all(clearPasses.map((pass) => loadPixelCells(context, pass))),
     field.boundary && !latest ? getScanStatus(context, field.id) : null,
   ]);
+  const pixelsByPass = new Map(clearPasses.map((pass, index) => [pass.id, pixelList[index]]));
+  const selected = clearPasses.find((pass) => pass.id === search.pass) ?? latest;
   const layer = search.layer;
+  const hideCloudy = search.clear === "1";
+  // This page with some of its view settings changed; the rest are kept.
+  const viewHref = (change: { layer?: IndexKind; pass?: string | null; clear?: boolean }) => {
+    const query = new URLSearchParams({ layer: change.layer ?? layer });
+    const pass = change.pass === undefined ? search.pass : change.pass;
+    if (pass) {
+      query.set("pass", pass);
+    }
+    if (change.clear ?? hideCloudy) {
+      query.set("clear", "1");
+    }
+    return withLocale(locale, `/dashboard/fields/${field.id}?${query}`);
+  };
   const backHref =
     context.role === "farmer"
       ? withLocale(locale, "/dashboard")
@@ -170,7 +196,7 @@ async function FieldHealthContent({
           <SegmentedTabs
             label={c.layer}
             items={INDEX_KINDS.map((kind) => ({
-              href: withLocale(locale, `/dashboard/fields/${field.id}?layer=${kind}`),
+              href: viewHref({ layer: kind }),
               label: c.shortIndices[kind],
               active: kind === layer,
             }))}
@@ -180,66 +206,30 @@ async function FieldHealthContent({
             fieldName={field.name}
             boundary={field.boundary}
             pin={{ latitude: field.latitude, longitude: field.longitude }}
+            acres={field.areaAcres}
             layer={layer}
             health={health}
+            selected={selected ?? latest}
             latest={latest}
-            pixels={pixels}
+            pixels={pixelsByPass.get((selected ?? latest).id) ?? null}
             newest={newest}
+            latestHref={viewHref({ pass: null })}
             now={now}
             locale={locale}
             t={t}
           />
 
-          <Panel
-            title={c.passes}
-            icon={<GlobeHemisphereEastIcon weight="duotone" className="size-5" />}
-          >
-            <table className="w-full text-left text-sm">
-              <thead className="text-ink-muted">
-                <tr>
-                  <th scope="col" className="py-2 font-semibold">
-                    {c.passDate}
-                  </th>
-                  <th scope="col" className="py-2 font-semibold">
-                    {c.passQuality}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-semibold">
-                    {c.shortIndices[layer]}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {health.observations.map((observation) => {
-                  const value = observation.values[layer];
-                  return (
-                    <tr key={observation.id} className="border-t border-field">
-                      <td className="py-2 text-ink">
-                        {formatPassDate(observation.observedAt, locale)}
-                      </td>
-                      <td className="py-2 text-ink-muted">
-                        {c.quality[observation.quality]},{" "}
-                        {format(c.cloud, { pct: String(Math.round(observation.cloudCoverPct)) })}
-                      </td>
-                      <td className="py-2 text-right font-semibold text-ink tabular-nums">
-                        {value === null ? (
-                          "–"
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              aria-hidden="true"
-                              className="size-2.5 rounded-full"
-                              style={{ backgroundColor: indexColor(layer, value) }}
-                            />
-                            {formatIndex(value, locale)}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </Panel>
+          <HistoryPanel
+            boundary={field.boundary}
+            layer={layer}
+            health={health}
+            selectedId={(selected ?? latest).id}
+            pixelsByPass={pixelsByPass}
+            hideCloudy={hideCloudy}
+            viewHref={viewHref}
+            locale={locale}
+            t={t}
+          />
 
           <p className="text-sm text-ink-muted">{c.estimateNotice}</p>
         </>
@@ -262,11 +252,14 @@ function LayerPanel({
   fieldName,
   boundary,
   pin,
+  acres,
   layer,
   health,
+  selected,
   latest,
   pixels,
   newest,
+  latestHref,
   now,
   locale,
   t,
@@ -274,21 +267,31 @@ function LayerPanel({
   fieldName: string;
   boundary: GeoPolygon;
   pin: { latitude: number; longitude: number };
+  acres: number;
   layer: IndexKind;
   health: FieldHealth;
+  // The pass on show: the latest clear one unless another was chosen.
+  selected: Observation;
   latest: Observation;
   pixels: PixelCell[] | null;
   newest: Observation | null;
+  latestHref: string;
   now: Date;
   locale: Locale;
   t: Dictionary;
 }) {
   const c = t.cropHealth;
-  const value = latest.values[layer] ?? 0;
+  const value = selected.values[layer] ?? 0;
   const status = healthStatus(layer, value);
   const cells = pixels ? cellsFor(layer, pixels) : [];
-  const age = ageInDays(latest.observedAt, now);
+  const shares = zoneShares(layer, cells);
+  const age = ageInDays(selected.observedAt, now);
+  const isLatest = selected.id === latest.id;
+  const change = passChanges(health.observations, layer).get(selected.id);
   const mapLabel = format(c.mapLabel, { index: c.indices[layer], field: fieldName });
+  const formatValue = (number: number) => formatIndex(number, locale);
+  const { good, watch } = INDEX_SCALES[layer];
+  const index = c.shortIndices[layer];
 
   return (
     <Panel>
@@ -302,12 +305,33 @@ function LayerPanel({
             <Badge tone={STATUS_TONES[status]}>{c.status[status]}</Badge>
             <p className="mt-1 text-sm text-ink-muted">
               {c.fieldAverage}{" "}
-              <span className="text-lg font-bold text-ink tabular-nums">
-                {formatIndex(value, locale)}
-              </span>
+              <span className="text-lg font-bold text-ink tabular-nums">{formatValue(value)}</span>
+            </p>
+            <p className="text-sm text-ink-muted">
+              {change && change.change !== null && change.since ? (
+                <>
+                  <ChangeText change={change.change} formatValue={formatValue} />{" "}
+                  {format(c.changeSince, { date: formatPassDate(change.since.observedAt, locale) })}
+                </>
+              ) : (
+                c.firstReading
+              )}
             </p>
           </div>
         </div>
+
+        {!isLatest ? (
+          <p className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3 py-2 text-sm text-ink">
+            {format(c.showingPass, { date: formatPassDate(selected.observedAt, locale) })}
+            <Link
+              href={latestHref}
+              scroll={false}
+              className={buttonClass({ variant: "quiet", size: "sm" })}
+            >
+              {c.showLatest}
+            </Link>
+          </p>
+        ) : null}
 
         {cells.length > 0 ? (
           <>
@@ -343,28 +367,57 @@ function LayerPanel({
           </p>
         )}
 
+        {shares ? (
+          <HealthZones
+            shares={shares}
+            acres={acres}
+            heading={c.zonesHeading}
+            labels={c.zones}
+            ranges={{
+              good: format(c.zoneRanges.good, { index, value: formatValue(good) }),
+              watch: format(c.zoneRanges.watch, {
+                index,
+                low: formatValue(watch),
+                high: formatValue(good),
+              }),
+              stressed: format(c.zoneRanges.stressed, { index, value: formatValue(watch) }),
+              hidden: c.zoneRanges.hidden,
+            }}
+            formatShare={(share, zoneAcres) =>
+              format(c.zoneShare, {
+                pct: String(Math.round(share * 100)),
+                acres: new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }).format(zoneAcres),
+              })
+            }
+          />
+        ) : null}
+
         <dl className="grid gap-x-4 gap-y-1 text-sm text-ink-muted sm:grid-cols-2">
           <div>
             <dt className="sr-only">{c.passDate}</dt>
             <dd>
-              {format(c.observed, { date: formatPassDate(latest.observedAt, locale) })},{" "}
+              {format(c.observed, { date: formatPassDate(selected.observedAt, locale) })},{" "}
               {formatAge(age, c)}
             </dd>
           </div>
           <div>
             <dt className="sr-only">{c.passQuality}</dt>
             <dd>
-              {c.quality[latest.quality]},{" "}
-              {format(c.cloud, { pct: String(Math.round(latest.cloudCoverPct)) })}
+              {c.quality[selected.quality]},{" "}
+              {format(c.cloud, { pct: String(Math.round(selected.cloudCoverPct)) })}
             </dd>
           </div>
           <div className="sm:col-span-2">
             <dd>
-              {format(c.source, { source: c.sources[latest.source] })} ({latest.processingVersion})
+              {format(c.source, { source: c.sources[selected.source] })} (
+              {selected.processingVersion})
             </dd>
           </div>
         </dl>
-        {newest && newest.id !== latest.id ? (
+        {isLatest && newest && newest.id !== latest.id ? (
           <p className="rounded-xl bg-field px-3 py-2 text-sm text-ink">
             {format(c.latestCloudy, {
               date: formatPassDate(newest.observedAt, locale),
@@ -372,25 +425,103 @@ function LayerPanel({
             })}
           </p>
         ) : null}
-        {age > STALE_AFTER_DAYS ? (
+        {isLatest && age > STALE_AFTER_DAYS ? (
           <p className="rounded-xl bg-sun-soft px-3 py-2 text-sm text-sun-ink">
             {format(c.stale, { days: String(age) })}
           </p>
         ) : null}
+      </div>
+    </Panel>
+  );
+}
 
-        <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-ink">
-            {format(c.trend, { count: String(health.observations.length) })}
-          </h3>
-          <TrendLine
-            kind={layer}
-            values={[...health.observations]
-              .reverse()
-              .map((observation) => observation.values[layer])}
-            label={format(c.trend, { count: String(health.observations.length) })}
-            height={72}
-          />
+// Recent passes as cards and as a chart; both pick the pass shown above.
+function HistoryPanel({
+  boundary,
+  layer,
+  health,
+  selectedId,
+  pixelsByPass,
+  hideCloudy,
+  viewHref,
+  locale,
+  t,
+}: {
+  boundary: GeoPolygon;
+  layer: IndexKind;
+  health: FieldHealth;
+  selectedId: string;
+  pixelsByPass: Map<string, PixelCell[] | null>;
+  hideCloudy: boolean;
+  viewHref: (change: { pass?: string | null; clear?: boolean }) => string;
+  locale: Locale;
+  t: Dictionary;
+}) {
+  const c = t.cropHealth;
+  const changes = passChanges(health.observations, layer);
+  const formatValue = (number: number) => formatIndex(number, locale);
+  // Newest first.
+  const passes = health.observations.filter((pass) => !hideCloudy || pass.values[layer] !== null);
+  const hasCloudy = health.observations.some((pass) => pass.values[layer] === null);
+
+  return (
+    <Panel title={c.history} icon={<GlobeHemisphereEastIcon weight="duotone" className="size-5" />}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-ink-muted">{c.historyHint}</p>
+          {hasCloudy ? (
+            <Link
+              href={viewHref({ clear: !hideCloudy })}
+              scroll={false}
+              className={buttonClass({ variant: "secondary", size: "sm" })}
+            >
+              <CloudIcon weight="bold" className="size-4" aria-hidden />
+              {hideCloudy ? c.showCloudy : c.hideCloudy}
+            </Link>
+          ) : null}
         </div>
+
+        <PassHistory
+          kind={layer}
+          boundary={boundary}
+          selectedId={selectedId}
+          cloudyLabel={c.cloudyPass}
+          thumbnailLabel={(date) => format(c.thumbnail, { index: c.indices[layer], date })}
+          formatValue={formatValue}
+          passes={passes.map((pass) => {
+            const pixels = pixelsByPass.get(pass.id);
+            return {
+              id: pass.id,
+              date: formatPassDate(pass.observedAt, locale),
+              value: pass.values[layer],
+              change: changes.get(pass.id)?.change ?? null,
+              cloudText: format(c.cloud, { pct: String(Math.round(pass.cloudCoverPct)) }),
+              cells: pixels ? cellsFor(layer, pixels) : null,
+              href: viewHref({ pass: pass.id }),
+            };
+          })}
+        />
+
+        {passes.length > 1 ? (
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-ink">
+              {format(c.trend, { count: String(passes.length) })}
+            </h3>
+            <TrendChart
+              kind={layer}
+              selectedId={selectedId}
+              label={format(c.trend, { count: String(passes.length) })}
+              bandLabels={c.status}
+              formatValue={formatValue}
+              points={[...passes].reverse().map((pass) => ({
+                id: pass.id,
+                date: formatPassDate(pass.observedAt, locale),
+                value: pass.values[layer],
+                href: pass.values[layer] === null ? undefined : viewHref({ pass: pass.id }),
+              }))}
+            />
+          </div>
+        ) : null}
       </div>
     </Panel>
   );
