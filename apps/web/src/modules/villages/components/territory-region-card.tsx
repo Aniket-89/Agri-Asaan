@@ -11,7 +11,6 @@ import {
 import {
   Badge,
   Button,
-  buttonClass,
   controlClass,
   controlOnTintClass,
   Disclosure,
@@ -116,14 +115,14 @@ function Person({
           {Object.entries(remove.hidden).map(([key, value]) => (
             <input key={key} type="hidden" name={key} value={value} />
           ))}
-          <button
-            type="submit"
+          <Button
+            variant="quiet"
+            size="sm"
             aria-label={`${removeLabel}: ${name}`}
             title={removeLabel}
-            className={`${buttonClass({ variant: "quiet", size: "sm" })} size-9 px-0 text-ink-muted hover:bg-clay-soft hover:text-clay`}
-          >
-            <XIcon weight="bold" className="size-4" aria-hidden />
-          </button>
+            className="size-9 px-0 text-ink-muted hover:bg-clay-soft hover:text-clay"
+            icon={<XIcon weight="bold" className="size-4" aria-hidden />}
+          />
         </form>
       ) : null}
     </li>
@@ -148,14 +147,14 @@ function CoverageChip({
           {Object.entries(remove.hidden).map(([key, value]) => (
             <input key={key} type="hidden" name={key} value={value} />
           ))}
-          <button
-            type="submit"
+          <Button
+            variant="quiet"
+            size="sm"
             aria-label={`${removeLabel}: ${label}`}
             title={removeLabel}
-            className={`${buttonClass({ variant: "quiet", size: "sm" })} size-8 px-0 text-ink-muted hover:bg-clay-soft hover:text-clay`}
-          >
-            <XIcon weight="bold" className="size-4" aria-hidden />
-          </button>
+            className="size-8 px-0 text-ink-muted hover:bg-clay-soft hover:text-clay"
+            icon={<XIcon weight="bold" className="size-4" aria-hidden />}
+          />
         </form>
       ) : (
         <span className="pr-2" />

@@ -150,6 +150,7 @@ async function MyFarmContent({
             crops={crops}
             center={null}
             open={fields.length === 0}
+            locale={locale}
             t={t}
           />
         </div>

@@ -1,6 +1,6 @@
 # 0016. Maps: MapLibre with OpenFreeMap tiles
 
-- Status: Accepted (owner decision, 2026-11-25)
+- Status: Accepted (owner decision, 2026-11-25); satellite imagery added by ADR 0027
 - Date: 2026-11-25
 
 ## Context

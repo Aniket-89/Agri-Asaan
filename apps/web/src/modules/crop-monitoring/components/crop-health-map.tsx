@@ -5,12 +5,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 
+import { addBasemapToggle, type BasemapLabels } from "@/components/maps/basemap-toggle";
 import { loadMapLibre } from "@/components/maps/load-maplibre";
-import { MAP_STYLE_URL, pinBounds, type GeoPolygon } from "@/lib/maps/geo";
+import { MAP_STYLE_URL, pinBounds, widenBounds, type GeoPolygon } from "@/lib/maps/geo";
 
 export type ColoredCell = { ring: [number, number][]; color: string };
 
-// The field's index map laid over the street map, so the farmer can see
+// The field's index map laid over satellite imagery (or the street map), so the farmer can see
 // which part of the field is weaker. Until the map is ready, and on phones
 // where it cannot load, the server-drawn SVG (`fallback`) shows instead.
 export function CropHealthMap({
@@ -18,17 +19,20 @@ export function CropHealthMap({
   cells,
   pin,
   label,
+  basemapLabels,
   fallback,
 }: {
   boundary: GeoPolygon;
   cells: ColoredCell[];
   pin: { latitude: number; longitude: number };
   label: string;
+  basemapLabels: BasemapLabels;
   fallback: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const dataKey = JSON.stringify({ boundary, cells, pin });
+  const { satellite, streets } = basemapLabels;
 
   useEffect(() => {
     const element = container.current;
@@ -41,7 +45,9 @@ export function CropHealthMap({
       cells: ColoredCell[];
       pin: { latitude: number; longitude: number };
     };
-    const bounds = pinBounds([{ id: "field", label: "", ...point, boundary: shape }]);
+    const tight = pinBounds([{ id: "field", label: "", ...point, boundary: shape }]);
+    // The field fills about a quarter of the map, with its surroundings around it.
+    const bounds = tight && widenBounds(tight);
     if (!element || !bounds) {
       return;
     }
@@ -58,11 +64,12 @@ export function CropHealthMap({
           container: element,
           style: MAP_STYLE_URL,
           bounds,
-          fitBoundsOptions: { padding: { top: 32, right: 48, bottom: 56, left: 32 }, maxZoom: 18 },
+          fitBoundsOptions: { padding: 16, maxZoom: 18 },
           attributionControl: { compact: true },
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+        addBasemapToggle(map, "satellite", { satellite, streets });
         const loadedMap = map;
         loadedMap.on("load", () => {
           loadedMap.addSource("index-cells", {
@@ -109,7 +116,7 @@ export function CropHealthMap({
       cancelled = true;
       map?.remove();
     };
-  }, [dataKey]);
+  }, [dataKey, satellite, streets]);
 
   return (
     <div className="relative">

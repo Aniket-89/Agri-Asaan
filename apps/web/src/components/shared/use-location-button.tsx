@@ -2,7 +2,7 @@
 
 import { useState, type MouseEvent } from "react";
 
-import { buttonClass } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button-class";
 
 type Props = {
   // Names of the inputs in the same form that receive the coordinates.

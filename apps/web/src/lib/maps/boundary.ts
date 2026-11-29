@@ -1,4 +1,4 @@
-import type { GeoPolygon } from "./geo";
+import { toPolygon, type GeoPolygon } from "./geo";
 
 // [longitude, latitude], the GeoJSON order.
 export type LngLat = [number, number];
@@ -150,4 +150,61 @@ export function cornersToPolygon(corners: readonly LngLat[]): GeoPolygon {
     ([lng, lat]) => [Number(lng.toFixed(6)), Number(lat.toFixed(6))] as LngLat
   );
   return { type: "Polygon", coordinates: [[...ring, ring[0]]] };
+}
+
+// Area-weighted centre of the drawn shape, or null below three corners. A
+// field drawn without a pin gets its pin here. For odd shapes whose centre
+// falls outside them, the 500 m pin check still applies.
+export function ringCentroid(corners: readonly LngLat[]): LngLat | null {
+  const ring = openRing(corners);
+  if (ring.length < 3) {
+    return null;
+  }
+  // Planar formula in degrees, relative to the first corner for precision;
+  // fine at field scale.
+  const [x0, y0] = ring[0];
+  let twiceArea = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let index = 0; index < ring.length; index++) {
+    const [x1, y1] = ring[index];
+    const [x2, y2] = ring[(index + 1) % ring.length];
+    const ax = x1 - x0;
+    const ay = y1 - y0;
+    const bx = x2 - x0;
+    const by = y2 - y0;
+    const cross = ax * by - bx * ay;
+    twiceArea += cross;
+    cx += (ax + bx) * cross;
+    cy += (ay + by) * cross;
+  }
+  if (twiceArea === 0) {
+    return null;
+  }
+  return [x0 + cx / (3 * twiceArea), y0 + cy / (3 * twiceArea)];
+}
+
+// The pin a boundary is checked against: the field's own pin, or the
+// shape's centre when the field is being drawn without one.
+export function shapeProblem(
+  corners: readonly LngLat[],
+  pin: LngLat | null
+): BoundaryProblem | null {
+  // Without a centre (too few corners, or a crossed shape whose halves
+  // cancel out), any corner lets the other checks name the real problem.
+  const reference = pin ?? ringCentroid(corners) ?? corners[0];
+  return reference ? boundaryProblem(corners, reference) : "tooFewCorners";
+}
+
+// A boundary posted by a form: a GeoJSON Polygon string, or null when the
+// value is missing, oversized or malformed. The database checks the shape.
+export function parseBoundaryInput(value: FormDataEntryValue | null): GeoPolygon | null {
+  if (typeof value !== "string" || value === "" || value.length > 20_000) {
+    return null;
+  }
+  try {
+    return toPolygon(JSON.parse(value));
+  } catch {
+    return null;
+  }
 }

@@ -19,6 +19,8 @@ export const instant = false;
 
 const searchSchema = z.object({
   error: z.enum(["forbidden", "duplicate", "invalid", "not_found"]).optional().catch(undefined),
+  // Set when the field was just added but its boundary was not saved.
+  added: z.literal("1").optional().catch(undefined),
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -74,7 +76,13 @@ async function BoundaryContent({
       {search.error ? (
         <StatusBanner
           kind="error"
-          text={search.error === "invalid" ? t.boundary.invalid : t.farmers.errors[search.error]}
+          text={
+            search.added
+              ? t.boundary.addedWithoutBoundary
+              : search.error === "invalid"
+                ? t.boundary.invalid
+                : t.farmers.errors[search.error]
+          }
         />
       ) : null}
       <Panel>
@@ -90,6 +98,10 @@ async function BoundaryContent({
               area: t.boundary.area,
               undo: t.boundary.undo,
               clear: t.boundary.clear,
+              cornerHandle: t.boundary.cornerHandle,
+              addCorner: t.boundary.addCorner,
+              satellite: t.maps.satellite,
+              streets: t.maps.streets,
               save: t.boundary.save,
               loading: t.maps.loading,
               needsMap: t.boundary.needsMap,

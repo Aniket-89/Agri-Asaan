@@ -4,9 +4,12 @@ import {
   boundaryProblem,
   cornersToPolygon,
   distanceMetres,
+  parseBoundaryInput,
   pointInRing,
+  ringCentroid,
   ringAreaAcres,
   ringCrossesItself,
+  shapeProblem,
   type LngLat,
 } from "./boundary";
 
@@ -100,5 +103,65 @@ describe("cornersToPolygon", () => {
       [77.2, 27.2],
       [77.123457, 27.1],
     ]);
+  });
+});
+
+describe("ringCentroid", () => {
+  it("finds the middle of a square, in either winding", () => {
+    for (const ring of [square, [...square].reverse()]) {
+      const [lng, lat] = ringCentroid(ring)!;
+      expect(lng).toBeCloseTo(77.6, 9);
+      expect(lat).toBeCloseTo(27.5, 9);
+    }
+  });
+
+  it("weights by area, not by corner count", () => {
+    // A square with an extra corner on one side: the centre does not move.
+    const withExtra: LngLat[] = [square[0], [77.6, 27.4995], ...square.slice(1)];
+    const [lng, lat] = ringCentroid(withExtra)!;
+    expect(lng).toBeCloseTo(77.6, 9);
+    expect(lat).toBeCloseTo(27.5, 9);
+  });
+
+  it("has no centre below three corners or for a flat shape", () => {
+    expect(ringCentroid(square.slice(0, 2))).toBeNull();
+    expect(
+      ringCentroid([
+        [77.6, 27.5],
+        [77.601, 27.5],
+        [77.602, 27.5],
+      ])
+    ).toBeNull();
+  });
+});
+
+describe("shapeProblem", () => {
+  it("checks against the field's pin when there is one", () => {
+    expect(shapeProblem(square, pin)).toBeNull();
+    expect(shapeProblem(square, [77.62, 27.5])).toBe("tooFar");
+  });
+
+  it("uses the shape's own centre for a field drawn without a pin", () => {
+    expect(shapeProblem(square, null)).toBeNull();
+    expect(shapeProblem(square.slice(0, 2), null)).toBe("tooFewCorners");
+    expect(shapeProblem([square[0], square[2], square[1], square[3]], null)).toBe("crosses");
+  });
+});
+
+describe("parseBoundaryInput", () => {
+  const polygon = cornersToPolygon(square);
+
+  it("reads a posted GeoJSON Polygon", () => {
+    expect(parseBoundaryInput(JSON.stringify(polygon))).toEqual(polygon);
+  });
+
+  it("rejects missing, malformed, oversized and non-polygon input", () => {
+    expect(parseBoundaryInput(null)).toBeNull();
+    expect(parseBoundaryInput("")).toBeNull();
+    expect(parseBoundaryInput("{not json")).toBeNull();
+    expect(
+      parseBoundaryInput(JSON.stringify({ type: "Point", coordinates: [77.6, 27.5] }))
+    ).toBeNull();
+    expect(parseBoundaryInput("x".repeat(20_001))).toBeNull();
   });
 });

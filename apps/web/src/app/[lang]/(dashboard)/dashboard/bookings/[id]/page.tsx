@@ -175,7 +175,7 @@ async function BookingDetailContent({
         <div className="space-y-3">
           <FieldMap
             label={maps.bookingFields}
-            labels={{ loading: maps.loading, failed: maps.failed }}
+            labels={maps}
             pins={booking.lines.map((line) => ({
               id: line.fieldId,
               label: line.fieldName,

@@ -31,6 +31,11 @@ export type FieldItem = {
 
 export type FieldResult = { ok: true } | { ok: false; error: DomainErrorCode };
 
+// A new field, and what happened to the boundary drawn with it (if any).
+export type AddFieldResult =
+  | { ok: true; fieldId: string; boundaryError: DomainErrorCode | null }
+  | { ok: false; error: DomainErrorCode };
+
 const cropName = (crop: { name_en: string; name_hi: string }, locale: Locale) =>
   locale === "hi" ? crop.name_hi : crop.name_en;
 
@@ -74,13 +79,30 @@ export async function listFarmerFields(
 }
 
 // Staff add fields for farmers they manage; a farmer adds to their own record
-// (ADR 0021). RLS enforces both.
-export async function addField(context: FieldContext, input: FieldInput): Promise<FieldResult> {
+// (ADR 0021). RLS enforces both. A boundary drawn with the field is saved
+// right after through set_field_boundary, so the same database checks apply;
+// if only that step fails, the field still exists and the caller says so.
+export async function addField(
+  context: FieldContext,
+  input: FieldInput,
+  boundary: GeoPolygon | null = null
+): Promise<AddFieldResult> {
   if (!canWorkWithFarmers(context.role) && context.role !== "farmer") {
     return { ok: false, error: "forbidden" };
   }
-  const { error } = await repository.insertField(context.supabase, context.organizationId, input);
-  return error ? { ok: false, error: toDomainError(error) } : { ok: true };
+  const { data, error } = await repository.insertField(
+    context.supabase,
+    context.organizationId,
+    input
+  );
+  if (error) {
+    return { ok: false, error: toDomainError(error) };
+  }
+  if (!boundary) {
+    return { ok: true, fieldId: data.id, boundaryError: null };
+  }
+  const saved = await setFieldBoundary(context, data.id, boundary);
+  return { ok: true, fieldId: data.id, boundaryError: saved.ok ? null : saved.error };
 }
 
 export type FieldDetail = FieldItem & { farmerId: string };

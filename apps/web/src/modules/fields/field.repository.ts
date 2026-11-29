@@ -43,15 +43,19 @@ export async function setFieldBoundary(supabase: Client, fieldId: string, bounda
 }
 
 export async function insertField(supabase: Client, tenantId: string, input: FieldInput) {
-  return supabase.from("fields").insert({
-    tenant_id: tenantId,
-    farmer_id: input.farmerId,
-    name: input.name,
-    crop_id: input.cropId,
-    area_acres: input.areaAcres,
-    latitude: input.latitude,
-    longitude: input.longitude,
-  });
+  return supabase
+    .from("fields")
+    .insert({
+      tenant_id: tenantId,
+      farmer_id: input.farmerId,
+      name: input.name,
+      crop_id: input.cropId,
+      area_acres: input.areaAcres,
+      latitude: input.latitude,
+      longitude: input.longitude,
+    })
+    .select("id")
+    .single();
 }
 
 export const REGION_MAP_FIELD_LIMIT = 1000;

@@ -1,6 +1,7 @@
 export { BackLink } from "./back-link";
 export { Badge, type BadgeTone } from "./badge";
-export { Button, buttonClass, type ButtonSize, type ButtonVariant } from "./button";
+export { Button } from "./button";
+export { buttonClass, type ButtonSize, type ButtonVariant } from "./button-class";
 export { Disclosure } from "./disclosure";
 export { EmptyState } from "./empty-state";
 export { controlClass, controlOnTintClass, Field } from "./field";
