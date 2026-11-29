@@ -924,6 +924,10 @@ uv run python src/main.py
 # Worker image (the scheduled GitHub Actions scan builds and runs this)
 docker build -t agri-worker services/worker
 
+# Rebuild the fake drone GeoTIFF for the pilot drone-survey demo (ADR 0028)
+cd services/worker
+uv run python scripts/make_drone_sample.py ../../apps/web/public/demo/drone-survey-sample.tif
+
 # Redis and Docker Compose: only after a queue is introduced
 
 Worker, Playwright, Vercel, and deployment commands must be added here
