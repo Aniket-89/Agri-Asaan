@@ -417,6 +417,17 @@ export const en = {
     boundaryNote:
       "The boundary is optional. With it, crop health from satellite images appears for this field. The field's pin goes in the middle of the boundary.",
     finishBoundary: "Finish the boundary, or choose Drop a pin.",
+    cropCategories: {
+      cereal: "Cereals and millets",
+      pulse: "Pulses",
+      oilseed: "Oilseeds",
+      cash: "Cash crops",
+      vegetable: "Vegetables",
+      spice: "Spices",
+      fruit: "Fruits and plantation",
+      fodder: "Fodder",
+      other: "Other",
+    },
     chooseCrop: "Choose a crop",
     area: "Area (acres)",
     latitude: "Latitude",

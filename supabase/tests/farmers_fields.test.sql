@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(41);
+select plan(43);
 
 -- Fixtures (fake data only).
 -- Tenant A: org admin, regional admin (North), mitra (village N1), a farmer
@@ -232,6 +232,17 @@ set local role authenticated;
 set local "request.jwt.claim.sub" = '83333333-3333-4333-8333-333333333333';
 select is((select count(*)::integer from public.farmers), 0, 'a former mitra loses access to farmers');
 select is((select count(*)::integer from public.fields), 0, 'a former mitra loses access to fields');
+
+-- Crop groups: only the known categories; unset means "other".
+reset role;
+select throws_ok(
+  $$insert into public.tenant_crops (tenant_id, code, name_en, name_hi, category) values ('8a000000-0000-4000-8000-00000000000a', 'saffron', 'Saffron', 'केसर', 'exotic')$$,
+  '23514', null, 'a crop category must be one of the known groups'
+);
+select is(
+  (select category from public.tenant_crops where id = '8ac00000-0000-4000-8000-000000000001'),
+  'other', 'a crop added without a category is filed under other'
+);
 
 select * from finish();
 rollback;

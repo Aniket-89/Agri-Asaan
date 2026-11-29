@@ -8,7 +8,7 @@ type Client = SupabaseClient<Database>;
 export async function listActiveCrops(supabase: Client, tenantId: string) {
   return supabase
     .from("tenant_crops")
-    .select("id, code, name_en, name_hi")
+    .select("id, code, name_en, name_hi, category")
     .eq("tenant_id", tenantId)
     .eq("is_active", true)
     .order("sort_order")

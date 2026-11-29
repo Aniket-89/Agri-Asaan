@@ -3,7 +3,7 @@ import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button, controlOnTintClass, Field } from "@/components/ui";
 import type { Dictionary } from "@/lib/i18n";
 
-import type { CropOption } from "../field.service";
+import type { CropGroup } from "../crop-groups";
 import { FieldLocationInput } from "./field-location-input";
 
 // "Add a field" for a farmer: used by staff on the farmer page and by the
@@ -20,7 +20,7 @@ export function AddFieldForm({
 }: {
   action: (formData: FormData) => Promise<void>;
   farmerId: string;
-  crops: CropOption[];
+  crops: CropGroup[];
   center: { latitude: number; longitude: number } | null;
   open: boolean;
   locale: string;
@@ -42,10 +42,14 @@ export function AddFieldForm({
             <option value="" disabled>
               {t.fields.chooseCrop}
             </option>
-            {crops.map((crop) => (
-              <option key={crop.id} value={crop.id}>
-                {crop.name}
-              </option>
+            {crops.map((group) => (
+              <optgroup key={group.category} label={t.fields.cropCategories[group.category]}>
+                {group.crops.map((crop) => (
+                  <option key={crop.id} value={crop.id}>
+                    {crop.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </Field>

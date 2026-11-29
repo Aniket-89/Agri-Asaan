@@ -1,4 +1,5 @@
 export { fieldInputSchema } from "./field.schema";
+export { CROP_CATEGORIES, type CropCategory, type CropGroup, type CropOption } from "./crop-groups";
 export { fieldTone } from "./field-map.rules";
 export {
   addField,
@@ -10,7 +11,6 @@ export {
   listMapRegions,
   listRegionMapPins,
   setFieldBoundary,
-  type CropOption,
   type FieldContext,
   type FieldDetail,
   type FieldItem,
