@@ -216,6 +216,7 @@ erDiagram
     text code "unique per tenant"
     text name_en
     text name_hi
+    text category "picker group: cereal, pulse, oilseed, ..."
   }
 ```
 

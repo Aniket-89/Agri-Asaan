@@ -6,6 +6,7 @@ import { toDomainError, type DomainErrorCode } from "@/lib/utils/db-errors";
 import type { OrganizationRole } from "@/modules/organizations";
 import { canWorkWithFarmers } from "@/modules/farmers";
 import type { Database } from "@/types/database.types";
+import { groupCrops, type CropGroup } from "./crop-groups";
 import { DONE_STATUSES, fieldTone, OPEN_STATUSES } from "./field-map.rules";
 import * as repository from "./field.repository";
 import type { FieldInput } from "./field.schema";
@@ -15,8 +16,6 @@ export type FieldContext = {
   organizationId: string;
   role: OrganizationRole;
 };
-
-export type CropOption = { id: string; name: string };
 
 export type FieldItem = {
   id: string;
@@ -39,10 +38,7 @@ export type AddFieldResult =
 const cropName = (crop: { name_en: string; name_hi: string }, locale: Locale) =>
   locale === "hi" ? crop.name_hi : crop.name_en;
 
-export async function listCropOptions(
-  context: FieldContext,
-  locale: Locale
-): Promise<CropOption[]> {
+export async function listCropOptions(context: FieldContext, locale: Locale): Promise<CropGroup[]> {
   const { data, error } = await repository.listActiveCrops(
     context.supabase,
     context.organizationId
@@ -50,7 +46,9 @@ export async function listCropOptions(
   if (error) {
     throw new Error("Unable to load crops.");
   }
-  return data.map((crop) => ({ id: crop.id, name: cropName(crop, locale) }));
+  return groupCrops(
+    data.map((crop) => ({ id: crop.id, name: cropName(crop, locale), category: crop.category }))
+  );
 }
 
 export async function listFarmerFields(

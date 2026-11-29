@@ -805,14 +805,14 @@ isOneToOne: false
                   ]
                 },"tenant_crops": {
                   Row: {
-                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_en": string,"name_hi": string,"sort_order": number,"tenant_id": string,"updated_at": string
+                    "category": string,"code": string,"created_at": string,"id": string,"is_active": boolean,"name_en": string,"name_hi": string,"sort_order": number,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_en": string,"name_hi": string,"sort_order"?: number,"tenant_id": string,"updated_at"?: string
+                    "category"?: string,"code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_en": string,"name_hi": string,"sort_order"?: number,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_en"?: string,"name_hi"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string
+                    "category"?: string,"code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_en"?: string,"name_hi"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
