@@ -111,10 +111,7 @@ async function FarmerList({
       ) : null}
 
       {farmers.length === 0 ? (
-        <EmptyState
-          icon={<UsersThreeIcon weight="duotone" className="size-7" />}
-          text={t.noResults}
-        />
+        <EmptyState icon={<UsersThreeIcon className="size-7" />} text={t.noResults} />
       ) : (
         <ul className="space-y-1 rounded-2xl bg-surface p-1.5 shadow-soft">
           {farmers.map((farmer) => (

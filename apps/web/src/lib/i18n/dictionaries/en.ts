@@ -508,6 +508,7 @@ export const en = {
     addBoundaryText: "Draw the edges of {field} on the map to monitor its crop health.",
     addBoundary: "Draw boundary",
     editBoundary: "Redraw boundary",
+    bookThisField: "Book spraying for this field",
     noFields: "Add a field first, then draw its boundary to monitor crop health.",
     addField: "Add a field",
     waiting: "Waiting for the first satellite scan. Scans run every 3 hours.",

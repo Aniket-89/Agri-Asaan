@@ -212,7 +212,7 @@ export function DroneSurvey({
         />
       ) : (
         <div className="space-y-3 rounded-2xl border-2 border-dashed border-leaf/60 bg-surface/60 p-5 text-center">
-          <DroneIcon weight="duotone" className="mx-auto size-10 text-leaf-ink" aria-hidden />
+          <DroneIcon className="mx-auto size-10 text-leaf-ink" aria-hidden />
           <p className="text-sm text-ink-muted">{labels.uploadHint}</p>
           {state.step === "reading" ? (
             <p

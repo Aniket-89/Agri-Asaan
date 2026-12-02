@@ -8,7 +8,7 @@ export default async function CheckEmailPage() {
   const { locale, t } = await getDictionary();
   return (
     <AuthNotice
-      icon={<EnvelopeSimpleOpenIcon weight="duotone" className="size-8" />}
+      icon={<EnvelopeSimpleOpenIcon className="size-8" />}
       title={t.register.checkEmailTitle}
       backHref={withLocale(locale, "/login")}
       backLabel={t.register.backToSignIn}

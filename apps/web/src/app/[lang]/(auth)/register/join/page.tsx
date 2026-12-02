@@ -69,7 +69,7 @@ async function JoinForm({
     return (
       <>
         <IconTile>
-          <HourglassMediumIcon weight="duotone" className="size-8" />
+          <HourglassMediumIcon className="size-8" />
         </IconTile>
         <h1 className={headingClass}>{t.pendingTitle}</h1>
         <p className="text-ink-muted">{t.pendingBody}</p>
@@ -81,7 +81,7 @@ async function JoinForm({
     <>
       <BrandTokens branding={branding} />
       <IconTile>
-        <PlantIcon weight="duotone" className="size-8" />
+        <PlantIcon className="size-8" />
       </IconTile>
       <div className="space-y-1">
         <h1 className={headingClass}>{t.joinTitle}</h1>

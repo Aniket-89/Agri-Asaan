@@ -130,11 +130,7 @@ async function FleetContent({
         <StatusBanner kind="error" text={t.inviteErrors[search.inviteError]} />
       ) : null}
 
-      <Panel
-        id="drones"
-        title={t.dronesHeading}
-        icon={<DroneIcon weight="duotone" className="size-5" />}
-      >
+      <Panel id="drones" title={t.dronesHeading} icon={<DroneIcon className="size-5" />}>
         <div className="space-y-3">
           {drones.length === 0 ? <p className="text-ink-muted">{t.noDrones}</p> : null}
           <ul className="space-y-2">
@@ -219,7 +215,7 @@ async function FleetContent({
       <Panel
         id="pilots"
         title={t.pilotsHeading}
-        icon={<IdentificationCardIcon weight="duotone" className="size-5" />}
+        icon={<IdentificationCardIcon className="size-5" />}
       >
         <div className="space-y-3">
           {pilots.length === 0 ? <p className="text-ink-muted">{t.noPilots}</p> : null}
@@ -277,11 +273,7 @@ async function FleetContent({
             <Disclosure summary={t.inviteHeading} open={pilots.length === 0}>
               <form action={invitePilotAction} className="grid gap-4 sm:grid-cols-2">
                 <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
-                  <EnvelopeSimpleIcon
-                    weight="duotone"
-                    className="mt-0.5 size-4 shrink-0"
-                    aria-hidden
-                  />
+                  <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
                   {t.inviteIntro}
                 </p>
                 <Field label={t.inviteName}>

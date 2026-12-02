@@ -14,6 +14,9 @@ export type ColoredCell = { ring: [number, number][]; color: string };
 // The field's index map laid over satellite imagery (or the street map), so the farmer can see
 // which part of the field is weaker. Until the map is ready, and on phones
 // where it cannot load, the server-drawn SVG (`fallback`) shows instead.
+// The map is the main item of the field page, so it is tall; its top-left
+// corner is kept free for `overlay` (the current weather), and the map's
+// own controls sit along the bottom.
 export function CropHealthMap({
   boundary,
   cells,
@@ -21,6 +24,7 @@ export function CropHealthMap({
   label,
   basemapLabels,
   fallback,
+  overlay,
 }: {
   boundary: GeoPolygon;
   cells: ColoredCell[];
@@ -28,6 +32,7 @@ export function CropHealthMap({
   label: string;
   basemapLabels: BasemapLabels;
   fallback: ReactNode;
+  overlay?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -69,8 +74,8 @@ export function CropHealthMap({
           attributionControl: { compact: true },
           cooperativeGestures: true,
         });
-        map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-        addBasemapToggle(map, "satellite", { satellite, streets });
+        map.addControl(new maplibre.NavigationControl({ showCompass: false }), "bottom-right");
+        addBasemapToggle(map, "satellite", { satellite, streets }, "bottom-left");
         const loadedMap = map;
         loadedMap.on("load", () => {
           loadedMap.addSource("index-cells", {
@@ -120,18 +125,21 @@ export function CropHealthMap({
   }, [dataKey, satellite, streets]);
 
   return (
-    <div className="relative">
+    <div className="relative overflow-hidden rounded-[14px] border-4 border-surface bg-field shadow-soft">
       <div
         ref={container}
         role="region"
         aria-label={label}
-        className={`h-80 w-full overflow-hidden rounded-xl bg-field shadow-inset ${ready ? "" : "invisible"}`}
+        className={`h-[60vh] max-h-[560px] min-h-80 w-full lg:h-[560px] ${ready ? "" : "invisible"}`}
       />
       {ready ? null : (
-        <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-field p-6">
-          <div className="w-full max-w-64">{fallback}</div>
+        <div className="absolute inset-0 flex items-center justify-center bg-field p-6">
+          <div className="w-full max-w-72">{fallback}</div>
         </div>
       )}
+      {overlay ? (
+        <div className="absolute top-3 left-3 z-10 max-w-[calc(100%-1.5rem)]">{overlay}</div>
+      ) : null}
     </div>
   );
 }

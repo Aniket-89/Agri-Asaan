@@ -63,7 +63,7 @@ async function SlotsContent({
       {search.status === "saved" ? <StatusBanner kind="success" text={t.saved} /> : null}
 
       {slots.length === 0 ? (
-        <EmptyState icon={<ClockIcon weight="duotone" className="size-7" />} text={t.none} />
+        <EmptyState icon={<ClockIcon className="size-7" />} text={t.none} />
       ) : (
         <ul className="space-y-1 rounded-2xl bg-surface p-1.5 shadow-soft">
           {slots.map((slot) => (
@@ -105,7 +105,7 @@ async function SlotsContent({
         <Disclosure summary={t.add} open={slots.length === 0}>
           <form action={createSlotAction} className="grid gap-4 sm:grid-cols-2">
             <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
-              <InfoIcon weight="duotone" className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
               {t.timesFixed}
             </p>
             <Field label={t.nameEn}>

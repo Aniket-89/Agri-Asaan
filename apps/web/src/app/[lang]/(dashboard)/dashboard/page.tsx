@@ -23,6 +23,7 @@ import {
   Page,
   Panel,
   PageSkeleton,
+  SectionHeading,
 } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
@@ -44,18 +45,17 @@ export const instant = false;
 
 type ShortcutLabel = Exclude<NavLabel, "home" | "profile">;
 
-// Each section gets its own farm tone so the grid reads at a glance instead
-// of as a stack of identical cards.
-const SHORTCUTS: Record<ShortcutLabel, { icon: typeof PlantIcon; tone: string }> = {
-  bookings: { icon: ClipboardTextIcon, tone: "bg-sun-soft text-sun-ink" },
-  myJobs: { icon: ListChecksIcon, tone: "bg-leaf-soft text-leaf-ink" },
-  myFarm: { icon: PlantIcon, tone: "bg-leaf-soft text-leaf-ink" },
-  myBookings: { icon: ClipboardTextIcon, tone: "bg-sun-soft text-sun-ink" },
-  farmers: { icon: UsersThreeIcon, tone: "bg-sky-soft text-sky" },
-  map: { icon: MapTrifoldIcon, tone: "bg-brand-soft text-brand" },
-  fleet: { icon: DroneIcon, tone: "bg-soil-soft text-soil" },
-  slots: { icon: ClockIcon, tone: "bg-sun-soft text-sun-ink" },
-  territory: { icon: MapPinAreaIcon, tone: "bg-sky-soft text-sky" },
+// Each section has its own icon; tiles share the neutral mineral well.
+const SHORTCUTS: Record<ShortcutLabel, { icon: typeof PlantIcon }> = {
+  bookings: { icon: ClipboardTextIcon },
+  myJobs: { icon: ListChecksIcon },
+  myFarm: { icon: PlantIcon },
+  myBookings: { icon: ClipboardTextIcon },
+  farmers: { icon: UsersThreeIcon },
+  map: { icon: MapTrifoldIcon },
+  fleet: { icon: DroneIcon },
+  slots: { icon: ClockIcon },
+  territory: { icon: MapPinAreaIcon },
 };
 
 function shortcutLabel(label: ShortcutLabel, t: Dictionary): string {
@@ -117,7 +117,7 @@ async function loadStats(
       return [];
     }
     const counts = countByStatus(await listFarmerBookings(context, farmerId));
-    const farm = href("/dashboard/my-farm");
+    const farm = href("/dashboard/my-bookings");
     return [
       {
         label: s.open,
@@ -170,15 +170,9 @@ async function CropHealthSection({
 
   return (
     <section aria-labelledby="crop-health-heading" className="space-y-3">
-      <div>
-        <h2 id="crop-health-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
-          <PlantIcon weight="duotone" className="size-5 text-brand" aria-hidden />
-          {c.heading}
-        </h2>
-        <p className="text-sm text-ink-muted">{c.intro}</p>
-      </div>
+      <SectionHeading id="crop-health-heading" title={c.heading} description={c.intro} />
       {fields.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-leaf/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border-2 border-dashed border-sage p-4">
           <p className="text-ink-muted">{c.noFields}</p>
           <Link
             href={withLocale(locale, "/dashboard/my-farm#my-fields")}
@@ -209,6 +203,8 @@ async function CropHealthSection({
   );
 }
 
+// The top of Home: date and role, a greeting, the few numbers the role acts
+// on as white tiles, and the role's main action (Terra Precision, ADR 0031).
 function Hero({
   name,
   subtitle,
@@ -225,38 +221,28 @@ function Hero({
   action?: React.ReactNode;
 }) {
   return (
-    <section className="relative isolate overflow-hidden rounded-3xl bg-linear-135 from-brand to-forest p-5 text-white shadow-raised sm:p-7">
-      {/* Furrows: crop rows running across the corner of the card. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 opacity-[0.14] [mask-image:linear-gradient(110deg,transparent_35%,black_80%)]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(-28deg, var(--leaf) 0 3px, transparent 3px 22px)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-leaf opacity-25 blur-3xl"
-      />
-      <p className="text-sm font-semibold text-leaf">{date}</p>
-      <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
-      <p className="mt-0.5 text-white/75">{subtitle}</p>
+    <section className="space-y-4">
+      <div>
+        <p className="text-[13px] text-ink-muted">
+          {date} · {subtitle}
+        </p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{name}</h1>
+      </div>
 
       {stats.length > 0 ? (
         <>
           <h2 className="sr-only">{summaryLabel}</h2>
-          <ul className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <ul className="grid grid-cols-3 gap-3">
             {stats.map((stat) => (
               <li key={stat.label}>
                 <Link
                   href={stat.href}
-                  className="block h-full rounded-2xl bg-white/10 px-3 py-3 transition hover:bg-white/15 sm:px-4"
+                  className="block h-full rounded-[14px] bg-surface px-3 py-3 shadow-soft transition active:shadow-inset sm:px-4"
                 >
-                  <span className="block text-3xl leading-none font-bold tabular-nums sm:text-4xl">
+                  <span className="block text-[28px] leading-none font-semibold text-brand tabular-nums">
                     {stat.value}
                   </span>
-                  <span className="mt-1.5 block text-sm leading-tight text-white/80">
+                  <span className="mt-1.5 block text-xs leading-tight text-ink-muted">
                     {stat.label}
                   </span>
                 </Link>
@@ -266,7 +252,7 @@ function Hero({
         </>
       ) : null}
 
-      {action ? <div className="mt-5">{action}</div> : null}
+      {action}
     </section>
   );
 }
@@ -326,7 +312,7 @@ async function DashboardContent() {
           active.role === "farmer" ? (
             <Link
               href={withLocale(locale, "/dashboard/my-bookings#book")}
-              className={buttonClass({ variant: "accent" })}
+              className={`${buttonClass({ variant: "primary" })} w-full sm:w-auto`}
             >
               <PlusIcon weight="bold" className="size-5" aria-hidden />
               {t.dashboard.bookSpray}
@@ -340,26 +326,24 @@ async function DashboardContent() {
       ) : null}
 
       <section aria-labelledby="shortcuts-heading" className="space-y-3">
-        <h2 id="shortcuts-heading" className="text-lg font-bold text-ink">
-          {t.dashboard.shortcuts}
-        </h2>
+        <SectionHeading id="shortcuts-heading" title={t.dashboard.shortcuts} />
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {shortcuts.map((item) => {
-            const { icon: Icon, tone } = SHORTCUTS[item.label];
+            const { icon: Icon } = SHORTCUTS[item.label];
             return (
               <li key={item.path}>
                 <Link
                   href={withLocale(locale, item.path)}
-                  className="flex h-full flex-col gap-3 rounded-2xl bg-surface p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-raised"
+                  className="flex h-full flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-soft transition hover:text-brand active:shadow-inset"
                 >
-                  <span className={`flex size-12 items-center justify-center rounded-2xl ${tone}`}>
-                    <Icon weight="duotone" className="size-7" aria-hidden />
+                  <span className="flex size-11 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">
+                    <Icon className="size-6" aria-hidden />
                   </span>
                   <span>
-                    <span className="block text-lg leading-tight font-bold text-ink">
+                    <span className="block text-base leading-tight font-semibold text-ink">
                       {shortcutLabel(item.label, t)}
                     </span>
-                    <span className="mt-1 block text-sm leading-snug text-ink-muted">
+                    <span className="mt-1 block text-[13px] leading-snug text-ink-muted">
                       {t.dashboard.hints[item.label]}
                     </span>
                   </span>

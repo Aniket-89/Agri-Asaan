@@ -176,7 +176,7 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
           aria-hidden="true"
           className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand"
         >
-          <MapPinAreaIcon weight="duotone" className="size-7" />
+          <MapPinAreaIcon className="size-7" />
         </span>
         <div className="min-w-0">
           <h2
@@ -192,7 +192,7 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
 
       <div className="space-y-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <ShieldCheckIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+          <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
           {t.regionalAdmins}
         </h3>
         {region.regionalAdmins.length === 0 ? (
@@ -229,7 +229,7 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
 
       <div className="space-y-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <CurrencyInrIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+          <CurrencyInrIcon className="size-5 text-brand" aria-hidden />
           {t.rate}
         </h3>
         <p className="text-sm text-ink-muted">
@@ -269,7 +269,7 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
 
       <div className="space-y-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <MapTrifoldIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+          <MapTrifoldIcon className="size-5 text-brand" aria-hidden />
           {t.coverage}
         </h3>
         <p className="text-sm text-ink-muted">
@@ -361,7 +361,7 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
 
       <div className="space-y-3">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <HouseLineIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+          <HouseLineIcon className="size-5 text-brand" aria-hidden />
           {t.villages}
         </h3>
         {region.villages.length === 0 ? (

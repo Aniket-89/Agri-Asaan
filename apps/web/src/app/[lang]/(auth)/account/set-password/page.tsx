@@ -51,7 +51,7 @@ async function SetPasswordForm({
         aria-hidden="true"
         className="flex size-14 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-ink"
       >
-        <KeyIcon weight="duotone" className="size-8" />
+        <KeyIcon className="size-8" />
       </span>
       <h1 className="text-2xl font-bold tracking-tight text-ink">{t.setPasswordTitle}</h1>
       <p className="text-ink-muted">{t.setPasswordIntro}</p>

@@ -60,14 +60,16 @@ export function PassHistory({
                 />
               ) : (
                 <div className="flex aspect-square items-center justify-center text-ink-faint">
-                  <CloudIcon weight="duotone" className="size-8" aria-hidden />
+                  <CloudIcon className="size-8" aria-hidden />
                 </div>
               )}
             </div>
             <p className="text-xs text-ink-muted">{pass.date}</p>
             {pass.value !== null ? (
               <p className="leading-tight">
-                <span className="font-bold text-ink tabular-nums">{formatValue(pass.value)}</span>{" "}
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatValue(pass.value)}
+                </span>{" "}
                 {pass.change !== null ? (
                   <ChangeText change={pass.change} formatValue={formatValue} small />
                 ) : null}
@@ -82,14 +84,14 @@ export function PassHistory({
           </>
         );
         const base =
-          "flex w-28 shrink-0 flex-col gap-1 rounded-xl p-2.5 text-left transition-shadow";
+          "flex w-28 shrink-0 flex-col gap-1 rounded-[10px] p-2.5 text-left transition-shadow";
         return (
           <li key={pass.id} className="flex">
             {pass.value !== null && !selected ? (
               <Link
                 href={pass.href}
                 scroll={false}
-                className={`${base} bg-field hover:shadow-raised`}
+                className={`${base} bg-field shadow-inset hover:bg-surface hover:shadow-soft`}
               >
                 {body}
               </Link>
@@ -97,7 +99,7 @@ export function PassHistory({
               <div
                 aria-current={selected ? "true" : undefined}
                 className={`${base} ${
-                  selected ? "bg-surface shadow-soft ring-2 ring-ink" : "bg-field/60"
+                  selected ? "bg-surface shadow-soft ring-2 ring-brand" : "bg-field/60"
                 }`}
               >
                 {body}

@@ -52,12 +52,7 @@ async function FieldMapContent({
     notFound();
   }
   if (regions.length === 0) {
-    return (
-      <EmptyState
-        icon={<MapTrifoldIcon weight="duotone" className="size-7" />}
-        text={t.maps.noRegions}
-      />
-    );
+    return <EmptyState icon={<MapTrifoldIcon className="size-7" />} text={t.maps.noRegions} />;
   }
   const search = searchSchema.parse(await searchParams);
   // Only regions the caller manages can be chosen; anything else falls back.
