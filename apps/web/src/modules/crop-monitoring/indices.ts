@@ -20,8 +20,7 @@ type Scale = {
 };
 
 // Thresholds are rough, crop-agnostic guides for a demo: real advice depends
-// on crop, growth stage and season, which is why every screen calls them
-// estimates.
+// on crop, growth stage and season.
 export const INDEX_SCALES: Record<IndexKind, Scale> = {
   // Vegetation vigour (red and near-infrared bands).
   // Brown through yellow to dark green in steps of 0.05 where crops vary

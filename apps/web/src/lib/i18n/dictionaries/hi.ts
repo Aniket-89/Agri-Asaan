@@ -485,7 +485,6 @@ export const hi: Dictionary = {
   cropHealth: {
     heading: "फसल स्वास्थ्य",
     intro: "सैटेलाइट से हर खेत की फसल कैसी दिखती है।",
-    estimateNotice: "ये सैटेलाइट रीडिंग से अनुमान हैं, जाँच नहीं। कोई कदम उठाने से पहले खेत देख लें।",
     addBoundaryTitle: "खेत की सीमा जोड़ें",
     addBoundaryText: "फसल स्वास्थ्य देखने के लिए नक्शे पर {field} की सीमा बनाएँ।",
     addBoundary: "सीमा बनाएँ",
@@ -516,7 +515,6 @@ export const hi: Dictionary = {
     ageMany: "{days} दिन पहले",
     stale: "यह रीडिंग {days} दिन पुरानी है। नए पास में बादल हो सकते थे।",
     sources: { "sentinel-2-l2a": "Sentinel-2 L2A" },
-    source: "स्रोत: {source}",
     cloud: "बादल {pct}%",
     quality: { good: "साफ़", partly_cloudy: "आंशिक बादल", cloudy: "बहुत बादल, इस्तेमाल नहीं" },
     latestCloudy: "पिछले पास ({date}) में बहुत बादल थे, इसलिए {clearDate} की रीडिंग दिख रही है।",

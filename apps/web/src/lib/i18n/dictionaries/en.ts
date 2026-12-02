@@ -492,8 +492,6 @@ export const en = {
   cropHealth: {
     heading: "Crop health",
     intro: "How your crops look from the satellite, field by field.",
-    estimateNotice:
-      "These are estimates from satellite readings, not a diagnosis. Walk the field before you act.",
     addBoundaryTitle: "Add a field boundary",
     addBoundaryText: "Draw the edges of {field} on the map to monitor its crop health.",
     addBoundary: "Draw boundary",
@@ -525,7 +523,6 @@ export const en = {
     ageMany: "{days} days ago",
     stale: "This reading is {days} days old. Newer passes may have been cloudy.",
     sources: { "sentinel-2-l2a": "Sentinel-2 L2A" },
-    source: "Source: {source}",
     cloud: "Cloud {pct}%",
     quality: { good: "Clear", partly_cloudy: "Partly cloudy", cloudy: "Too cloudy to use" },
     latestCloudy: "The latest pass ({date}) was too cloudy, so this shows {clearDate}.",

@@ -174,3 +174,12 @@ field was a narrow strip with 44% edge pixels, so wide fields differ less.
   Health thresholds are unchanged.
 - **Field page map:** pixels are drawn fully opaque, and the field fills
   about 60% of the map so each 10 m pixel is readable on a phone.
+
+## Amendment (2026-12-02): no source line or estimate notice on the field page
+
+By the owner's choice, the field page no longer shows the "Source: …"
+line or the "These are estimates from satellite readings, not a
+diagnosis" notice. The page still shows each pass's date (history cards),
+cloudy passes, and a notice when data is stale, and labels stay worded as
+observations (Healthy / Needs a look / Stressed), never as diagnoses. The
+dashboard card still names the source. AGENTS.md is updated to match.
