@@ -166,7 +166,8 @@ select is(
 set local "request.jwt.claim.sub" = 'd3000000-0000-4000-8000-000000000004';
 select is(
   (select string_agg(full_name, ',' order by full_name) from public.farmers),
-  'AR Farmer Three', 'a mitra sees only farmers placed in their villages'
+  'AR Farmer One,AR Farmer Three',
+  'a mitra sees farmers in their villages and unplaced farmers of their region (ADR 0032), not Farmer Two outside every region'
 );
 set local "request.jwt.claim.sub" = 'd3000000-0000-4000-8000-000000000001';
 select is(

@@ -37,7 +37,7 @@ import {
   listOpenBookedFieldIds,
 } from "@/modules/bookings";
 import { BookingForm, BookingList } from "@/modules/bookings/components/booking-ui";
-import { getFarmer, listPlacementVillages } from "@/modules/farmers";
+import { canManageFarmer, getFarmer, listPlacementVillages } from "@/modules/farmers";
 import { listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
 import { getActiveMembershipContext } from "@/modules/organizations";
@@ -122,22 +122,27 @@ async function FarmerDetailContent({
     notFound();
   }
 
-  const [fields, crops, search, bookings, bookedFieldIds, placementVillages] = await Promise.all([
-    listFarmerFields(context, farmer.id, locale),
-    listCropOptions(context, locale),
-    searchParams.then((value) => searchSchema.parse(value)),
-    listFarmerBookings(context, farmer.id),
-    listOpenBookedFieldIds(context, farmer.id),
-    listPlacementVillages(context, farmer),
-  ]);
+  const [fields, crops, search, bookings, bookedFieldIds, placementVillages, canManage] =
+    await Promise.all([
+      listFarmerFields(context, farmer.id, locale),
+      listCropOptions(context, locale),
+      searchParams.then((value) => searchSchema.parse(value)),
+      listFarmerBookings(context, farmer.id),
+      listOpenBookedFieldIds(context, farmer.id),
+      listPlacementVillages(context, farmer),
+      // A mitra can view, not manage, a farmer waiting for a village in their
+      // region (ADR 0032): no field or booking forms for them.
+      canManageFarmer(context, farmer.id),
+    ]);
   const dateWindow = bookingDateWindow(new Date());
   const selectedDate =
     search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
       ? search.slotDate
       : dateWindow.min;
-  const slots = farmer.isActive
-    ? await getSlotAvailability(context, farmer.id, selectedDate, locale)
-    : [];
+  const slots =
+    farmer.isActive && canManage
+      ? await getSlotAvailability(context, farmer.id, selectedDate, locale)
+      : [];
   const dateFormat = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
     dateStyle: "medium",
   });
@@ -200,7 +205,7 @@ async function FarmerDetailContent({
             </p>
           </div>
         ) : null}
-        {farmer.villageId ? null : (
+        {farmer.villageId || !canManage ? null : (
           <PlaceFarmerForm farmerId={farmer.id} villages={placementVillages} t={t.farmers} />
         )}
       </section>
@@ -254,22 +259,24 @@ async function FarmerDetailContent({
             ))}
           </ul>
 
-          <AddFieldForm
-            action={addFieldAction}
-            farmerId={farmer.id}
-            crops={crops}
-            center={farmer.villageLocation}
-            open={fields.length === 0}
-            locale={locale}
-            t={t}
-          />
+          {canManage ? (
+            <AddFieldForm
+              action={addFieldAction}
+              farmerId={farmer.id}
+              crops={crops}
+              center={farmer.villageLocation}
+              open={fields.length === 0}
+              locale={locale}
+              t={t}
+            />
+          ) : null}
         </div>
       </Panel>
 
       {search.bookingError ? (
         <StatusBanner kind="error" text={t.bookings.errors[search.bookingError]} />
       ) : null}
-      {farmer.isActive ? (
+      {farmer.isActive && canManage ? (
         <BookingForm
           farmerId={farmer.id}
           fields={fields

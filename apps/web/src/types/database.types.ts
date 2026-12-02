@@ -1001,6 +1001,9 @@ isOneToOne: false
 "is_mitra_for_village":
 { Args: { "p_village_id": string }; Returns: boolean
                            },
+"is_mitra_in_region":
+{ Args: { "p_region_id": string }; Returns: boolean
+                           },
 "is_organization_member":
 { Args: { "p_organization_id": string }; Returns: boolean
                            },

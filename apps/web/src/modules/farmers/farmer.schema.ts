@@ -15,21 +15,36 @@ export const indianMobileSchema = z.preprocess(
   z.string().regex(/^[6-9][0-9]{9}$/)
 );
 
+// Indian postal code: six digits, not starting with 0.
+export const pincodeSchema = z
+  .string()
+  .trim()
+  .regex(/^[1-9][0-9]{5}$/);
+
+// The address every farmer gives, whoever registers them (ADR 0021, 0032).
+const farmerAddressShape = {
+  // LGD tehsil code; decides the region (ADR 0023).
+  subdistrictCode: z.preprocess(
+    (value) => (typeof value === "string" && value !== "" ? Number(value) : value),
+    z.number().int().positive()
+  ),
+  pincode: pincodeSchema,
+  locality: z.string().trim().min(2).max(120),
+  addressLine: z.string().trim().min(3).max(300),
+};
+
+// A farmer registered by a mitra or admin: a village they cover is required,
+// and so is the same address as a farmer's own sign-up.
 export const farmerInputSchema = z.object({
   // Generated when the form is rendered, so a retried submission is idempotent.
   id: z.uuid(),
   villageId: z.uuid(),
   fullName: z.string().trim().min(1).max(120),
   phone: indianMobileSchema,
+  ...farmerAddressShape,
   // The farmer must have agreed to their data being stored.
   consent: z.literal("on"),
 });
-
-// Indian postal code: six digits, not starting with 0.
-export const pincodeSchema = z
-  .string()
-  .trim()
-  .regex(/^[1-9][0-9]{5}$/);
 
 // A farmer registering themselves (ADR 0018, 0021); the consent is their own.
 // The address is always required; a listed village is optional.
@@ -40,14 +55,7 @@ export const farmerSignupSchema = z.object({
   ),
   fullName: z.string().trim().min(2).max(120),
   phone: indianMobileSchema,
-  // LGD tehsil code; decides the region (ADR 0023).
-  subdistrictCode: z.preprocess(
-    (value) => (typeof value === "string" && value !== "" ? Number(value) : value),
-    z.number().int().positive()
-  ),
-  pincode: pincodeSchema,
-  locality: z.string().trim().min(2).max(120),
-  addressLine: z.string().trim().min(3).max(300),
+  ...farmerAddressShape,
   consent: z.literal("on"),
 });
 

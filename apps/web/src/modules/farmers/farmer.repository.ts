@@ -60,9 +60,20 @@ export async function insertFarmer(supabase: Client, tenantId: string, input: Fa
     village_id: input.villageId,
     full_name: input.fullName,
     phone: input.phone,
+    subdistrict_code: input.subdistrictCode,
+    pincode: input.pincode,
+    locality: input.locality,
+    address_line: input.addressLine,
     // Overwritten with the server clock by a database trigger.
     consent_recorded_at: new Date().toISOString(),
   });
+}
+
+// Whether the caller may edit, add fields for and book for the farmer. Some
+// viewers only see a farmer (a mitra and a farmer waiting for a village in
+// their region, ADR 0032).
+export async function canManageFarmer(supabase: Client, farmerId: string) {
+  return supabase.rpc("can_manage_farmer", { p_farmer_id: farmerId });
 }
 
 export async function listVillagesForTenant(supabase: Client, tenantId: string) {

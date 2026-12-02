@@ -56,7 +56,7 @@ import { HealthZones } from "@/modules/crop-monitoring/components/health-zones";
 import { PassHistory } from "@/modules/crop-monitoring/components/pass-history";
 import { TrendChart } from "@/modules/crop-monitoring/components/trend-chart";
 import { passChanges, zoneShares } from "@/modules/crop-monitoring/pass-summary";
-import { canWorkWithFarmers } from "@/modules/farmers";
+import { canManageFarmer } from "@/modules/farmers";
 import { canDrawBoundary, getField } from "@/modules/fields";
 import { getActiveMembershipContext, type ActiveMembershipContext } from "@/modules/organizations";
 import { canEditSoilTests, indiaDate, listSoilTests, type SoilTest } from "@/modules/soil-tests";
@@ -121,6 +121,9 @@ async function FieldHealthContent({
   }
 
   const c = t.cropHealth;
+  // Some staff can only view this farmer (ADR 0032): no booking, boundary or
+  // soil-test controls for them.
+  const canManage = context.role === "farmer" || (await canManageFarmer(context, field.farmerId));
   const health = field.boundary
     ? (await listFieldHealth(context, [field.id])).get(field.id)
     : undefined;
@@ -159,7 +162,7 @@ async function FieldHealthContent({
   const bookHref =
     context.role === "farmer"
       ? withLocale(locale, "/dashboard/my-bookings#book")
-      : canWorkWithFarmers(context.role)
+      : canManage
         ? withLocale(locale, `/dashboard/farmers/${field.farmerId}#book`)
         : null;
   const showWeather = context.role !== "pilot";
@@ -177,7 +180,14 @@ async function FieldHealthContent({
         </Suspense>
       ) : null}
       {context.role === "pilot" ? null : (
-        <SoilTests context={context} fieldId={field.id} search={search} locale={locale} t={t} />
+        <SoilTests
+          context={context}
+          fieldId={field.id}
+          canManage={canManage}
+          search={search}
+          locale={locale}
+          t={t}
+        />
       )}
     </>
   );
@@ -190,7 +200,7 @@ async function FieldHealthContent({
         description={`${field.cropName}, ${format(t.fields.acres, { area: acres })}`}
         action={
           <div className="flex flex-wrap gap-2">
-            {field.boundary && canDrawBoundary(context.role) ? (
+            {field.boundary && canManage && canDrawBoundary(context.role) ? (
               <Link href={drawHref} className={buttonClass({ variant: "secondary", size: "sm" })}>
                 <PolygonIcon weight="bold" className="size-4" aria-hidden />
                 {c.editBoundary}
@@ -223,7 +233,7 @@ async function FieldHealthContent({
             </span>
             <h2 className="text-lg font-semibold text-ink">{c.addBoundaryTitle}</h2>
             <p className="text-ink-muted">{format(c.addBoundaryText, { field: field.name })}</p>
-            {canDrawBoundary(context.role) ? (
+            {canManage && canDrawBoundary(context.role) ? (
               <Link href={drawHref} className={buttonClass()}>
                 <PolygonIcon weight="bold" className="size-5" aria-hidden />
                 {c.addBoundary}
@@ -377,19 +387,21 @@ function WeatherSkeleton({ label }: { label: string }) {
 async function SoilTests({
   context,
   fieldId,
+  canManage,
   search,
   locale,
   t,
 }: {
   context: ActiveMembershipContext;
   fieldId: string;
+  canManage: boolean;
   search: z.infer<typeof searchSchema>;
   locale: Locale;
   t: Dictionary;
 }) {
   const s = t.soilTests;
   const tests = await listSoilTests(context, fieldId);
-  const canEdit = canEditSoilTests(context.role);
+  const canEdit = canManage && canEditSoilTests(context.role);
   const pageHref = (query: string) =>
     withLocale(locale, `/dashboard/fields/${fieldId}${query}#soil-tests`);
   const editing: SoilTest | undefined = search.soilEdit

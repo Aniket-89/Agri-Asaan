@@ -26,7 +26,17 @@ export async function registerFarmerAction(formData: FormData) {
   }
 
   const parsed = farmerInputSchema.safeParse(
-    formValues(formData, ["id", "villageId", "fullName", "phone", "consent"])
+    formValues(formData, [
+      "id",
+      "villageId",
+      "fullName",
+      "phone",
+      "subdistrictCode",
+      "pincode",
+      "locality",
+      "addressLine",
+      "consent",
+    ])
   );
   if (!parsed.success) {
     redirect(await localizedPath(`${FARMERS_PATH}/new?error=invalid`));
