@@ -85,6 +85,27 @@ export function FarmerSignupFields({
           required
         />
       </Field>
+      <FarmerAddressFields places={places} t={t} />
+      {villages.length > 0 ? <VillageSelect regions={regions} t={t} /> : null}
+      <label className="flex min-h-11 items-start gap-3 rounded-xl bg-canvas p-4">
+        <input
+          name="consent"
+          type="checkbox"
+          required
+          className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
+        />
+        <span className="text-sm text-ink-muted">{format(t.consent, { brand: brandName })}</span>
+      </label>
+    </>
+  );
+}
+
+// State, district and tehsil, then PIN code, village or town and address
+// line: the address every farmer gives, on their own sign-up or when a mitra
+// or admin registers them (ADR 0021, 0032).
+export function FarmerAddressFields({ places, t }: { places: Places; t: Dictionary["register"] }) {
+  return (
+    <>
       <PlacePicker
         districts={places.districts}
         tehsils={places.tehsils}
@@ -131,16 +152,6 @@ export function FarmerSignupFields({
           required
         />
       </Field>
-      {villages.length > 0 ? <VillageSelect regions={regions} t={t} /> : null}
-      <label className="flex min-h-11 items-start gap-3 rounded-xl bg-canvas p-4">
-        <input
-          name="consent"
-          type="checkbox"
-          required
-          className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
-        />
-        <span className="text-sm text-ink-muted">{format(t.consent, { brand: brandName })}</span>
-      </label>
     </>
   );
 }

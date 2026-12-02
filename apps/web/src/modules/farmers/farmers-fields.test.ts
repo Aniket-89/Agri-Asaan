@@ -28,6 +28,10 @@ describe("farmerInputSchema", () => {
     villageId: VILLAGE,
     fullName: " Demo Farmer ",
     phone: "+91 90000 00101",
+    subdistrictCode: "764",
+    pincode: " 281001 ",
+    locality: " Fake Town ",
+    addressLine: "Near the fake well",
     consent: "on",
   };
 
@@ -37,8 +41,23 @@ describe("farmerInputSchema", () => {
       villageId: VILLAGE,
       fullName: "Demo Farmer",
       phone: "9000000101",
+      subdistrictCode: 764,
+      pincode: "281001",
+      locality: "Fake Town",
+      addressLine: "Near the fake well",
       consent: "on",
     });
+  });
+
+  it("requires the same address as a farmer's own sign-up", () => {
+    for (const key of ["subdistrictCode", "pincode", "locality", "addressLine"] as const) {
+      expect(farmerInputSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
+    }
+    expect(farmerInputSchema.safeParse({ ...valid, pincode: "012345" }).success).toBe(false);
+  });
+
+  it("still requires a village", () => {
+    expect(farmerInputSchema.safeParse({ ...valid, villageId: "" }).success).toBe(false);
   });
 
   it("requires the farmer's consent", () => {
