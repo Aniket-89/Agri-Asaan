@@ -42,7 +42,7 @@ import { resolveActiveOrganization, type ActiveMembershipContext } from "@/modul
 
 export const instant = false;
 
-type ShortcutLabel = Exclude<NavLabel, "home">;
+type ShortcutLabel = Exclude<NavLabel, "home" | "profile">;
 
 // Each section gets its own farm tone so the grid reads at a glance instead
 // of as a stack of identical cards.
@@ -50,6 +50,7 @@ const SHORTCUTS: Record<ShortcutLabel, { icon: typeof PlantIcon; tone: string }>
   bookings: { icon: ClipboardTextIcon, tone: "bg-sun-soft text-sun-ink" },
   myJobs: { icon: ListChecksIcon, tone: "bg-leaf-soft text-leaf-ink" },
   myFarm: { icon: PlantIcon, tone: "bg-leaf-soft text-leaf-ink" },
+  myBookings: { icon: ClipboardTextIcon, tone: "bg-sun-soft text-sun-ink" },
   farmers: { icon: UsersThreeIcon, tone: "bg-sky-soft text-sky" },
   map: { icon: MapTrifoldIcon, tone: "bg-brand-soft text-brand" },
   fleet: { icon: DroneIcon, tone: "bg-soil-soft text-soil" },
@@ -61,6 +62,7 @@ function shortcutLabel(label: ShortcutLabel, t: Dictionary): string {
   const labels: Record<ShortcutLabel, string> = {
     bookings: t.dashboard.bookingsLink,
     myFarm: t.dashboard.myFarmLink,
+    myBookings: t.dashboard.myBookingsLink,
     myJobs: t.dashboard.myJobsLink,
     farmers: t.dashboard.farmersLink,
     map: t.maps.overviewLink,
@@ -299,7 +301,8 @@ async function DashboardContent() {
   };
   const stats = await loadStats(membershipContext, locale, t);
   const shortcuts = navItemsForRole(active.role).filter(
-    (item): item is typeof item & { label: ShortcutLabel } => item.label !== "home"
+    (item): item is typeof item & { label: ShortcutLabel } =>
+      item.label !== "home" && item.label !== "profile"
   );
   const date = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
     weekday: "long",
@@ -322,7 +325,7 @@ async function DashboardContent() {
         action={
           active.role === "farmer" ? (
             <Link
-              href={withLocale(locale, "/dashboard/my-farm#book")}
+              href={withLocale(locale, "/dashboard/my-bookings#book")}
               className={buttonClass({ variant: "accent" })}
             >
               <PlusIcon weight="bold" className="size-5" aria-hidden />

@@ -42,7 +42,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-canvas">
       {/* Brand-neutral placeholder: the same height as the top bar, no logo. */}
-      <Suspense fallback={<div className="h-16 bg-surface shadow-soft lg:hidden" />}>
+      <Suspense fallback={<div className="h-16 lg:hidden" />}>
         <Shell />
       </Suspense>
       <div className="pb-24 lg:pb-10 lg:pl-64">{children}</div>

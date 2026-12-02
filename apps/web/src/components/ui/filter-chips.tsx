@@ -19,9 +19,9 @@ export function FilterChips({
               href={item.href}
               scroll={false}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition ${
+              className={`flex min-h-10 items-center rounded-full px-4 text-[13px] font-semibold whitespace-nowrap transition ${
                 item.active
-                  ? "bg-brand text-white shadow-soft"
+                  ? "bg-brand text-white shadow-button"
                   : "bg-surface text-ink-muted shadow-soft hover:text-ink"
               }`}
             >

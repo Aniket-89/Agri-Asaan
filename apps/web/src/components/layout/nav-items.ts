@@ -8,7 +8,17 @@ import { canManageSlots } from "@/modules/slots";
 import { canViewTerritoryAdmin } from "@/modules/villages";
 
 export type NavLabel =
-  "home" | "bookings" | "myFarm" | "myJobs" | "farmers" | "map" | "fleet" | "slots" | "territory";
+  | "home"
+  | "bookings"
+  | "myFarm"
+  | "myBookings"
+  | "profile"
+  | "myJobs"
+  | "farmers"
+  | "map"
+  | "fleet"
+  | "slots"
+  | "territory";
 
 export type NavItem = { label: NavLabel; path: string; icon: NavIcon; exact?: boolean };
 
@@ -20,7 +30,13 @@ export function navItemsForRole(role: OrganizationRole): NavItem[] {
     items.push({ label: "myJobs", path: "/dashboard/my-jobs", icon: "myJobs" });
   }
   if (role === "farmer") {
-    items.push({ label: "myFarm", path: "/dashboard/my-farm", icon: "myFarm" });
+    // Four tabs: Home, Fields, Bookings, Profile. Other roles reach their
+    // profile from the avatar in the top bar or sidebar.
+    items.push(
+      { label: "myFarm", path: "/dashboard/my-farm", icon: "myFarm" },
+      { label: "myBookings", path: "/dashboard/my-bookings", icon: "bookings" },
+      { label: "profile", path: "/dashboard/profile", icon: "profile" }
+    );
   }
   if (canUseBookingInbox(role)) {
     items.push({ label: "bookings", path: "/dashboard/bookings", icon: "bookings" });

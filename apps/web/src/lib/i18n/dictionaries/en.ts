@@ -5,6 +5,13 @@ export const en = {
   metadata: {
     description: "Drone spraying, crop monitoring, and farm service management.",
   },
+  profile: {
+    title: "Profile",
+    account: "Account",
+    organization: "Organization",
+    role: "Role",
+    preferences: "Language",
+  },
   language: {
     label: "Language",
     en: "English",
@@ -95,6 +102,8 @@ export const en = {
     home: "Home",
     more: "More",
     signOut: "Sign out",
+    profile: "Profile",
+    openProfile: "Open your profile",
     roles: {
       organization_admin: "Organization admin",
       regional_admin: "Regional admin",
@@ -113,7 +122,8 @@ export const en = {
     farmersLink: "Farmers",
     fleetLink: "Pilots & drones",
     bookingsLink: "Bookings",
-    myFarmLink: "My farm",
+    myFarmLink: "Fields",
+    myBookingsLink: "Bookings",
     slotsLink: "Spraying slots",
     myJobsLink: "My jobs",
     summary: "At a glance",
@@ -130,7 +140,8 @@ export const en = {
     bookSpray: "Book a spray",
     hints: {
       bookings: "Review, confirm and assign",
-      myFarm: "Fields and spray bookings",
+      myFarm: "Your fields and crop health",
+      myBookings: "Book spraying, follow requests",
       myJobs: "Today's spraying work",
       farmers: "Register and find farmers",
       map: "Fields across your area",
@@ -232,7 +243,8 @@ export const en = {
     sendBackReason: "What needs correcting (required)",
     outsideServiceArea:
       "We don't serve your area yet. Your registration is saved, and we'll contact you when spraying is available in your tehsil.",
-    myFarmTitle: "My farm",
+    myFarmTitle: "Fields",
+    myBookingsTitle: "Bookings",
     noFarmerRecord:
       "Your login is not linked to a farmer record yet. Ask your mitra or administrator.",
     errors: {

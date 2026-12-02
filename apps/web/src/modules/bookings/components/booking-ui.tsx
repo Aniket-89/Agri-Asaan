@@ -245,7 +245,7 @@ export function BookingForm({
   // The date whose slots are listed; chosen with the GET form below.
   selectedDate: string;
   slots: SlotOption[];
-  returnTo: "farmer" | "my-farm";
+  returnTo: "farmer" | "my-bookings";
   action: FormAction;
   locale: Locale;
   t: Dictionary["bookings"];
