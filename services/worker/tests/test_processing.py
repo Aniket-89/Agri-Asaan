@@ -119,20 +119,21 @@ class TestProcessPass:
         result = process_pass(bands(nir08=grid(0.5)), FIELD, identity)
         assert result.means == {"ndvi": 0.8, "ndre": 0.429, "ndmi": 0.333}
 
-    def test_mean_leaves_out_edge_pixels(self) -> None:
+    def test_mean_is_the_plain_average_of_every_touching_pixel(self) -> None:
         # The field runs half-way into the ring of pixels round the middle
-        # 4 x 4; those edge pixels see the road next to it.
+        # 4 x 4. Those 20 edge pixels (NDVI 0.059) count fully, like the 16
+        # inside ones (NDVI 0.8), however little of them is inside.
         field = box(500005, 3000005, 500055, 3000055)
         red = grid(0.4)
         red[1:5, 1:5] = 0.05
         result = process_pass(bands(red=red), field, identity)
         assert result.means is not None
-        assert result.means["ndvi"] == 0.8
+        assert result.means["ndvi"] == 0.388
 
-    def test_small_field_falls_back_to_mostly_inside_pixels(self) -> None:
-        # One whole pixel and two halves: too few whole pixels on their own.
-        field = box(500010, 3000025, 500025, 3000040)
-        result = process_pass(bands(), field, identity)
+    def test_pixels_that_only_share_an_edge_do_not_count(self) -> None:
+        red = grid(0.4)
+        red[1:5, 1:5] = 0.05
+        result = process_pass(bands(red=red), FIELD, identity)
         assert result.means is not None
         assert result.means["ndvi"] == 0.8
 

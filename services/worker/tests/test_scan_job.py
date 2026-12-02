@@ -145,7 +145,7 @@ def test_backfills_new_field_and_uploads_pixels() -> None:
     assert clear.ndvi == 0.8
     assert clear.raster_path == pixel_path(field(), scene(10).observed_at)
     assert clear.raster_path == (
-        f"{TENANT}/{FIELD_ID}/20261110T053000Z-b20261101T090000Z-s2c1-l2a-v2.json"
+        f"{TENANT}/{FIELD_ID}/20261110T053000Z-b20261101T090000Z-s2c1-l2a-v3.json"
     )
     assert all(observation.boundary_at == BOUNDARY_AT for observation in repository.observations)
     pixels = json.loads(store.files[clear.raster_path])

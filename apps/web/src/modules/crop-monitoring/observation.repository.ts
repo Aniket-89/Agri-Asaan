@@ -9,7 +9,7 @@ export const PASSES_PER_FIELD = 8;
 export const PIXEL_BUCKET = "field-rasters";
 // The satellite worker's current processing (ADR 0026). Earlier versions
 // read a catalogue whose values were mis-scaled, so they are not shown.
-export const PROCESSING_VERSION = "s2c1-l2a-v2";
+export const PROCESSING_VERSION = "s2c1-l2a-v3";
 
 // Newest first. RLS limits rows to fields the caller can read. Readings from
 // before boundaries were tracked (no boundary_at) are left out: their shape

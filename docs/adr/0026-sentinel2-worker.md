@@ -152,3 +152,25 @@ arrived, and the one-row-per-pass rule would have blocked a re-scan anyway.
 - The app shows only readings of the current boundary; until the re-scan the
   field says it is waiting. Readings from before this change have no
   `boundary_at` and are hidden, so every field is re-scanned once.
+
+## Amendment (2026-12-02): field means as crop apps report them (`s2c1-l2a-v3`)
+
+Compared with a market Sentinel-2 app on one field (12 shared passes, Oct
+to Nov 2026), readings rose and fell together but ours were 0.03 to 0.10
+NDVI higher. The difference was only which pixels the average uses: it is
+the plain mean of every pixel touching the boundary. With that rule the
+worker matched it on all 12 passes (mean gap 0.003, largest 0.010). The
+field was a narrow strip with 44% edge pixels, so wide fields differ less.
+
+- **Field means** now average every clear pixel that touches the boundary,
+  edge pixels counted fully. This replaces the "wholly inside" rule of the
+  first amendment. Edge pixels mix in bunds and paths, so this reads a
+  little lower than the crop alone, but it is what farmers compare against.
+  The cloud share still uses pixels at least half inside. Processing
+  version `s2c1-l2a-v3`; the next run re-processes every field.
+- **NDVI colours** step in classes (brown, orange, yellow, light to dark
+  green; 0.05 apart between 0.2 and 0.8) instead of blending, so
+  neighbouring pixels stand apart. NDRE and NDMI keep their blended ramps.
+  Health thresholds are unchanged.
+- **Field page map:** pixels are drawn fully opaque, and the field fills
+  about 60% of the map so each 10 m pixel is readable on a phone.

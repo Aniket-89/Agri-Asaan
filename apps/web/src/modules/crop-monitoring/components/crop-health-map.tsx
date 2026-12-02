@@ -46,8 +46,9 @@ export function CropHealthMap({
       pin: { latitude: number; longitude: number };
     };
     const tight = pinBounds([{ id: "field", label: "", ...point, boundary: shape }]);
-    // The field fills about a quarter of the map, with its surroundings around it.
-    const bounds = tight && widenBounds(tight);
+    // The field fills about 60% of the map, so each 10 m pixel is large
+    // enough to read on a phone, with a strip of surroundings.
+    const bounds = tight && widenBounds(tight, 1.3);
     if (!element || !bounds) {
       return;
     }
@@ -94,7 +95,7 @@ export function CropHealthMap({
             source: "index-cells",
             paint: {
               "fill-color": ["get", "color"],
-              "fill-opacity": 0.85,
+              "fill-opacity": 1,
               "fill-antialias": false,
             },
           });

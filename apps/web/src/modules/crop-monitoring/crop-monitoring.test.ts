@@ -49,21 +49,30 @@ describe("isCurrentBoundary", () => {
 });
 
 describe("indexColor", () => {
-  it("uses the ramp ends at and beyond the scale limits", () => {
-    expect(indexColor("ndvi", 0)).toBe("#a50026");
-    expect(indexColor("ndvi", -0.5)).toBe("#a50026");
-    expect(indexColor("ndvi", 1)).toBe("#1a9850");
-    expect(indexColor("ndvi", 1.2)).toBe("#1a9850");
-    expect(indexColor("ndvi", 1)).toBe("#1a9850");
+  it("steps NDVI colours by class, from brown to dark green", () => {
+    expect(indexColor("ndvi", -0.5)).toBe("#7a3b10");
+    expect(indexColor("ndvi", 0.05)).toBe("#7a3b10");
+    expect(indexColor("ndvi", 0.36)).toBe("#fbe83f");
+    expect(indexColor("ndvi", 0.5)).toBe("#8fcb2a");
+    expect(indexColor("ndvi", 0.71)).toBe("#227716");
+    expect(indexColor("ndvi", 1)).toBe("#0b4f0e");
+  });
+
+  it("keeps one colour within a class and changes it at the boundary", () => {
+    expect(indexColor("ndvi", 0.51)).toBe(indexColor("ndvi", 0.549));
+    expect(indexColor("ndvi", 0.549)).not.toBe(indexColor("ndvi", 0.55));
   });
 
   it("shows pixels without a value as cloud grey", () => {
     expect(indexColor("ndvi", null)).toBe(CLOUD_COLOR);
   });
 
-  it("blends between stops", () => {
-    expect(indexColor("ndvi", 0.5)).toBe("#fee08b");
-    expect(indexColor("ndvi", 0.45)).toMatch(/^#[0-9a-f]{6}$/);
+  it("blends NDRE between stops and holds the ends beyond the limits", () => {
+    expect(indexColor("ndre", 0.05)).toBe("#c51b7d");
+    expect(indexColor("ndre", -0.3)).toBe("#c51b7d");
+    expect(indexColor("ndre", 0.6)).toBe("#4d9221");
+    expect(indexColor("ndre", 0.325)).toBe("#fde0ef");
+    expect(indexColor("ndre", 0.3)).not.toBe(indexColor("ndre", 0.31));
   });
 });
 

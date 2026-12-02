@@ -22,7 +22,7 @@ function pass(id: string, ndvi: number | null): Observation {
     id,
     observedAt: "2026-11-01T05:30:00Z",
     source: "sentinel-2-l2a",
-    processingVersion: "s2c1-l2a-v2",
+    processingVersion: "s2c1-l2a-v3",
     cloudCoverPct: ndvi === null ? 90 : 5,
     quality: ndvi === null ? "cloudy" : "good",
     values: { ndvi, ndre: null, ndmi: null },
