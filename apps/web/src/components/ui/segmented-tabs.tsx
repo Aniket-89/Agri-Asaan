@@ -1,6 +1,6 @@
 import Link from "next/link";
 // Link-based tabs, so they work without JavaScript. The active tab is a raised
-// white chip on a sunken track.
+// white chip on a pressed-in mineral track.
 export function SegmentedTabs({
   label,
   items,
@@ -11,7 +11,7 @@ export function SegmentedTabs({
   return (
     <nav
       aria-label={label}
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-field p-1 shadow-inset"
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-field p-1 shadow-inset"
     >
       {items.map((item) => (
         <Link
@@ -19,7 +19,7 @@ export function SegmentedTabs({
           href={item.href}
           scroll={false}
           aria-current={item.active ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-center text-sm font-semibold transition ${
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-2 text-center text-[13px] font-semibold transition ${
             item.active ? "bg-surface text-brand shadow-soft" : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -27,7 +27,7 @@ export function SegmentedTabs({
           {item.count !== undefined ? (
             <span
               className={`min-w-6 rounded-full px-1.5 text-xs leading-5 ${
-                item.active ? "bg-brand text-white" : "bg-surface/70 text-ink-muted"
+                item.active ? "bg-brand text-white" : "bg-surface text-ink-muted"
               }`}
             >
               {item.count}

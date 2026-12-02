@@ -6,6 +6,13 @@ export const hi: Dictionary = {
   metadata: {
     description: "ड्रोन छिड़काव, फसल निगरानी और कृषि सेवा प्रबंधन।",
   },
+  profile: {
+    title: "प्रोफ़ाइल",
+    account: "खाता",
+    organization: "संगठन",
+    role: "भूमिका",
+    preferences: "भाषा",
+  },
   language: {
     label: "भाषा",
     en: "English",
@@ -93,6 +100,8 @@ export const hi: Dictionary = {
     home: "होम",
     more: "और",
     signOut: "साइन आउट",
+    profile: "प्रोफ़ाइल",
+    openProfile: "अपनी प्रोफ़ाइल खोलें",
     roles: {
       organization_admin: "संगठन एडमिन",
       regional_admin: "क्षेत्रीय एडमिन",
@@ -111,7 +120,8 @@ export const hi: Dictionary = {
     farmersLink: "किसान",
     fleetLink: "पायलट और ड्रोन",
     bookingsLink: "बुकिंग",
-    myFarmLink: "मेरा खेत",
+    myFarmLink: "खेत",
+    myBookingsLink: "बुकिंग",
     slotsLink: "छिड़काव के समय स्लॉट",
     myJobsLink: "मेरे काम",
     summary: "एक नज़र में",
@@ -128,7 +138,8 @@ export const hi: Dictionary = {
     bookSpray: "छिड़काव बुक करें",
     hints: {
       bookings: "देखें, पुष्टि करें और सौंपें",
-      myFarm: "खेत और छिड़काव बुकिंग",
+      myFarm: "आपके खेत और फसल की सेहत",
+      myBookings: "छिड़काव बुक करें, अनुरोध देखें",
       myJobs: "आज का छिड़काव काम",
       farmers: "किसान जोड़ें और खोजें",
       map: "आपके क्षेत्र के खेत",
@@ -228,7 +239,8 @@ export const hi: Dictionary = {
     sendBackReason: "क्या सुधारना है (आवश्यक)",
     outsideServiceArea:
       "हम अभी आपके क्षेत्र में सेवा नहीं देते। आपका पंजीकरण सहेज लिया गया है, और आपकी तहसील में छिड़काव शुरू होने पर हम आपसे संपर्क करेंगे।",
-    myFarmTitle: "मेरा खेत",
+    myFarmTitle: "खेत",
+    myBookingsTitle: "बुकिंग",
     noFarmerRecord: "आपका लॉगिन अभी किसी किसान रिकॉर्ड से नहीं जुड़ा है। अपने मित्र या एडमिन से संपर्क करें।",
     errors: {
       forbidden: "आपको यह करने की अनुमति नहीं है।",

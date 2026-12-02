@@ -73,7 +73,7 @@ insert into public.organization_settings (
   brand_logo_path
 )
 values
-  ('e0000000-0000-4000-8000-000000000001', 'hi', 'Asia/Kolkata', 'AgriAsaan', '#2e7d32', '#8cc63f', 'Drone · Crop Monitoring · Farm Services',
+  ('e0000000-0000-4000-8000-000000000001', 'hi', 'Asia/Kolkata', 'AgriAsaan', '#414d3e', '#7b826b', 'Drone · Crop Monitoring · Farm Services',
    -- Uploaded from supabase/storage/brand-assets by `npm run db:reset`.
    'e0000000-0000-4000-8000-000000000001/agriasaan-leaf.png'),
   ('e0000000-0000-4000-8000-000000000002', 'en', 'Asia/Kolkata', 'Greenfield Agri', '#1d4ed8', '#f59e0b', 'Fake demo tenant · Spraying services', null);

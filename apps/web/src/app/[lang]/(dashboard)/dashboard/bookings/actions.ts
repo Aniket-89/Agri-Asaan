@@ -15,7 +15,7 @@ import {
 import { getActiveMembershipContext } from "@/modules/organizations";
 import { recordJobPayment } from "@/modules/payments/payment.service";
 
-const returnToSchema = z.enum(["farmer", "my-farm"]);
+const returnToSchema = z.enum(["farmer", "my-bookings"]);
 
 export async function createBookingAction(formData: FormData) {
   const context = await getActiveMembershipContext();
@@ -27,8 +27,8 @@ export async function createBookingAction(formData: FormData) {
   const returnTo = returnToSchema.safeParse(formData.get("returnTo"));
   const farmerId = z.uuid().safeParse(formData.get("farmerId"));
   const backPath =
-    returnTo.success && returnTo.data === "my-farm"
-      ? "/dashboard/my-farm"
+    returnTo.success && returnTo.data === "my-bookings"
+      ? "/dashboard/my-bookings"
       : farmerId.success
         ? `/dashboard/farmers/${farmerId.data}`
         : "/dashboard";

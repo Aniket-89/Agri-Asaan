@@ -111,7 +111,7 @@ async function BookingDetailContent({
 
   const backHref = withLocale(
     locale,
-    canUseBookingInbox(context.role) ? "/dashboard/bookings" : "/dashboard/my-farm"
+    canUseBookingInbox(context.role) ? "/dashboard/bookings" : "/dashboard/my-bookings"
   );
   const timeFormat = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
     dateStyle: "medium",

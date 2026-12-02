@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { DotsThreeOutlineIcon, SignOutIcon } from "@phosphor-icons/react/dist/ssr";
+import { DotsThreeOutlineIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { BrandMark } from "@/components/brand/brand-mark";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { SignOutButton } from "@/components/shared/sign-out-button";
 import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import type { Branding } from "@/modules/branding";
 
@@ -25,6 +26,8 @@ function navLabel(label: NavLabel, t: Dictionary): string {
     home: t.shell.home,
     bookings: t.dashboard.bookingsLink,
     myFarm: t.dashboard.myFarmLink,
+    myBookings: t.dashboard.myBookingsLink,
+    profile: t.shell.profile,
     myJobs: t.dashboard.myJobsLink,
     farmers: t.dashboard.farmersLink,
     map: t.maps.overviewLink,
@@ -35,30 +38,24 @@ function navLabel(label: NavLabel, t: Dictionary): string {
   return labels[label];
 }
 
-function SignOutButton({
-  label,
-  compact = false,
-  onDark = false,
-}: {
-  label: string;
-  compact?: boolean;
-  onDark?: boolean;
-}) {
+// Up to two letters from the person's name, for the avatar.
+function initials(name: string): string {
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0] ?? "");
+  return letters.join("").toUpperCase();
+}
+
+function Avatar({ name, className = "size-9" }: { name: string; className?: string }) {
   return (
-    <form action="/api/auth/signout" method="post">
-      <button
-        type="submit"
-        aria-label={compact ? label : undefined}
-        className={`flex min-h-11 items-center gap-2 rounded-xl font-semibold transition ${
-          onDark
-            ? "text-white/70 hover:bg-white/8 hover:text-white"
-            : "text-ink-muted hover:bg-brand-soft hover:text-ink"
-        } ${compact ? "w-11 justify-center" : "w-full px-3"}`}
-      >
-        <SignOutIcon weight="duotone" className="size-5 shrink-0" aria-hidden />
-        {compact ? null : label}
-      </button>
-    </form>
+    <span
+      aria-hidden
+      className={`flex shrink-0 items-center justify-center rounded-full bg-leaf text-sm font-semibold text-white shadow-soft ${className}`}
+    >
+      {initials(name)}
+    </span>
   );
 }
 
@@ -77,7 +74,6 @@ export function AppShell({
   const languages = (short: boolean) => (
     <LanguageSwitcher
       current={locale}
-      onDark={!short}
       label={t.language.label}
       names={
         short
@@ -91,14 +87,14 @@ export function AppShell({
     <>
       <BrandTokens branding={branding} />
 
-      {/* Desktop: fixed sidebar. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-forest text-white shadow-raised lg:flex">
-        <div className="flex items-center gap-3 px-5 py-5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-soft">
-            <BrandMark branding={branding} className="size-8" />
+      {/* Desktop: fixed white sidebar. */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-surface shadow-[6px_0_16px_rgb(166_173_152/0.3)] lg:flex">
+        <Link href={href("/dashboard")} className="flex items-center gap-3 px-5 py-5">
+          <BrandMark branding={branding} className="size-9" />
+          <span className="truncate text-lg font-bold tracking-tight text-ink">
+            {branding.name}
           </span>
-          <span className="truncate text-xl font-extrabold tracking-tight">{branding.name}</span>
-        </div>
+        </Link>
         <nav aria-label={t.shell.navigation} className="flex-1 space-y-1 overflow-y-auto px-3">
           {items.map((item) => (
             <SidebarLink
@@ -107,32 +103,45 @@ export function AppShell({
               label={navLabel(item.label, t)}
               icon={item.icon}
               exact={item.exact}
-              onDark
             />
           ))}
         </nav>
-        <div className="space-y-3 px-3 pt-3 pb-5">
-          <div className="rounded-xl bg-white/8 px-3 py-2.5">
-            <p className="truncate font-semibold">{userName}</p>
-            <p className="truncate text-sm text-white/70">{roleLabel}</p>
-            <p className="truncate text-sm text-white/70">{organizationName}</p>
-          </div>
+        <div className="space-y-3 border-t border-line px-3 pt-4 pb-5">
+          <Link
+            href={href("/dashboard/profile")}
+            aria-label={t.shell.openProfile}
+            className="flex items-center gap-3 rounded-[10px] px-2 py-1.5 hover:bg-canvas"
+          >
+            <Avatar name={userName} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold text-ink">{userName}</span>
+              <span className="block truncate text-xs text-ink-muted">
+                {[roleLabel, organizationName].filter(Boolean).join(" · ")}
+              </span>
+            </span>
+          </Link>
           {languages(false)}
-          <SignOutButton label={t.shell.signOut} onDark />
+          <SignOutButton label={t.shell.signOut} />
         </div>
       </aside>
 
       {/* Phones and tablets: top bar. */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-surface/95 px-4 shadow-soft backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-canvas/95 px-4 backdrop-blur lg:hidden">
         <Link href={href("/dashboard")} className="flex min-w-0 items-center gap-2.5">
-          <BrandMark branding={branding} className="size-9" />
-          <span className="truncate text-lg font-extrabold tracking-tight text-brand">
+          <BrandMark branding={branding} className="size-8" />
+          <span className="truncate text-base font-bold tracking-tight text-ink">
             {branding.name}
           </span>
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {languages(true)}
-          <SignOutButton label={t.shell.signOut} compact />
+          <Link
+            href={href("/dashboard/profile")}
+            aria-label={t.shell.openProfile}
+            className="flex size-11 items-center justify-center rounded-full"
+          >
+            <Avatar name={userName} />
+          </Link>
         </div>
       </header>
 
@@ -152,13 +161,13 @@ export function AppShell({
         ))}
         {bottom.more ? (
           <details className="group relative flex flex-1">
-            <summary className="flex min-h-14 flex-1 cursor-pointer list-none flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted [&::-webkit-details-marker]:hidden">
-              <span className="flex h-7 w-12 items-center justify-center rounded-full group-open:bg-brand-soft group-open:text-brand">
-                <DotsThreeOutlineIcon weight="fill" className="size-[22px]" aria-hidden />
+            <summary className="flex min-h-16 flex-1 cursor-pointer list-none flex-col items-center justify-center gap-1 text-xs font-semibold text-ink-muted [&::-webkit-details-marker]:hidden">
+              <span className="flex h-8 w-14 items-center justify-center rounded-full group-open:bg-field group-open:text-brand group-open:shadow-inset">
+                <DotsThreeOutlineIcon className="size-[22px]" aria-hidden />
               </span>
               {t.shell.more}
             </summary>
-            <div className="absolute right-1 bottom-full mb-2 w-60 space-y-1 rounded-2xl bg-surface p-2 shadow-raised">
+            <div className="absolute right-1 bottom-full mb-2 w-60 space-y-1 rounded-[14px] bg-surface p-2 shadow-raised">
               {overflow.map((item) => (
                 <SidebarLink
                   key={item.path}

@@ -1,12 +1,20 @@
-// Placeholder while a page's data loads: the rough shape of a heading and two
-// panels, so a tap gives instant feedback instead of a blank screen. The pulse
-// stops for people who prefer reduced motion.
+import { Skeleton, SkeletonCard, SkeletonList } from "./skeleton";
+
+// Placeholder while a page's data loads: a heading, a main card and a list,
+// the shape most pages share. Pages with their own layout (the field page,
+// for one) use a skeleton matching it instead.
 export function PageSkeleton() {
   return (
-    <div aria-busy="true" className="space-y-4 motion-safe:animate-pulse">
-      <div className="h-8 w-2/3 max-w-sm rounded-xl bg-surface/80" />
-      <div className="h-40 rounded-2xl bg-surface/80 shadow-soft" />
-      <div className="h-28 rounded-2xl bg-surface/80 shadow-soft" />
+    <div aria-busy="true" className="space-y-6">
+      <div className="space-y-2">
+        <Skeleton className="h-3.5 w-40" />
+        <Skeleton className="h-7 w-2/3 max-w-sm" />
+      </div>
+      <SkeletonCard lines={2} />
+      <div className="space-y-3">
+        <Skeleton className="h-5 w-32" />
+        <SkeletonList rows={3} />
+      </div>
     </div>
   );
 }

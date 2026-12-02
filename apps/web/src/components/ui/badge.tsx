@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+// Status tones: leaf = success, sun = warning, clay = critical, sky = info.
 export type BadgeTone = "sun" | "sky" | "leaf" | "brand" | "clay" | "neutral";
 
 const TONES: Record<BadgeTone, string> = {
@@ -22,7 +23,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm leading-none font-semibold whitespace-nowrap ${TONES[tone]}`}
+      className={`inline-flex min-h-6 items-center gap-1 rounded-md px-2 py-1 text-xs leading-none font-semibold whitespace-nowrap ${TONES[tone]}`}
     >
       {icon}
       {children}
