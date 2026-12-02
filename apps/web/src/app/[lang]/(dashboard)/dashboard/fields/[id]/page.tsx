@@ -59,6 +59,8 @@ import { getActiveMembershipContext, type ActiveMembershipContext } from "@/modu
 import { canEditSoilTests, indiaDate, listSoilTests, type SoilTest } from "@/modules/soil-tests";
 import { SoilTestForm } from "@/modules/soil-tests/components/soil-test-form";
 import { SoilTestsPanel } from "@/modules/soil-tests/components/soil-tests-panel";
+import { getFieldWeather } from "@/modules/weather";
+import { WeatherPanel } from "@/modules/weather/components/weather-panel";
 
 import { deleteSoilTestAction, saveSoilTestAction } from "../soil-test-actions";
 
@@ -251,9 +253,42 @@ async function FieldHealthContent({
       )}
 
       {context.role === "pilot" ? null : (
+        <Suspense fallback={<WeatherSkeleton label={t.weather.heading} />}>
+          <FieldWeather
+            pin={{ latitude: field.latitude, longitude: field.longitude }}
+            locale={locale}
+            t={t}
+          />
+        </Suspense>
+      )}
+
+      {context.role === "pilot" ? null : (
         <SoilTests context={context} fieldId={field.id} search={search} locale={locale} t={t} />
       )}
     </>
+  );
+}
+
+// Forecast around the field (ADR 0030), streamed in so a slow weather
+// service never holds up the rest of the page.
+async function FieldWeather({
+  pin,
+  locale,
+  t,
+}: {
+  pin: { latitude: number; longitude: number };
+  locale: Locale;
+  t: Dictionary;
+}) {
+  const forecast = await getFieldWeather(pin);
+  return <WeatherPanel forecast={forecast} locale={locale} t={t.weather} />;
+}
+
+function WeatherSkeleton({ label }: { label: string }) {
+  return (
+    <Panel title={label}>
+      <div className="h-40 animate-pulse rounded-xl bg-field" aria-hidden />
+    </Panel>
   );
 }
 
