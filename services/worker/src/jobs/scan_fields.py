@@ -46,7 +46,10 @@ class FieldToScan:
     id: str
     tenant_id: str
     boundary_geojson: dict[str, Any]
-    # Newest Sentinel-2 pass already stored, if any.
+    # When the current boundary was set. Readings cut to an older boundary
+    # do not count, so a redrawn field is scanned again from scratch.
+    boundary_at: datetime
+    # Newest Sentinel-2 pass already stored for this boundary, if any.
     latest_observed_at: datetime | None
 
 
@@ -55,6 +58,7 @@ class Observation:
     tenant_id: str
     field_id: str
     observed_at: datetime
+    boundary_at: datetime
     cloud_cover_pct: float
     quality: str
     ndvi: float | None
@@ -86,9 +90,17 @@ class ScanSummary:
     failures: int
 
 
+def _stamp(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
 def pixel_path(field: FieldToScan, observed_at: datetime) -> str:
-    stamp = observed_at.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
-    return f"{field.tenant_id}/{field.id}/{stamp}-{PROCESSING_VERSION}.json"
+    """One file per pass and boundary, so a redrawn field never overwrites
+    the files of its earlier readings."""
+    return (
+        f"{field.tenant_id}/{field.id}/"
+        f"{_stamp(observed_at)}-b{_stamp(field.boundary_at)}-{PROCESSING_VERSION}.json"
+    )
 
 
 def pixel_file(observed_at: datetime, result: PassResult) -> bytes:
@@ -140,6 +152,7 @@ def scan_field(
                 tenant_id=field.tenant_id,
                 field_id=field.id,
                 observed_at=scene.observed_at,
+                boundary_at=field.boundary_at,
                 cloud_cover_pct=result.sky.cloud_cover_pct,
                 quality=result.sky.quality,
                 ndvi=means.get("ndvi"),

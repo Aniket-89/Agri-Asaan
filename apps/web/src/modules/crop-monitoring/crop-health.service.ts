@@ -39,6 +39,18 @@ const SOURCES: readonly ObservationSource[] = ["sentinel-2-l2a"];
 
 const toNumber = (value: number | null) => (value === null ? null : Number(value));
 
+// Whether a reading was cut to the field's current boundary. After a redraw
+// the old readings cover the wrong shape, so the field waits for a re-scan.
+export function isCurrentBoundary(
+  boundaryAt: string | null,
+  fieldBoundaryAt: string | null
+): boolean {
+  if (boundaryAt === null || fieldBoundaryAt === null) {
+    return false;
+  }
+  return new Date(boundaryAt).getTime() === new Date(fieldBoundaryAt).getTime();
+}
+
 // Crop health of each field, keyed by field id. Fields without observations
 // are absent.
 export async function listFieldHealth(
@@ -60,7 +72,8 @@ export async function listFieldHealth(
   for (const row of data) {
     if (
       !QUALITIES.includes(row.quality as ObservationQuality) ||
-      !SOURCES.includes(row.source as ObservationSource)
+      !SOURCES.includes(row.source as ObservationSource) ||
+      !isCurrentBoundary(row.boundary_at, row.field.boundary_updated_at)
     ) {
       continue;
     }

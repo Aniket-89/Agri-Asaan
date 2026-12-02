@@ -210,6 +210,7 @@ erDiagram
     numeric longitude "required"
     geography location "generated Point 4326, GiST"
     geography boundary "optional Polygon 4326, GiST"
+    timestamptz boundary_updated_at "set by trigger when the boundary changes"
   }
   tenant_crops {
     uuid id PK
@@ -230,7 +231,9 @@ Column grants keep `tenant_id`, `profile_id`, `registered_by` and generated
 columns out of client writes. `boundary` is writable by whoever may edit the
 field (ADR 0025), through `set_field_boundary`; the `check_field_boundary`
 trigger validates every boundary (one simple ring, 0.05 to 1,000 acres, at
-most 100 corners, within 500 m of the pin). `consent_recorded_at` and
+most 100 corners, within 500 m of the pin). `boundary_updated_at` is stamped
+by a trigger whenever the shape changes, and cannot be set by hand.
+`consent_recorded_at` and
 `registered_by` are stamped by a trigger.
 
 ## Crop monitoring
@@ -253,6 +256,7 @@ erDiagram
     numeric ndre_mean "null when cloudy"
     numeric ndmi_mean "null when cloudy"
     text raster_path "field-rasters file; null when cloudy"
+    timestamptz boundary_at "boundary the reading was cut to"
   }
   field_scan_status {
     uuid field_id PK
@@ -269,10 +273,13 @@ erDiagram
 | `field-rasters` (Storage) | Anyone who can read the field named in the path `<tenant>/<field>/…`. | The worker through the Storage S3 key only; no API uploads.                                    |
 
 `crop_worker` (ADR 0026) is a login-less role enabled per hosted project. It
-reads only `id`, `tenant_id`, `boundary` and `is_active` of fields, across
-tenants, and nothing about farmers.
+reads only `id`, `tenant_id`, `boundary`, `boundary_updated_at` and
+`is_active` of fields, across tenants, and nothing about farmers.
 
-One row per field, acquisition, source and processing version (unique).
+One row per field, acquisition, source, processing version and boundary
+(unique). The worker may insert only readings whose `boundary_at` equals the
+field's current `boundary_updated_at`; the app shows only those, so a redrawn
+field is re-scanned and old readings (kept, append-only) are hidden.
 Pixel files hold each 10 m pixel clipped to the boundary, in lng/lat, with
 NDVI, NDRE and NDMI (null where masked).
 

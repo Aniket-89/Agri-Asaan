@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { GeoPolygon } from "@/lib/maps/geo";
 
+import { isCurrentBoundary } from "./crop-health.service";
 import { ageInDays, CLOUD_COLOR, healthStatus, indexColor } from "./indices";
 import { cellsFor, parsePixelFile } from "./pixel-file";
 import { svgPath, svgProjector } from "./svg-projection";
@@ -29,6 +30,21 @@ describe("healthStatus", () => {
     expect(healthStatus("ndre", 0.4)).toBe("good");
     expect(healthStatus("ndmi", 0.15)).toBe("watch");
     expect(healthStatus("ndmi", 0.05)).toBe("stressed");
+  });
+});
+
+describe("isCurrentBoundary", () => {
+  it("keeps readings cut to the field's current boundary", () => {
+    // PostgREST may format the same instant differently.
+    expect(
+      isCurrentBoundary("2026-12-02T07:51:44.123+00:00", "2026-12-02T13:21:44.123+05:30")
+    ).toBe(true);
+  });
+
+  it("drops readings of an earlier boundary, or with none recorded", () => {
+    expect(isCurrentBoundary("2026-11-20T05:30:00+00:00", "2026-12-02T07:51:44+00:00")).toBe(false);
+    expect(isCurrentBoundary(null, "2026-12-02T07:51:44+00:00")).toBe(false);
+    expect(isCurrentBoundary("2026-12-02T07:51:44+00:00", null)).toBe(false);
   });
 });
 
