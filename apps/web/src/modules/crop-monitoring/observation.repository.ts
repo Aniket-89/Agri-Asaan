@@ -11,16 +11,19 @@ export const PIXEL_BUCKET = "field-rasters";
 // read a catalogue whose values were mis-scaled, so they are not shown.
 export const PROCESSING_VERSION = "s2c1-l2a-v2";
 
-// Newest first. RLS limits rows to fields the caller can read.
+// Newest first. RLS limits rows to fields the caller can read. Readings from
+// before boundaries were tracked (no boundary_at) are left out: their shape
+// is unknown. The service drops readings of an earlier boundary.
 export async function listObservations(supabase: Client, tenantId: string, fieldIds: string[]) {
   return supabase
     .from("field_observations")
     .select(
-      "id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path"
+      "id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path, boundary_at, field:fields!inner(boundary_updated_at)"
     )
     .eq("tenant_id", tenantId)
     .in("field_id", fieldIds)
     .eq("processing_version", PROCESSING_VERSION)
+    .not("boundary_at", "is", null)
     .order("observed_at", { ascending: false })
     .limit(fieldIds.length * PASSES_PER_FIELD * 3);
 }

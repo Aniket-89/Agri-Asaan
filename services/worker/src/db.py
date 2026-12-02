@@ -14,9 +14,11 @@ from jobs.scan_fields import PROCESSING_VERSION, SOURCE, FieldToScan, Observatio
 FIELDS_SQL = """
 select field.id::text, field.tenant_id::text,
        extensions.st_asgeojson(field.boundary::extensions.geometry, 7)::jsonb,
+       field.boundary_updated_at,
        (select max(observation.observed_at) from public.field_observations as observation
         where observation.field_id = field.id and observation.source = %(source)s
-          and observation.processing_version = %(version)s)
+          and observation.processing_version = %(version)s
+          and observation.boundary_at = field.boundary_updated_at)
 from public.fields as field
 left join public.field_scan_status as status on status.field_id = field.id
 order by status.last_checked_at nulls first
@@ -26,9 +28,9 @@ limit %(limit)s
 INSERT_SQL = """
 insert into public.field_observations (
   tenant_id, field_id, observed_at, source, processing_version,
-  cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path
+  cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path, boundary_at
 )
-values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 on conflict on constraint field_observations_unique do nothing
 """
 
@@ -56,7 +58,8 @@ class PostgresRepository:
                 id=row[0],
                 tenant_id=row[1],
                 boundary_geojson=row[2] if isinstance(row[2], dict) else json.loads(row[2]),
-                latest_observed_at=row[3],
+                boundary_at=row[3],
+                latest_observed_at=row[4],
             )
             for row in rows
         ]
@@ -77,6 +80,7 @@ class PostgresRepository:
                     observation.ndre,
                     observation.ndmi,
                     observation.raster_path,
+                    observation.boundary_at,
                 ),
             )
 

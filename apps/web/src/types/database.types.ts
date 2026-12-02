@@ -223,14 +223,14 @@ isOneToOne: false
                   ]
                 },"field_observations": {
                   Row: {
-                    "cloud_cover_pct": number,"created_at": string,"field_id": string,"id": string,"ndmi_mean": number | null,"ndre_mean": number | null,"ndvi_mean": number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path": string | null,"source": string,"tenant_id": string
+                    "boundary_at": string | null,"cloud_cover_pct": number,"created_at": string,"field_id": string,"id": string,"ndmi_mean": number | null,"ndre_mean": number | null,"ndvi_mean": number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path": string | null,"source": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cloud_cover_pct": number,"created_at"?: string,"field_id": string,"id"?: string,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path"?: string | null,"source": string,"tenant_id": string
+                    "boundary_at"?: string | null,"cloud_cover_pct": number,"created_at"?: string,"field_id": string,"id"?: string,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path"?: string | null,"source": string,"tenant_id": string
                   }
                   Update: {
-                    "cloud_cover_pct"?: number,"created_at"?: string,"field_id"?: string,"id"?: string,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"observed_at"?: string,"processing_version"?: string,"quality"?: string,"raster_path"?: string | null,"source"?: string,"tenant_id"?: string
+                    "boundary_at"?: string | null,"cloud_cover_pct"?: number,"created_at"?: string,"field_id"?: string,"id"?: string,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"observed_at"?: string,"processing_version"?: string,"quality"?: string,"raster_path"?: string | null,"source"?: string,"tenant_id"?: string
                   }
                   Relationships: [
                     {
@@ -263,14 +263,14 @@ isOneToOne: false
                   ]
                 },"fields": {
                   Row: {
-                    "area_acres": number,"boundary": unknown,"created_at": string,"crop_id": string,"farmer_id": string,"id": string,"is_active": boolean,"latitude": number,"location": unknown,"longitude": number,"name": string,"tenant_id": string,"updated_at": string,"boundary_geojson": Json | null
+                    "area_acres": number,"boundary": unknown,"boundary_updated_at": string | null,"created_at": string,"crop_id": string,"farmer_id": string,"id": string,"is_active": boolean,"latitude": number,"location": unknown,"longitude": number,"name": string,"tenant_id": string,"updated_at": string,"boundary_geojson": Json | null
                   }
                   ComputedFields: "boundary_geojson"
                   Insert: {
-                    "area_acres": number,"boundary"?: unknown,"created_at"?: string,"crop_id": string,"farmer_id": string,"id"?: string,"is_active"?: boolean,"latitude": number,"location"?: never,"longitude": number,"name": string,"tenant_id": string,"updated_at"?: string
+                    "area_acres": number,"boundary"?: unknown,"boundary_updated_at"?: string | null,"created_at"?: string,"crop_id": string,"farmer_id": string,"id"?: string,"is_active"?: boolean,"latitude": number,"location"?: never,"longitude": number,"name": string,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "area_acres"?: number,"boundary"?: unknown,"created_at"?: string,"crop_id"?: string,"farmer_id"?: string,"id"?: string,"is_active"?: boolean,"latitude"?: number,"location"?: never,"longitude"?: number,"name"?: string,"tenant_id"?: string,"updated_at"?: string
+                    "area_acres"?: number,"boundary"?: unknown,"boundary_updated_at"?: string | null,"created_at"?: string,"crop_id"?: string,"farmer_id"?: string,"id"?: string,"is_active"?: boolean,"latitude"?: number,"location"?: never,"longitude"?: number,"name"?: string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

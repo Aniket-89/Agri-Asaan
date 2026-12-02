@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(20);
+select plan(30);
 
 -- Fixtures (fake data only): one tenant with two farmers, fields with and
 -- without boundaries, and a field in a second tenant.
@@ -87,11 +87,26 @@ select throws_ok(
   $$select count(*) from storage.objects$$,
   '42501', null, 'the worker cannot use the Storage tables'
 );
+select isnt(
+  (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000001'),
+  null, 'the worker reads when a boundary was set'
+);
 select lives_ok(
-  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path)
+  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path, boundary_at)
     values ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000001', '2026-11-20 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 3, 'good', 0.6, 0.3, 0.2,
-            'd6a00000-0000-4000-8000-00000000000a/d6e00000-0000-4000-8000-000000000001/20261120T053000Z-s2-l2a-v1.json')$$,
-  'the worker adds a Sentinel-2 observation'
+            'd6a00000-0000-4000-8000-00000000000a/d6e00000-0000-4000-8000-000000000001/20261120T053000Z-s2-l2a-v1.json',
+            (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000001'))$$,
+  'the worker adds a Sentinel-2 observation cut to the current boundary'
+);
+select throws_ok(
+  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, boundary_at)
+    values ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000001', '2026-11-25 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 90, 'cloudy', '2020-01-01 00:00+00')$$,
+  '42501', null, 'the worker cannot store a reading cut to an old boundary'
+);
+select throws_ok(
+  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality)
+    values ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000001', '2026-11-25 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 90, 'cloudy')$$,
+  '42501', null, 'the worker cannot store a reading without its boundary time'
 );
 select throws_ok(
   $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality)
@@ -127,10 +142,66 @@ select throws_ok(
   '42501', null, 'the worker cannot change boundaries'
 );
 
--- ── Users ─────────────────────────────────────────────────────────────────
+-- ── Boundary changes ──────────────────────────────────────────────────────
 reset role;
+
+create temporary table boundary_times as
+select boundary_updated_at as first_set
+from public.fields where id = 'd6e00000-0000-4000-8000-000000000001';
+
+update public.fields set name = 'Renamed plot', boundary_updated_at = '2020-01-01 00:00+00'
+where id = 'd6e00000-0000-4000-8000-000000000001';
+select is(
+  (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000001'),
+  (select first_set from boundary_times),
+  'other edits (or setting it by hand) keep the boundary time'
+);
+
+select public.set_field_boundary(
+  'd6e00000-0000-4000-8000-000000000001',
+  '{"type":"Polygon","coordinates":[[[77.5996,27.4996],[77.6006,27.4996],[77.6006,27.5006],[77.5996,27.5006],[77.5996,27.4996]]]}'::jsonb
+);
+select cmp_ok(
+  (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000001'),
+  '>', (select first_set from boundary_times),
+  'redrawing the boundary moves the boundary time'
+);
+
+set local role crop_worker;
+select lives_ok(
+  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, boundary_at)
+    values ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000001', '2026-11-20 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 3, 'good', 0.5, 0.3, 0.2,
+            (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000001'))$$,
+  'the same pass can be stored again for the redrawn boundary'
+);
+select throws_ok(
+  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, boundary_at)
+    values ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000001', '2026-11-20 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 3, 'good', 0.5, 0.3, 0.2,
+            (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000001'))$$,
+  '23505', null, 'but only once per boundary'
+);
+reset role;
+
+select throws_ok(
+  $$insert into public.field_observations (tenant_id, field_id, observed_at, source, processing_version, cloud_cover_pct, quality)
+    values ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000003', '2026-11-20 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 90, 'cloudy'),
+           ('d6a00000-0000-4000-8000-00000000000a', 'd6e00000-0000-4000-8000-000000000003', '2026-11-20 05:30+00', 'sentinel-2-l2a', 's2-l2a-v1', 90, 'cloudy')$$,
+  '23505', null, 'older readings without a boundary time stay unique'
+);
+
+update public.fields set boundary = null where id = 'd6e00000-0000-4000-8000-000000000003';
+select is(
+  (select boundary_updated_at from public.fields where id = 'd6e00000-0000-4000-8000-000000000003'),
+  null, 'clearing the boundary clears its time'
+);
+
+-- ── Users ─────────────────────────────────────────────────────────────────
 set local role authenticated;
 set local "request.jwt.claim.sub" = 'd6000000-0000-4000-8000-000000000001';
+select throws_ok(
+  $$update public.fields set boundary_updated_at = now() where id = 'd6e00000-0000-4000-8000-000000000001'$$,
+  '42501', null, 'users cannot set the boundary time'
+);
 select is(
   (select count(*)::integer from public.field_scan_status where field_id = 'd6e00000-0000-4000-8000-000000000001'),
   1, 'the farmer reads the scan status of their field'

@@ -106,9 +106,20 @@ def fake_read(cloudy_days: set[int]) -> ReadBands:
     return read
 
 
-def field(latest: datetime | None = None, field_id: str = FIELD_ID) -> FieldToScan:
+BOUNDARY_AT = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)
+
+
+def field(
+    latest: datetime | None = None,
+    field_id: str = FIELD_ID,
+    boundary_at: datetime = BOUNDARY_AT,
+) -> FieldToScan:
     return FieldToScan(
-        id=field_id, tenant_id=TENANT, boundary_geojson=BOUNDARY, latest_observed_at=latest
+        id=field_id,
+        tenant_id=TENANT,
+        boundary_geojson=BOUNDARY,
+        boundary_at=boundary_at,
+        latest_observed_at=latest,
     )
 
 
@@ -133,7 +144,10 @@ def test_backfills_new_field_and_uploads_pixels() -> None:
     clear = repository.observations[0]
     assert clear.ndvi == 0.8
     assert clear.raster_path == pixel_path(field(), scene(10).observed_at)
-    assert clear.raster_path.startswith(f"{TENANT}/{FIELD_ID}/20261110T053000Z")
+    assert clear.raster_path == (
+        f"{TENANT}/{FIELD_ID}/20261110T053000Z-b20261101T090000Z-s2c1-l2a-v2.json"
+    )
+    assert all(observation.boundary_at == BOUNDARY_AT for observation in repository.observations)
     pixels = json.loads(store.files[clear.raster_path])
     assert pixels["version"] == 1 and len(pixels["cells"]) > 50
     lng, lat = pixels["cells"][0]["ring"][0]
@@ -152,6 +166,28 @@ def test_only_searches_after_the_latest_stored_pass() -> None:
 
     scan_all(repository, FakeStore(), search, fake_read(set()), NOW, 60, 50)
     assert searched == [latest + timedelta(seconds=1)]
+
+
+def test_a_redrawn_field_is_scanned_again_with_its_new_boundary() -> None:
+    # The repository counts only readings of the current boundary, so a
+    # redrawn field arrives with no latest pass and gets the full backfill.
+    redrawn = datetime(2026, 11, 26, 8, 0, tzinfo=UTC)
+    repository = FakeRepository([field(boundary_at=redrawn)])
+    store = FakeStore()
+    searched: list[datetime] = []
+
+    def search(boundary: dict[str, Any], start: datetime, end: datetime) -> list[Scene]:
+        searched.append(start)
+        return [scene(10)]
+
+    scan_all(repository, store, search, fake_read(set()), NOW, 60, 50)
+
+    assert searched == [NOW - timedelta(days=60)]
+    stored = repository.observations[0]
+    assert stored.boundary_at == redrawn
+    assert stored.raster_path is not None
+    assert stored.raster_path != pixel_path(field(), scene(10).observed_at)
+    assert list(store.files) == [stored.raster_path]
 
 
 def test_duplicate_tiles_of_one_acquisition_are_stored_once() -> None:

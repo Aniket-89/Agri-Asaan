@@ -133,3 +133,22 @@ field on 24 November 2026, checked against Collection 1 on three passes).
 
 Readings can still differ from another app by a few hundredths: apps pick
 different dates, masks and edge rules, and some stretch colours per field.
+
+## Amendment (2026-12-02): re-scan when a boundary is redrawn
+
+The worker searched only for passes newer than the last one stored, so a
+redrawn field kept showing pixels cut to its old shape until a new pass
+arrived, and the one-row-per-pass rule would have blocked a re-scan anyway.
+
+- `fields.boundary_updated_at` is stamped by a trigger whenever the shape
+  changes (not on other edits, and never by hand).
+- Each observation stores `boundary_at`, the boundary it was cut to. The
+  unique key adds it, and the worker's insert policy requires it to equal the
+  field's current boundary time.
+- The worker counts only readings of the current boundary when looking for
+  new passes, so a redrawn field gets the 60-day backfill on the next run.
+  Pixel files carry the boundary time in their name and are never
+  overwritten.
+- The app shows only readings of the current boundary; until the re-scan the
+  field says it is waiting. Readings from before this change have no
+  `boundary_at` and are hidden, so every field is re-scanned once.
