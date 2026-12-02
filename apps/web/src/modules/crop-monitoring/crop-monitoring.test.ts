@@ -34,9 +34,10 @@ describe("healthStatus", () => {
 
 describe("indexColor", () => {
   it("uses the ramp ends at and beyond the scale limits", () => {
-    expect(indexColor("ndvi", 0.1)).toBe("#a50026");
+    expect(indexColor("ndvi", 0)).toBe("#a50026");
     expect(indexColor("ndvi", -0.5)).toBe("#a50026");
-    expect(indexColor("ndvi", 0.9)).toBe("#1a9850");
+    expect(indexColor("ndvi", 1)).toBe("#1a9850");
+    expect(indexColor("ndvi", 1.2)).toBe("#1a9850");
     expect(indexColor("ndvi", 1)).toBe("#1a9850");
   });
 

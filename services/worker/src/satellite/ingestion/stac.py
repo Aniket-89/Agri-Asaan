@@ -11,9 +11,20 @@ from pystac_client import Client
 
 log = logging.getLogger(__name__)
 
-COLLECTION = "sentinel-2-l2a"
-# Earth Search v1 asset keys: B04, B08 (10 m); B05, B11, SCL (20 m).
-BAND_ASSETS = {"red": "red", "nir": "nir", "rededge": "rededge1", "swir": "swir16", "scl": "scl"}
+# Collection 1: Element84's consistently reprocessed L2A. The older
+# "sentinel-2-l2a" collection stores values with the -1000 offset already
+# removed while its metadata still says to subtract it, which applied the
+# offset twice and inflated every index (ADR 0026).
+COLLECTION = "sentinel-2-c1-l2a"
+# Asset keys: B04, B08 (10 m); B05, B8A, B11, SCL (20 m).
+BAND_ASSETS = {
+    "red": "red",
+    "nir": "nir",
+    "rededge": "rededge1",
+    "nir08": "nir08",
+    "swir": "swir16",
+    "scl": "scl",
+}
 # Tile-level prefilter only; the field's own cloud share decides quality.
 MAX_TILE_CLOUD_PCT = 80
 MAX_SCENES = 40

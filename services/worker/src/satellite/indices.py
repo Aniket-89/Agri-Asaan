@@ -19,11 +19,13 @@ def ndvi(red: FloatArray, nir: FloatArray) -> FloatArray:
     return normalized_difference(nir, red)
 
 
-def ndre(rededge: FloatArray, nir: FloatArray) -> FloatArray:
-    """Chlorophyll: NIR (B08) against red edge (B05)."""
-    return normalized_difference(nir, rededge)
+def ndre(rededge: FloatArray, nir08: FloatArray) -> FloatArray:
+    """Chlorophyll: narrow NIR (B8A) against red edge (B05), both 20 m bands,
+    the usual Sentinel-2 NDRE."""
+    return normalized_difference(nir08, rededge)
 
 
-def ndmi(nir: FloatArray, swir: FloatArray) -> FloatArray:
-    """Leaf water: NIR (B08) against short-wave infrared (B11)."""
-    return normalized_difference(nir, swir)
+def ndmi(nir08: FloatArray, swir: FloatArray) -> FloatArray:
+    """Leaf water: narrow NIR (B8A) against short-wave infrared (B11), both
+    20 m bands, the usual Sentinel-2 moisture index."""
+    return normalized_difference(nir08, swir)

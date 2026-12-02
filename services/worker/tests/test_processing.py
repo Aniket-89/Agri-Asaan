@@ -25,6 +25,7 @@ def bands(scl: np.ndarray | None = None, **overrides: np.ndarray) -> Bands:
         "red": grid(0.05),
         "nir": grid(0.45),
         "rededge": grid(0.20),
+        "nir08": grid(0.45),
         "swir": grid(0.25),
     }
     values.update(overrides)
@@ -57,8 +58,21 @@ class TestIndices:
 
 class TestMasking:
     def test_clear_classes(self) -> None:
+        # Unclassified (7) is often haze at a cloud edge, so it is not clear.
         scl = np.array([0, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-        assert clear_mask(scl).tolist() == [False, False, True, True, True, True] + [False] * 4
+        assert clear_mask(scl).tolist() == [False, False, True, True, True] + [False] * 5
+
+    def test_pixels_near_cloud_and_shadow_are_masked(self) -> None:
+        scl = np.full((7, 7), 4, dtype=np.uint8)
+        scl[3, 3] = 3  # one shadow pixel in the middle
+        clear = clear_mask(scl, buffer=2)
+        assert not clear[1:6, 1:6].any()  # 2-pixel ring around it
+        assert clear[0, :].all() and clear[:, 0].all() and clear[6, :].all()
+
+    def test_no_buffer_round_soil_or_water(self) -> None:
+        scl = np.full((5, 5), 4, dtype=np.uint8)
+        scl[2, 2] = 6
+        assert clear_mask(scl).all()
 
     def test_quality_bands(self) -> None:
         inside = np.ones(100, dtype=bool)
@@ -101,11 +115,33 @@ class TestProcessPass:
         area = sum(Polygon(cell.ring).area for cell in result.cells)
         assert area == pytest.approx(triangle.area)
 
+    def test_uses_the_narrow_nir_band_for_ndre_and_ndmi(self) -> None:
+        result = process_pass(bands(nir08=grid(0.5)), FIELD, identity)
+        assert result.means == {"ndvi": 0.8, "ndre": 0.429, "ndmi": 0.333}
+
+    def test_mean_leaves_out_edge_pixels(self) -> None:
+        # The field runs half-way into the ring of pixels round the middle
+        # 4 x 4; those edge pixels see the road next to it.
+        field = box(500005, 3000005, 500055, 3000055)
+        red = grid(0.4)
+        red[1:5, 1:5] = 0.05
+        result = process_pass(bands(red=red), field, identity)
+        assert result.means is not None
+        assert result.means["ndvi"] == 0.8
+
+    def test_small_field_falls_back_to_mostly_inside_pixels(self) -> None:
+        # One whole pixel and two halves: too few whole pixels on their own.
+        field = box(500010, 3000025, 500025, 3000040)
+        result = process_pass(bands(), field, identity)
+        assert result.means is not None
+        assert result.means["ndvi"] == 0.8
+
     def test_cloudy_pixels_are_masked_but_kept_as_cells(self) -> None:
         scl = np.full((6, 6), 4, dtype=np.uint8)
-        scl[1, 1:5] = 9  # one row of the field under cloud
+        scl[0, 0] = 9  # cloud just outside the field's corner
         red = grid(0.05)
-        red[1, 1:5] = 0.4  # bright cloud would drag NDVI down if counted
+        # Its hazy fringe, which SCL calls vegetation, would drag NDVI down.
+        red[1:3, 1:3] = 0.4
         result = process_pass(bands(scl=scl, red=red), FIELD, identity)
         assert result.sky.quality == "partly_cloudy"
         assert result.sky.cloud_cover_pct == 25.0
