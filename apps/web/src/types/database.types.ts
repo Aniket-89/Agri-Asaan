@@ -261,6 +261,26 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"field_soil_tests": {
+                  Row: {
+                    "boron_ppm": number | null,"copper_ppm": number | null,"created_at": string,"created_by": string | null,"ec_ds_m": number | null,"field_id": string,"id": string,"iron_ppm": number | null,"lab_name": string | null,"manganese_ppm": number | null,"nitrogen_kg_ha": number | null,"organic_carbon_pct": number | null,"ph": number | null,"phosphorus_kg_ha": number | null,"potassium_kg_ha": number | null,"report_path": string | null,"sample_id": string | null,"sulphur_ppm": number | null,"tenant_id": string,"tested_on": string,"updated_at": string,"zinc_ppm": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "boron_ppm"?: number | null,"copper_ppm"?: number | null,"created_at"?: string,"created_by"?: string | null,"ec_ds_m"?: number | null,"field_id": string,"id"?: string,"iron_ppm"?: number | null,"lab_name"?: string | null,"manganese_ppm"?: number | null,"nitrogen_kg_ha"?: number | null,"organic_carbon_pct"?: number | null,"ph"?: number | null,"phosphorus_kg_ha"?: number | null,"potassium_kg_ha"?: number | null,"report_path"?: string | null,"sample_id"?: string | null,"sulphur_ppm"?: number | null,"tenant_id": string,"tested_on": string,"updated_at"?: string,"zinc_ppm"?: number | null
+                  }
+                  Update: {
+                    "boron_ppm"?: number | null,"copper_ppm"?: number | null,"created_at"?: string,"created_by"?: string | null,"ec_ds_m"?: number | null,"field_id"?: string,"id"?: string,"iron_ppm"?: number | null,"lab_name"?: string | null,"manganese_ppm"?: number | null,"nitrogen_kg_ha"?: number | null,"organic_carbon_pct"?: number | null,"ph"?: number | null,"phosphorus_kg_ha"?: number | null,"potassium_kg_ha"?: number | null,"report_path"?: string | null,"sample_id"?: string | null,"sulphur_ppm"?: number | null,"tenant_id"?: string,"tested_on"?: string,"updated_at"?: string,"zinc_ppm"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "field_soil_tests_field_same_tenant"
+      columns: ["tenant_id","field_id"]
+isOneToOne: false
+      referencedRelation: "fields"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"fields": {
                   Row: {
                     "area_acres": number,"boundary": unknown,"boundary_updated_at": string | null,"created_at": string,"crop_id": string,"farmer_id": string,"id": string,"is_active": boolean,"latitude": number,"location": unknown,"longitude": number,"name": string,"tenant_id": string,"updated_at": string,"boundary_geojson": Json | null
@@ -866,6 +886,9 @@ isOneToOne: false
                            },
 "can_book_for_farmer":
 { Args: { "p_farmer_id": string }; Returns: boolean
+                           },
+"can_edit_field":
+{ Args: { "p_field_id": string,"p_tenant_id": string }; Returns: boolean
                            },
 "can_invite_mitra":
 { Args: { "p_village_id": string }; Returns: boolean

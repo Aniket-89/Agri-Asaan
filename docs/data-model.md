@@ -283,6 +283,39 @@ field is re-scanned and old readings (kept, append-only) are hidden.
 Pixel files hold each 10 m pixel clipped to the boundary, in lng/lat, with
 NDVI, NDRE and NDMI (null where masked).
 
+## Soil tests (ADR 0029)
+
+```mermaid
+erDiagram
+  fields ||--o{ field_soil_tests : "(tenant_id, field_id), cascade"
+
+  field_soil_tests {
+    uuid id PK
+    uuid tenant_id FK
+    uuid field_id FK
+    date tested_on "not in the future"
+    text lab_name "optional, up to 120"
+    text sample_id "optional, up to 60"
+    numeric ph "0 to 14"
+    numeric ec_ds_m "dS/m"
+    numeric organic_carbon_pct "%"
+    numeric nitrogen_kg_ha "N, P, K in kg/ha"
+    numeric sulphur_ppm "S, Zn, Fe, Cu, Mn, B in ppm"
+    text report_path "soil-reports file, optional"
+    uuid created_by "stamped by trigger"
+  }
+```
+
+| Table / bucket           | Read                                                    | Write                                                                                                             |
+| ------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `field_soil_tests`       | Anyone who can read the field (fields RLS). Not pilots. | `can_edit_field(tenant, field)`: the farmer for their own fields, or staff who manage the farmer.                 |
+| `soil-reports` (Storage) | Anyone who can read the field named in the path.        | Upload and delete with `can_edit_field`. Private; JPEG, PNG, WebP or PDF, 10 MB; `<tenant>/<field>/<uuid>.<ext>`. |
+
+All twelve values are optional, but a test needs at least one. `created_by`
+and `created_at` cannot be set or changed by clients. A field keeps at most
+100 tests. `can_edit_field` is the `fields_update` rule
+(`can_manage_farmer or is_own_farmer`) as a function.
+
 ## Fleet: drones and pilot profiles
 
 ```mermaid

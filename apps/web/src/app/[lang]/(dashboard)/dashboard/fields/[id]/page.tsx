@@ -3,13 +3,19 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { CloudIcon, PolygonIcon, GlobeHemisphereEastIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  CloudIcon,
+  PolygonIcon,
+  GlobeHemisphereEastIcon,
+  TrashIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 
 import { StatusBanner } from "@/components/shared/status-banner";
 import {
   BackLink,
   Badge,
+  Button,
   buttonClass,
   Page,
   PageHeader,
@@ -49,16 +55,28 @@ import { PassHistory } from "@/modules/crop-monitoring/components/pass-history";
 import { TrendChart } from "@/modules/crop-monitoring/components/trend-chart";
 import { passChanges, zoneShares } from "@/modules/crop-monitoring/pass-summary";
 import { canDrawBoundary, getField } from "@/modules/fields";
-import { getActiveMembershipContext } from "@/modules/organizations";
+import { getActiveMembershipContext, type ActiveMembershipContext } from "@/modules/organizations";
+import { canEditSoilTests, indiaDate, listSoilTests, type SoilTest } from "@/modules/soil-tests";
+import { SoilTestForm } from "@/modules/soil-tests/components/soil-test-form";
+import { SoilTestsPanel } from "@/modules/soil-tests/components/soil-tests-panel";
+
+import { deleteSoilTestAction, saveSoilTestAction } from "../soil-test-actions";
 
 export const instant = false;
 
 const searchSchema = z.object({
   layer: z.enum(INDEX_KINDS).catch("ndvi"),
-  status: z.enum(["boundarySaved", "boundaryRemoved"]).optional().catch(undefined),
+  status: z
+    .enum(["boundarySaved", "boundaryRemoved", "soilTestSaved", "soilTestDeleted"])
+    .optional()
+    .catch(undefined),
   // The pass to show (one of the recent clear passes); the latest otherwise.
   pass: z.uuid().optional().catch(undefined),
   clear: z.literal("1").optional().catch(undefined),
+  // Soil tests (ADR 0029): the open form and the last save's error.
+  soilAdd: z.literal("1").optional().catch(undefined),
+  soilEdit: z.uuid().optional().catch(undefined),
+  soilError: z.enum(["forbidden", "duplicate", "invalid", "not_found"]).optional().catch(undefined),
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -231,7 +249,100 @@ async function FieldHealthContent({
           />
         </>
       )}
+
+      {context.role === "pilot" ? null : (
+        <SoilTests context={context} fieldId={field.id} search={search} locale={locale} t={t} />
+      )}
     </>
+  );
+}
+
+// Soil tests of the field (ADR 0029). Pilots cannot read them (RLS), so the
+// section is not shown to them at all.
+async function SoilTests({
+  context,
+  fieldId,
+  search,
+  locale,
+  t,
+}: {
+  context: ActiveMembershipContext;
+  fieldId: string;
+  search: z.infer<typeof searchSchema>;
+  locale: Locale;
+  t: Dictionary;
+}) {
+  const s = t.soilTests;
+  const tests = await listSoilTests(context, fieldId);
+  const canEdit = canEditSoilTests(context.role);
+  const pageHref = (query: string) =>
+    withLocale(locale, `/dashboard/fields/${fieldId}${query}#soil-tests`);
+  const editing: SoilTest | undefined = search.soilEdit
+    ? tests.find((test) => test.id === search.soilEdit)
+    : undefined;
+  const adding = !editing && search.soilAdd === "1";
+  const formTest = editing ?? (adding ? null : undefined);
+
+  const banner =
+    search.status === "soilTestSaved" ? (
+      <StatusBanner kind="success" text={s.saved} />
+    ) : search.status === "soilTestDeleted" ? (
+      <StatusBanner kind="success" text={s.deleted} />
+    ) : search.soilError ? (
+      <StatusBanner kind="error" text={s.errors[search.soilError]} />
+    ) : null;
+
+  const form =
+    canEdit && formTest !== undefined ? (
+      <div className="space-y-3">
+        <SoilTestForm
+          action={saveSoilTestAction.bind(null, fieldId, formTest ? "edit" : "add")}
+          tenantId={context.organizationId}
+          fieldId={fieldId}
+          testId={formTest?.id ?? crypto.randomUUID()}
+          initial={
+            formTest
+              ? {
+                  testedOn: formTest.testedOn,
+                  labName: formTest.labName,
+                  sampleId: formTest.sampleId,
+                  values: formTest.values,
+                  hasReport: formTest.reportPath !== null,
+                }
+              : null
+          }
+          today={indiaDate(new Date())}
+          cancelHref={pageHref("")}
+          t={s}
+        />
+        {formTest ? (
+          <form action={deleteSoilTestAction.bind(null, fieldId, formTest.id)}>
+            <Button
+              variant="danger"
+              size="sm"
+              icon={<TrashIcon weight="bold" className="size-4" aria-hidden />}
+            >
+              {s.delete}
+            </Button>
+          </form>
+        ) : null}
+      </div>
+    ) : null;
+
+  return (
+    <SoilTestsPanel
+      tests={tests}
+      canEdit={canEdit}
+      addHref={pageHref("?soilAdd=1")}
+      editHref={(testId) => pageHref(`?soilEdit=${testId}`)}
+      reportHref={(testId) =>
+        withLocale(locale, `/dashboard/fields/${fieldId}/soil-tests/${testId}/report`)
+      }
+      banner={banner}
+      form={form}
+      locale={locale}
+      t={s}
+    />
   );
 }
 
