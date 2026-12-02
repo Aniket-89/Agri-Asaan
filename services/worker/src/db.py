@@ -15,7 +15,8 @@ FIELDS_SQL = """
 select field.id::text, field.tenant_id::text,
        extensions.st_asgeojson(field.boundary::extensions.geometry, 7)::jsonb,
        (select max(observation.observed_at) from public.field_observations as observation
-        where observation.field_id = field.id and observation.source = %(source)s)
+        where observation.field_id = field.id and observation.source = %(source)s
+          and observation.processing_version = %(version)s)
 from public.fields as field
 left join public.field_scan_status as status on status.field_id = field.id
 order by status.last_checked_at nulls first
@@ -45,7 +46,9 @@ class PostgresRepository:
 
     def fields_to_scan(self, limit: int) -> list[FieldToScan]:
         with self._connection.cursor() as cursor:
-            cursor.execute(FIELDS_SQL, {"source": SOURCE, "limit": limit})
+            cursor.execute(
+                FIELDS_SQL, {"source": SOURCE, "version": PROCESSING_VERSION, "limit": limit}
+            )
             rows: list[tuple[Any, ...]] = cursor.fetchall()
         self._connection.commit()
         return [

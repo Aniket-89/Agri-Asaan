@@ -75,7 +75,7 @@ def scene(day: int, minute: int = 30) -> Scene:
     return Scene(
         id=f"S2_{day}",
         observed_at=datetime(2026, 11, day, 5, minute, tzinfo=UTC),
-        bands=dict.fromkeys(["red", "nir", "rededge", "swir", "scl"], asset),
+        bands=dict.fromkeys(["red", "nir", "rededge", "nir08", "swir", "scl"], asset),
     )
 
 
@@ -92,6 +92,7 @@ def fake_read(cloudy_days: set[int]) -> ReadBands:
             red=np.full(shape, 0.05),
             nir=np.full(shape, 0.45),
             rededge=np.full(shape, 0.2),
+            nir08=np.full(shape, 0.45),
             swir=np.full(shape, 0.25),
             scl=np.full(shape, scl_value, dtype=np.uint8),
             transform=(10.0, 0.0, 0.0, 0.0, -10.0, 200.0),

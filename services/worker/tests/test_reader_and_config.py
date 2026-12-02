@@ -38,6 +38,7 @@ def make_scene(tmp_path: Path) -> Scene:
     ten = np.full((100, 100), 1500, dtype=np.uint16)  # 0.05 reflectance after scaling
     nir = np.full((100, 100), 5500, dtype=np.uint16)  # 0.45
     twenty = np.full((50, 50), 3000, dtype=np.uint16)  # 0.20
+    nir08 = np.full((50, 50), 6000, dtype=np.uint16)  # 0.50
     scl = np.full((50, 50), 4, dtype=np.uint8)
 
     def asset(name: str, values: np.ndarray, size: float) -> BandAsset:
@@ -51,6 +52,7 @@ def make_scene(tmp_path: Path) -> Scene:
             "red": asset("red", ten, 10),
             "nir": asset("nir", nir, 10),
             "rededge": asset("rededge", twenty, 20),
+            "nir08": asset("nir08", nir08, 20),
             "swir": asset("swir", twenty, 20),
             "scl": asset("scl", scl, 20),
         },
@@ -73,6 +75,8 @@ def test_reads_the_field_window_on_the_10m_grid(tmp_path: Path) -> None:
     assert bands.red[0, 0] == pytest.approx(0.05)
     assert bands.nir[0, 0] == pytest.approx(0.45)
     assert bands.rededge[0, 0] == pytest.approx(0.20)
+    assert bands.nir08[0, 0] == pytest.approx(0.50)
+    assert bands.nir08.shape == bands.red.shape
     assert bands.transform[0] == 10.0 and bands.transform[4] == -10.0
     assert boundary.area == pytest.approx(10000, rel=0.02)
     lngs, lats = back(np.array([ORIGIN_X + 300]), np.array([ORIGIN_Y - 300]))

@@ -7,6 +7,9 @@ type Client = SupabaseClient<Database>;
 // Passes kept per field on screen: the MVP shows a narrow history.
 export const PASSES_PER_FIELD = 8;
 export const PIXEL_BUCKET = "field-rasters";
+// The satellite worker's current processing (ADR 0026). Earlier versions
+// read a catalogue whose values were mis-scaled, so they are not shown.
+export const PROCESSING_VERSION = "s2c1-l2a-v2";
 
 // Newest first. RLS limits rows to fields the caller can read.
 export async function listObservations(supabase: Client, tenantId: string, fieldIds: string[]) {
@@ -17,6 +20,7 @@ export async function listObservations(supabase: Client, tenantId: string, field
     )
     .eq("tenant_id", tenantId)
     .in("field_id", fieldIds)
+    .eq("processing_version", PROCESSING_VERSION)
     .order("observed_at", { ascending: false })
     .limit(fieldIds.length * PASSES_PER_FIELD * 3);
 }

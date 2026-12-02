@@ -19,7 +19,7 @@ from satellite.processing.field_pass import Bands, PassResult, ToLngLat, process
 log = logging.getLogger(__name__)
 
 SOURCE = "sentinel-2-l2a"
-PROCESSING_VERSION = "s2-l2a-v1"
+PROCESSING_VERSION = "s2c1-l2a-v2"
 PIXEL_FILE_VERSION = 1
 
 # Farmers can read field_scan_status, so it stores only a fixed category.

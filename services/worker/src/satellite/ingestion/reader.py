@@ -66,6 +66,7 @@ def read_field_bands(
         red_raw = red_source.read(1, window=window)
         nir_raw = read("nir", Resampling.nearest)
         rededge_raw = read("rededge", Resampling.bilinear)
+        nir08_raw = read("nir08", Resampling.bilinear)
         swir_raw = read("swir", Resampling.bilinear)
         scl = read("scl", Resampling.nearest)
 
@@ -73,6 +74,7 @@ def read_field_bands(
         red=_reflectance(red_raw, scene.bands["red"]),
         nir=_reflectance(nir_raw, scene.bands["nir"]),
         rededge=_reflectance(rededge_raw, scene.bands["rededge"]),
+        nir08=_reflectance(nir08_raw, scene.bands["nir08"]),
         swir=_reflectance(swir_raw, scene.bands["swir"]),
         scl=scl,
         transform=(

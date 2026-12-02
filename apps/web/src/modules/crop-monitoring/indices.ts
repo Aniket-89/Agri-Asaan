@@ -20,11 +20,12 @@ type Scale = {
 // estimates.
 export const INDEX_SCALES: Record<IndexKind, Scale> = {
   // Vegetation vigour (red and near-infrared bands).
+  // Coloured over 0 to 1, the usual absolute NDVI scale in Sentinel-2 apps.
   ndvi: {
     good: 0.6,
     watch: 0.4,
-    min: 0.1,
-    max: 0.9,
+    min: 0,
+    max: 1,
     colors: ["#a50026", "#f46d43", "#fee08b", "#a6d96a", "#1a9850"],
   },
   // Chlorophyll / nitrogen (red-edge band); sits lower than NDVI.

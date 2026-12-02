@@ -18,6 +18,11 @@ from satellite.masking import FieldSky, clear_mask, field_sky
 
 # A pixel counts towards the field mean when at least half of it is inside.
 STATS_MIN_COVERAGE = 0.5
+# Field means prefer pixels wholly inside the boundary: an edge pixel mixes in
+# the road, bund or neighbouring field. A field too small to have this many
+# whole clear pixels falls back to pixels at least half inside.
+INTERIOR_COVERAGE = 0.99
+MIN_INTERIOR_PIXELS = 6
 DECIMALS = 3
 
 # Affine (a, b, c, d, e, f): x = a*col + b*row + c, y = d*col + e*row + f.
@@ -31,10 +36,11 @@ ToLngLat = Callable[[FloatArray, FloatArray], tuple[FloatArray, FloatArray]]
 class Bands:
     """Surface reflectance on one 10 m grid (NaN = no data), plus SCL."""
 
-    red: FloatArray
-    nir: FloatArray
-    rededge: FloatArray
-    swir: FloatArray
+    red: FloatArray  # B04
+    nir: FloatArray  # B08, 10 m
+    rededge: FloatArray  # B05
+    nir08: FloatArray  # B8A, narrow NIR
+    swir: FloatArray  # B11
     scl: NDArray[np.integer]
     transform: Transform
 
@@ -83,15 +89,18 @@ def process_pass(bands: Bands, boundary: BaseGeometry, to_lnglat: ToLngLat) -> P
 
     indices = {
         "ndvi": ndvi(bands.red, bands.nir),
-        "ndre": ndre(bands.rededge, bands.nir),
-        "ndmi": ndmi(bands.nir, bands.swir),
+        "ndre": ndre(bands.rededge, bands.nir08),
+        "ndmi": ndmi(bands.nir08, bands.swir),
     }
+
+    interior = clear & (coverage >= INTERIOR_COVERAGE)
+    used = interior if int(interior.sum()) >= MIN_INTERIOR_PIXELS else clear & counted
 
     means: dict[str, float] | None = None
     if sky.quality != "cloudy":
         means = {}
         for name, values in indices.items():
-            mean = _rounded(float(np.nanmean(np.where(clear & counted, values, np.nan))))
+            mean = _rounded(float(np.nanmean(np.where(used, values, np.nan))))
             if mean is None:
                 means = None
                 break

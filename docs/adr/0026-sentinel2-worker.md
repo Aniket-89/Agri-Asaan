@@ -102,3 +102,34 @@ AGENTS.md requires an ADR for worker hosting and significant dependencies.
   60 days without repository activity.
 - **Manual setup per hosted project:** the `crop_worker` password, a Storage
   S3 key, and the GitHub secrets and variables.
+
+## Amendment (2026-12-02): reflectance fix and processing version `s2c1-l2a-v2`
+
+Readings were higher than other Sentinel-2 apps showed for the same field
+and date. Earth Search's older `sentinel-2-l2a` collection stores values
+with the L2A offset of −1000 already removed, but its metadata still gives
+an offset of −0.1, so the worker subtracted it twice. Red reflectance came
+out near zero and NDVI was inflated (0.58 instead of 0.18 for the demo
+field on 24 November 2026, checked against Collection 1 on three passes).
+
+- **Data:** the worker reads `sentinel-2-c1-l2a` (Collection 1), whose
+  values and metadata agree. Asset names are the same.
+- **Bands:** NDRE and NDMI use the narrow NIR band B8A, the usual
+  Sentinel-2 forms: NDRE = (B8A − B05) / (B8A + B05), NDMI = (B8A − B11) /
+  (B8A + B11). NDVI is unchanged: (B08 − B04) / (B08 + B04).
+- **Cloud mask:** clear pixels are SCL vegetation, bare soil and water.
+  Unclassified pixels (often haze) are masked, and so is a 20 m ring round
+  cloud, cirrus and cloud shadow, which SCL tends to under-mark.
+- **Field means:** pixels wholly inside the boundary, so roads and bunds
+  do not dilute them. A field with fewer than 6 such clear pixels falls back
+  to pixels at least half inside. The map still shows every edge pixel.
+- **Re-processing:** new rows and pixel files carry processing version
+  `s2c1-l2a-v2`. The worker looks for new passes only among rows of its own
+  version, so its next run re-processes the 60-day backfill window. Old rows
+  stay (observations are never changed or deleted) but the app shows only
+  the current version.
+- **Colours:** the NDVI ramp spans 0 to 1, the common absolute scale.
+  Health thresholds are unchanged.
+
+Readings can still differ from another app by a few hundredths: apps pick
+different dates, masks and edge rules, and some stretch colours per field.
