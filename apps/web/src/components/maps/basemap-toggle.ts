@@ -37,13 +37,46 @@ function addSatelliteLayer(map: MapLibreMap, url: string, visible: boolean) {
   );
 }
 
+// Esri requires "Powered by Esri" to stay visible over its imagery (ADR
+// 0027), even with the full credits folded away. A small label, shown only
+// while the satellite view is on.
+class EsriCredit implements IControl {
+  private container: HTMLDivElement | undefined;
+
+  onAdd(): HTMLElement {
+    const container = document.createElement("div");
+    container.className = "maplibregl-ctrl";
+    container.textContent = "Powered by Esri";
+    Object.assign(container.style, {
+      font: "10px/1.4 system-ui, sans-serif",
+      color: "#1f2937",
+      background: "rgba(255, 255, 255, 0.75)",
+      padding: "0 4px",
+      borderRadius: "3px",
+    });
+    this.container = container;
+    return container;
+  }
+
+  show(visible: boolean) {
+    if (this.container) {
+      this.container.style.display = visible ? "" : "none";
+    }
+  }
+
+  onRemove(): void {
+    this.container?.remove();
+  }
+}
+
 class BasemapToggle implements IControl {
   private container: HTMLDivElement | undefined;
 
   constructor(
     private readonly url: string,
     private current: Basemap,
-    private readonly labels: BasemapLabels
+    private readonly labels: BasemapLabels,
+    private readonly credit: EsriCredit
   ) {}
 
   onAdd(map: MapLibreMap): HTMLElement {
@@ -58,6 +91,7 @@ class BasemapToggle implements IControl {
     const render = () => {
       button.textContent =
         this.current === "satellite" ? this.labels.streets : this.labels.satellite;
+      this.credit.show(this.current === "satellite");
     };
     render();
     button.addEventListener("click", () => {
@@ -88,10 +122,27 @@ class BasemapToggle implements IControl {
   }
 }
 
-// Adds the Map/Satellite switch, or nothing when no imagery is configured.
+// MapLibre opens the compact credits box on small screens until the first
+// drag, and on a phone it covers much of the map. Start it folded behind
+// its (i) button instead; one tap opens it.
+export function foldAttribution(map: MapLibreMap) {
+  const fold = () =>
+    map
+      .getContainer()
+      .querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")
+      ?.classList.remove("maplibregl-compact-show");
+  map.once("load", fold);
+  map.once("idle", fold);
+}
+
+// Adds the Map/Satellite switch, or nothing when no imagery is configured,
+// and folds the credits away.
 export function addBasemapToggle(map: MapLibreMap, initial: Basemap, labels: BasemapLabels) {
+  foldAttribution(map);
   if (!SATELLITE_TILE_URL) {
     return;
   }
-  map.addControl(new BasemapToggle(SATELLITE_TILE_URL, initial, labels), "top-left");
+  const credit = new EsriCredit();
+  map.addControl(credit, "bottom-left");
+  map.addControl(new BasemapToggle(SATELLITE_TILE_URL, initial, labels, credit), "top-left");
 }
