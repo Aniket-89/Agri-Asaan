@@ -37,7 +37,6 @@ import {
   type PixelCell,
 } from "@/modules/crop-monitoring";
 import {
-  formatAge,
   formatIndex,
   formatPassDate,
   STATUS_TONES,
@@ -395,28 +394,9 @@ function LayerPanel({
           />
         ) : null}
 
-        <dl className="grid gap-x-4 gap-y-1 text-sm text-ink-muted sm:grid-cols-2">
-          <div>
-            <dt className="sr-only">{c.passDate}</dt>
-            <dd>
-              {format(c.observed, { date: formatPassDate(selected.observedAt, locale) })},{" "}
-              {formatAge(age, c)}
-            </dd>
-          </div>
-          <div>
-            <dt className="sr-only">{c.passQuality}</dt>
-            <dd>
-              {c.quality[selected.quality]},{" "}
-              {format(c.cloud, { pct: String(Math.round(selected.cloudCoverPct)) })}
-            </dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dd>
-              {format(c.source, { source: c.sources[selected.source] })} (
-              {selected.processingVersion})
-            </dd>
-          </div>
-        </dl>
+        <p className="text-sm text-ink-muted">
+          {format(c.source, { source: c.sources[selected.source] })} ({selected.processingVersion})
+        </p>
         {isLatest && newest && newest.id !== latest.id ? (
           <p className="rounded-xl bg-field px-3 py-2 text-sm text-ink">
             {format(c.latestCloudy, {
