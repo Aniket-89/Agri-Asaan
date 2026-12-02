@@ -738,8 +738,10 @@ custom-domain self-service and advanced branding management UI may
 follow when a paying white-label customer requires them.
 • Lean, team-only satellite crop monitoring using Sentinel-2, with a
 demonstrable per-field NDVI/crop-health workflow. Clearly show
-observation date, source, cloud/quality limitations, and data
-freshness; do not present estimates as definitive diagnoses.
+observation date, cloud/quality limitations, and data freshness, and
+never word readings as diagnoses. By the owner's choice (2026-12-02)
+the field page carries no source line or estimate disclaimer; the
+dashboard card still names the source.
 • Working end-to-end demo with fake or anonymised data.
 
 Explicitly out of scope for MVP

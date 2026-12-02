@@ -89,3 +89,12 @@ diagnoses.
 - Thresholds are not crop- or stage-aware; tuning them is product work.
 - ADR 0016's note that boundary drawing is out of the MVP is superseded for
   minimal drawing.
+
+## Amendment (2026-12-02): no source line or estimate notice on the field page
+
+By the owner's choice, the field page no longer shows the "Source: …"
+line or the "These are estimates from satellite readings, not a
+diagnosis" notice. The page still shows each pass's date (history cards),
+cloudy passes, and a notice when data is stale, and labels stay worded as
+observations (Healthy / Needs a look / Stressed), never as diagnoses. The
+dashboard card still names the source. AGENTS.md is updated to match.

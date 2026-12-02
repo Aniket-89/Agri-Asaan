@@ -229,8 +229,6 @@ async function FieldHealthContent({
             locale={locale}
             t={t}
           />
-
-          <p className="text-sm text-ink-muted">{c.estimateNotice}</p>
         </>
       )}
     </>
@@ -394,9 +392,6 @@ function LayerPanel({
           />
         ) : null}
 
-        <p className="text-sm text-ink-muted">
-          {format(c.source, { source: c.sources[selected.source] })} ({selected.processingVersion})
-        </p>
         {isLatest && newest && newest.id !== latest.id ? (
           <p className="rounded-xl bg-field px-3 py-2 text-sm text-ink">
             {format(c.latestCloudy, {
