@@ -13,6 +13,10 @@ type Scale = {
   min: number;
   max: number;
   colors: readonly string[];
+  // When set, colours step instead of blending: each class colours values
+  // from its `from` up to the next class, so neighbouring pixels that differ
+  // by a step stand apart, as on common crop-monitoring maps.
+  classes?: readonly { from: number; color: string }[];
 };
 
 // Thresholds are rough, crop-agnostic guides for a demo: real advice depends
@@ -20,13 +24,31 @@ type Scale = {
 // estimates.
 export const INDEX_SCALES: Record<IndexKind, Scale> = {
   // Vegetation vigour (red and near-infrared bands).
-  // Coloured over 0 to 1, the usual absolute NDVI scale in Sentinel-2 apps.
+  // Brown through yellow to dark green in steps of 0.05 where crops vary
+  // (0.2 to 0.8), coarser below.
   ndvi: {
     good: 0.6,
     watch: 0.4,
     min: 0,
     max: 1,
-    colors: ["#a50026", "#f46d43", "#fee08b", "#a6d96a", "#1a9850"],
+    colors: ["#7a3b10", "#e3922f", "#fbe83f", "#6db826", "#0b4f0e"],
+    classes: [
+      { from: -1, color: "#7a3b10" },
+      { from: 0.1, color: "#a0522d" },
+      { from: 0.2, color: "#c8702a" },
+      { from: 0.25, color: "#e3922f" },
+      { from: 0.3, color: "#f3c13a" },
+      { from: 0.35, color: "#fbe83f" },
+      { from: 0.4, color: "#dcec3a" },
+      { from: 0.45, color: "#b6dd30" },
+      { from: 0.5, color: "#8fcb2a" },
+      { from: 0.55, color: "#6db826" },
+      { from: 0.6, color: "#4ea321" },
+      { from: 0.65, color: "#368d1c" },
+      { from: 0.7, color: "#227716" },
+      { from: 0.75, color: "#146312" },
+      { from: 0.8, color: "#0b4f0e" },
+    ],
   },
   // Chlorophyll / nitrogen (red-edge band); sits lower than NDVI.
   ndre: {
@@ -62,13 +84,22 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
 }
 
-// Colour for a value on the index's ramp, linearly blended between stops;
-// grey for a pixel with no value.
+// Colour for a value: its class colour on a stepped scale, otherwise
+// linearly blended between the ramp's stops; grey for a pixel with no value.
 export function indexColor(kind: IndexKind, value: number | null): string {
   if (value === null) {
     return CLOUD_COLOR;
   }
-  const { min, max, colors } = INDEX_SCALES[kind];
+  const { min, max, colors, classes } = INDEX_SCALES[kind];
+  if (classes) {
+    let color = classes[0].color;
+    for (const step of classes) {
+      if (value >= step.from) {
+        color = step.color;
+      }
+    }
+    return color;
+  }
   const position = Math.min(1, Math.max(0, (value - min) / (max - min))) * (colors.length - 1);
   const lower = Math.floor(position);
   const upper = Math.min(colors.length - 1, lower + 1);

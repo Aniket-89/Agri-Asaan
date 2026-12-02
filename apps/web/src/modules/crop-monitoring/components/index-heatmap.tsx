@@ -57,17 +57,9 @@ export function IndexHeatmap({
 
 // Colour ramp with its low/high ends, under a map.
 export function IndexLegend({ kind, low, high }: { kind: IndexKind; low: string; high: string }) {
-  const stops = [0, 0.25, 0.5, 0.75, 1];
   return (
     <div className="space-y-1" aria-hidden="true">
-      <div
-        className="h-2.5 rounded-full"
-        style={{
-          backgroundImage: `linear-gradient(90deg, ${stops
-            .map((stop) => indexColorAt(kind, stop))
-            .join(", ")})`,
-        }}
-      />
+      <div className="h-2.5 rounded-full" style={{ backgroundImage: legendGradient(kind) }} />
       <div className="flex justify-between text-xs text-ink-muted">
         <span>{low}</span>
         <span>{high}</span>
@@ -76,7 +68,20 @@ export function IndexLegend({ kind, low, high }: { kind: IndexKind; low: string;
   );
 }
 
-function indexColorAt(kind: IndexKind, position: number): string {
-  const { min, max } = INDEX_SCALES[kind];
-  return indexColor(kind, min + (max - min) * position);
+// A smooth gradient for a blended scale; hard colour bands for a stepped one.
+export function legendGradient(kind: IndexKind): string {
+  const { min, max, classes } = INDEX_SCALES[kind];
+  if (!classes) {
+    const stops = [0, 0.25, 0.5, 0.75, 1].map((position) =>
+      indexColor(kind, min + (max - min) * position)
+    );
+    return `linear-gradient(90deg, ${stops.join(", ")})`;
+  }
+  const pct = (value: number) =>
+    `${Math.round(Math.min(1, Math.max(0, (value - min) / (max - min))) * 1000) / 10}%`;
+  const bands = classes.map((step, index) => {
+    const end = classes[index + 1]?.from ?? max;
+    return `${step.color} ${pct(step.from)} ${pct(end)}`;
+  });
+  return `linear-gradient(90deg, ${bands.join(", ")})`;
 }

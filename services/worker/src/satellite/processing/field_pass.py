@@ -16,13 +16,11 @@ from shapely.geometry.base import BaseGeometry
 from satellite.indices import FloatArray, ndmi, ndre, ndvi
 from satellite.masking import FieldSky, clear_mask, field_sky
 
-# A pixel counts towards the field mean when at least half of it is inside.
+# The field's cloud share counts pixels at least half inside the boundary.
 STATS_MIN_COVERAGE = 0.5
-# Field means prefer pixels wholly inside the boundary: an edge pixel mixes in
-# the road, bund or neighbouring field. A field too small to have this many
-# whole clear pixels falls back to pixels at least half inside.
-INTERIOR_COVERAGE = 0.99
-MIN_INTERIOR_PIXELS = 6
+# Field means are the plain average of every clear pixel touching the
+# boundary, edge pixels included, as common Sentinel-2 crop apps report it
+# (ADR 0026): it matched one such app to within 0.01 NDVI on 12 passes.
 DECIMALS = 3
 
 # Affine (a, b, c, d, e, f): x = a*col + b*row + c, y = d*col + e*row + f.
@@ -93,8 +91,7 @@ def process_pass(bands: Bands, boundary: BaseGeometry, to_lnglat: ToLngLat) -> P
         "ndmi": ndmi(bands.nir08, bands.swir),
     }
 
-    interior = clear & (coverage >= INTERIOR_COVERAGE)
-    used = interior if int(interior.sum()) >= MIN_INTERIOR_PIXELS else clear & counted
+    used = clear & (coverage > 0)
 
     means: dict[str, float] | None = None
     if sky.quality != "cloudy":
