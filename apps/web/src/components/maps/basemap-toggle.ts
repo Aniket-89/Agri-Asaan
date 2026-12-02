@@ -136,13 +136,19 @@ export function foldAttribution(map: MapLibreMap) {
 }
 
 // Adds the Map/Satellite switch, or nothing when no imagery is configured,
-// and folds the credits away.
-export function addBasemapToggle(map: MapLibreMap, initial: Basemap, labels: BasemapLabels) {
+// and folds the credits away. The switch sits top left unless a map keeps
+// that corner for something else (the field page's weather strip).
+export function addBasemapToggle(
+  map: MapLibreMap,
+  initial: Basemap,
+  labels: BasemapLabels,
+  position: "top-left" | "bottom-left" = "top-left"
+) {
   foldAttribution(map);
   if (!SATELLITE_TILE_URL) {
     return;
   }
   const credit = new EsriCredit();
   map.addControl(credit, "bottom-left");
-  map.addControl(new BasemapToggle(SATELLITE_TILE_URL, initial, labels, credit), "top-left");
+  map.addControl(new BasemapToggle(SATELLITE_TILE_URL, initial, labels, credit), position);
 }

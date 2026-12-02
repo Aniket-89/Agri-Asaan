@@ -67,7 +67,7 @@ async function BookingInbox({
       />
       {bookings.length === 0 ? (
         <EmptyState
-          icon={<TrayIcon weight="duotone" className="size-7" />}
+          icon={<TrayIcon className="size-7" />}
           text={status ? t.noneForFilter : t.none}
         />
       ) : (

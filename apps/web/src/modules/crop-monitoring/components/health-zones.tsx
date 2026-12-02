@@ -3,16 +3,17 @@ import type { ZoneKey, ZoneShares } from "../pass-summary";
 
 const ZONE_ORDER: readonly ZoneKey[] = ["good", "watch", "stressed", "hidden"];
 
+// Fixed health colours (ADR 0031), not the tenant's brand accent.
 const ZONE_COLOR: Record<ZoneKey, string> = {
-  good: "var(--color-leaf)",
-  watch: "var(--color-sun)",
-  stressed: "var(--color-clay)",
+  good: "var(--health-good)",
+  watch: "var(--health-watch)",
+  stressed: "var(--health-poor)",
   hidden: CLOUD_COLOR,
 };
 
-// How much of the field falls in each health zone: one bar split by area,
-// then each zone with its share, its rough acres and the readings it covers,
-// so "38% needs a look" is concrete rather than a colour on a map.
+// How much of the field falls in each health zone: each zone on its own row
+// with a bar for its share, its rough acres and the readings it covers, so
+// "38% needs a look" is concrete rather than a colour on a map.
 export function HealthZones({
   shares,
   acres,
@@ -34,31 +35,25 @@ export function HealthZones({
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-semibold text-ink">{heading}</h3>
-      <div className="flex h-3 overflow-hidden rounded-full bg-field" aria-hidden="true">
+      <ul className="space-y-3">
         {zones.map((zone) => (
-          <div
-            key={zone}
-            style={{ width: `${shares[zone] * 100}%`, backgroundColor: ZONE_COLOR[zone] }}
-          />
-        ))}
-      </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {zones.map((zone) => (
-          <li key={zone} className="flex items-start gap-2.5 rounded-xl bg-field/60 px-3 py-2">
-            <span
+          <li key={zone} className="space-y-1">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+              <span className="font-semibold text-ink">{labels[zone]}</span>
+              <span className="text-ink-muted tabular-nums">
+                {formatShare(shares[zone], shares[zone] * acres)}
+              </span>
+            </p>
+            <div
+              className="h-2 overflow-hidden rounded-full bg-field shadow-inset"
               aria-hidden="true"
-              className="mt-1.5 size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: ZONE_COLOR[zone] }}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-baseline justify-between gap-x-2">
-                <span className="font-semibold text-ink">{labels[zone]}</span>
-                <span className="font-bold text-ink tabular-nums">
-                  {formatShare(shares[zone], shares[zone] * acres)}
-                </span>
-              </p>
-              <p className="text-xs text-ink-muted">{ranges[zone]}</p>
+            >
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${shares[zone] * 100}%`, backgroundColor: ZONE_COLOR[zone] }}
+              />
             </div>
+            <p className="text-xs text-ink-muted">{ranges[zone]}</p>
           </li>
         ))}
       </ul>

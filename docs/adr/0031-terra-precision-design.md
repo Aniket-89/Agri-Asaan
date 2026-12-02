@@ -47,6 +47,14 @@ on it, and for the full palette to be visible.
   avatar. The desktop sidebar is white with the account at the bottom.
 - **Loading**: `Skeleton`, `SkeletonCard` and `SkeletonList` compose
   placeholders shaped like each page.
+- **Field page**: the index map comes first and is tall (60% of the screen
+  on phones), with the current weather as a strip in its top-left corner
+  and the map controls along the bottom. On desktop the health summary,
+  weather and soil tests sit in a side column. Farmers and staff who book
+  for farmers get "Book spraying for this field", pinned above the bottom
+  bar on phones. Health zones use the fixed crop-health colours.
+- **Bookings**: the booking's progress is a step timeline, vertical with all
+  labels on phones and horizontal on wider screens.
 
 ## Alternatives
 

@@ -3,6 +3,7 @@ import {
   CalendarBlankIcon,
   CaretRightIcon,
   CheckCircleIcon,
+  CheckIcon,
   ClockIcon,
   DroneIcon,
   FlagCheckeredIcon,
@@ -61,7 +62,9 @@ const JOURNEY: readonly BookingStatus[] = [
   "verified",
 ];
 
-// A row of field strips that fill with green as the booking moves along.
+// The booking's steps as a timeline (ADR 0031): done steps ticked, the
+// current one in the brand colour, later ones pressed in. Vertical with every
+// label on phones, a horizontal row from small tablets up.
 export function BookingJourney({
   status,
   t,
@@ -74,38 +77,53 @@ export function BookingJourney({
     return null;
   }
   return (
-    <div>
-      <ol
-        aria-label={format(t.progress, {
-          step: String(current + 1),
-          total: String(JOURNEY.length),
-          status: t.statuses[status],
-        })}
-        className="grid grid-cols-6 gap-1.5"
-      >
-        {JOURNEY.map((step, index) => (
-          <li key={step} className="min-w-0 space-y-1.5">
+    <ol
+      aria-label={format(t.progress, {
+        step: String(current + 1),
+        total: String(JOURNEY.length),
+        status: t.statuses[status],
+      })}
+      className="flex flex-col gap-3 sm:flex-row sm:gap-0"
+    >
+      {JOURNEY.map((step, index) => {
+        const done = index < current;
+        const now = index === current;
+        return (
+          <li
+            key={step}
+            aria-current={now ? "step" : undefined}
+            className={`relative flex min-w-0 items-center gap-3 sm:flex-1 sm:flex-col sm:gap-1.5 sm:text-center ${
+              index < JOURNEY.length - 1
+                ? `after:absolute after:top-7 after:left-3 after:h-3 after:w-0.5 sm:after:top-3 sm:after:left-[calc(50%+16px)] sm:after:h-0.5 sm:after:w-[calc(100%-32px)] ${
+                    done ? "after:bg-leaf-ink" : "after:bg-line"
+                  }`
+                : ""
+            }`}
+          >
             <span
               aria-hidden="true"
-              className={`block h-2 rounded-full ${
-                index < current
-                  ? "bg-leaf"
-                  : index === current
-                    ? "bg-brand shadow-[0_0_0_3px_var(--color-leaf-soft)]"
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full ${
+                done
+                  ? "bg-leaf-ink text-white"
+                  : now
+                    ? "bg-brand text-white shadow-button"
                     : "bg-field shadow-inset"
               }`}
-            />
+            >
+              {done ? <CheckIcon weight="bold" className="size-3.5" /> : null}
+              {now ? <span className="size-2 rounded-full bg-white" /> : null}
+            </span>
             <span
-              className={`hidden truncate text-xs sm:block ${
-                index === current ? "font-bold text-brand" : "text-ink-faint"
+              className={`truncate text-[13px] sm:w-full sm:px-1 sm:text-xs ${
+                now ? "font-semibold text-brand" : done ? "text-ink" : "text-ink-faint"
               }`}
             >
               {t.statuses[step]}
             </span>
           </li>
-        ))}
-      </ol>
-    </div>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -265,7 +283,7 @@ export function BookingForm({
       aria-labelledby="book-heading"
     >
       <h2 id="book-heading" className="flex items-center gap-2 text-xl font-bold text-ink">
-        <CalendarBlankIcon weight="duotone" className="size-6 text-brand" aria-hidden />
+        <CalendarBlankIcon className="size-6 text-brand" aria-hidden />
         {t.bookHeading}
       </h2>
       {bookable.length === 0 ? (
@@ -318,11 +336,7 @@ export function BookingForm({
                       defaultChecked={openSlots.length === 1 && !full}
                       className={tick}
                     />
-                    <ClockIcon
-                      weight="duotone"
-                      className="size-5 shrink-0 text-brand"
-                      aria-hidden
-                    />
+                    <ClockIcon className="size-5 shrink-0 text-brand" aria-hidden />
                     <span className="flex flex-1 flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-ink">{slot.label}</span>
                       <span
@@ -348,7 +362,7 @@ export function BookingForm({
                     defaultChecked={bookable.length === 1 && !field.alreadyBooked}
                     className={tick}
                   />
-                  <PlantIcon weight="duotone" className="size-5 shrink-0 text-brand" aria-hidden />
+                  <PlantIcon className="size-5 shrink-0 text-brand" aria-hidden />
                   <span className="min-w-0">
                     <span className="block font-semibold text-ink">{field.name}</span>
                     <span className="block text-sm text-ink-muted">

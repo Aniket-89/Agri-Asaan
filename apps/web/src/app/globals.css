@@ -9,6 +9,13 @@
 :root {
   --brand: #414d3e;
   --leaf: #7b826b;
+  /* Crop-health categories, as plain variables because charts and bars set
+     them in inline styles (the inline theme below emits no variables). */
+  --health-good: #54845a;
+  --health-moderate: #a5b55e;
+  --health-watch: #d5a64d;
+  --health-poor: #bd6855;
+  --health-none: #aeb3ad;
 }
 
 @theme inline {
@@ -47,11 +54,11 @@
   --color-soil-soft: #efe9e2;
 
   /* Crop-health categories (badges and zone bars, not the satellite map). */
-  --color-health-good: #54845a;
-  --color-health-moderate: #a5b55e;
-  --color-health-watch: #d5a64d;
-  --color-health-poor: #bd6855;
-  --color-health-none: #aeb3ad;
+  --color-health-good: var(--health-good);
+  --color-health-moderate: var(--health-moderate);
+  --color-health-watch: var(--health-watch);
+  --color-health-poor: var(--health-poor);
+  --color-health-none: var(--health-none);
 
   /* Soft neumorphism: light from the top left, shade to the bottom right,
      tuned for white surfaces on the stone canvas. */

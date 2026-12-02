@@ -96,7 +96,7 @@ function InviteRegionalAdminForm({
       <Disclosure summary={t.inviteRegionalAdmin}>
         <form action={inviteRegionalAdminAction} className="grid gap-4 sm:grid-cols-2">
           <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
-            <EnvelopeSimpleIcon weight="duotone" className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {t.inviteRegionalAdminIntro}
           </p>
           <Field label={t.inviteName}>
@@ -161,7 +161,7 @@ function InviteMitraForm({
       <Disclosure summary={t.inviteMitra}>
         <form action={inviteMitraAction} className="grid gap-4 sm:grid-cols-2">
           <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
-            <EnvelopeSimpleIcon weight="duotone" className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {t.inviteMitraIntro}
           </p>
           <Field label={t.inviteName}>
@@ -275,10 +275,7 @@ async function TerritoryContent({
       ) : null}
 
       {overview.regions.length === 0 ? (
-        <EmptyState
-          icon={<MapPinAreaIcon weight="duotone" className="size-7" />}
-          text={t.noRegions}
-        />
+        <EmptyState icon={<MapPinAreaIcon className="size-7" />} text={t.noRegions} />
       ) : null}
 
       {overview.regions.map((region) => (

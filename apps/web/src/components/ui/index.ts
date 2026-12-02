@@ -11,4 +11,5 @@ export { SegmentedTabs } from "./segmented-tabs";
 export { FilterChips } from "./filter-chips";
 export { Page } from "./page";
 export { PageSkeleton } from "./page-skeleton";
+export { SectionHeading } from "./section-heading";
 export { Skeleton, SkeletonCard, SkeletonList } from "./skeleton";

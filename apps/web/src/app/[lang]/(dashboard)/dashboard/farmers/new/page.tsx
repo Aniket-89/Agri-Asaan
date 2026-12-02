@@ -61,12 +61,7 @@ async function RegistrationForm({
   ]);
 
   if (villages.length === 0) {
-    return (
-      <EmptyState
-        icon={<MapPinAreaIcon weight="duotone" className="size-7" />}
-        text={t.noVillages}
-      />
-    );
+    return <EmptyState icon={<MapPinAreaIcon className="size-7" />} text={t.noVillages} />;
   }
 
   return (

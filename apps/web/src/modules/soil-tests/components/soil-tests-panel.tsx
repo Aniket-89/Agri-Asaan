@@ -66,7 +66,7 @@ export function SoilTestsPanel({
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="soil-tests-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
-          <FlaskIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+          <FlaskIcon className="size-5 text-brand" aria-hidden />
           {t.heading}
         </h2>
         {canEdit && !form ? (

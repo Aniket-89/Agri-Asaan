@@ -170,7 +170,7 @@ async function BookingDetailContent({
       <Panel
         id="lines"
         title={`${t.fields} (${formatAcres(booking.totalAcres, locale, t)})`}
-        icon={<PlantIcon weight="duotone" className="size-5" />}
+        icon={<PlantIcon className="size-5" />}
       >
         <div className="space-y-3">
           <FieldMap
@@ -253,11 +253,7 @@ async function BookingDetailContent({
           t={t}
         />
       ) : booking.assignment ? (
-        <Panel
-          id="assignment"
-          title={t.assignment}
-          icon={<DroneIcon weight="duotone" className="size-5" />}
-        >
+        <Panel id="assignment" title={t.assignment} icon={<DroneIcon className="size-5" />}>
           <p>
             {format(t.assignedTo, {
               pilot: booking.assignment.pilotName,
@@ -340,18 +336,17 @@ async function BookingDetailContent({
         </Panel>
       ) : null}
 
-      <Panel
-        id="history"
-        title={t.history}
-        icon={<ClockCounterClockwiseIcon weight="duotone" className="size-5" />}
-      >
-        <ol className="space-y-4">
+      <Panel id="history" title={t.history} icon={<ClockCounterClockwiseIcon className="size-5" />}>
+        <ol>
           {booking.history.map((entry, index) => (
-            <li key={entry.id} className="flex gap-3">
+            <li
+              key={entry.id}
+              className="relative flex gap-3 pb-4 not-last:after:absolute not-last:after:top-5 not-last:after:bottom-0 not-last:after:left-[5px] not-last:after:w-0.5 not-last:after:bg-line last:pb-0"
+            >
               <span
                 aria-hidden="true"
                 className={`mt-1.5 size-3 shrink-0 rounded-full ${
-                  index === booking.history.length - 1 ? "bg-brand" : "bg-leaf"
+                  index === booking.history.length - 1 ? "bg-brand" : "bg-sage"
                 }`}
               />
               <span className="min-w-0">
@@ -365,7 +360,7 @@ async function BookingDetailContent({
                   {timeFormat.format(new Date(entry.createdAt))}
                 </span>
                 {entry.reason ? (
-                  <span className="mt-1 block rounded-lg bg-canvas px-3 py-2 text-sm">
+                  <span className="mt-1 block rounded-[10px] bg-field px-3 py-2 text-sm">
                     {entry.reason}
                   </span>
                 ) : null}
@@ -404,11 +399,7 @@ function AssignmentSection({
   const canSubmit = options.pilots.length > 0 && options.drones.length > 0;
 
   return (
-    <Panel
-      id="assignment"
-      title={t.assignment}
-      icon={<DroneIcon weight="duotone" className="size-5" />}
-    >
+    <Panel id="assignment" title={t.assignment} icon={<DroneIcon className="size-5" />}>
       <p className="mb-4 text-ink-muted">
         {assignment
           ? format(t.assignedTo, { pilot: assignment.pilotName, drone: assignment.droneLabel })

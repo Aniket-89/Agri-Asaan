@@ -209,11 +209,7 @@ async function FarmerDetailContent({
       {search.status === "saved" ? <StatusBanner kind="success" text={t.fields.saved} /> : null}
       {search.status === "placed" ? <StatusBanner kind="success" text={t.farmers.placed} /> : null}
 
-      <Panel
-        id="fields"
-        title={t.fields.heading}
-        icon={<PlantIcon weight="duotone" className="size-5" />}
-      >
+      <Panel id="fields" title={t.fields.heading} icon={<PlantIcon className="size-5" />}>
         <div className="space-y-3">
           {fields.length === 0 ? <p className="text-ink-muted">{t.fields.none}</p> : null}
           <FieldMap
@@ -301,7 +297,7 @@ async function FarmerDetailContent({
             id="farmer-bookings-heading"
             className="flex items-center gap-2 text-lg font-bold text-ink"
           >
-            <ClipboardTextIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+            <ClipboardTextIcon className="size-5 text-brand" aria-hidden />
             {t.bookings.farmerBookings}
           </h2>
           <BookingList bookings={bookings} locale={locale} t={t.bookings} showFarmer={false} />

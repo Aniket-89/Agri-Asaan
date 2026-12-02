@@ -54,11 +54,11 @@ export function WeatherPanel({
       new Date(`${time}:00Z`)
     );
 
-  const icon = <CloudSunIcon weight="duotone" className="size-5" />;
+  const icon = <CloudSunIcon className="size-5" />;
   if (!forecast) {
     return (
       <Panel title={t.heading} icon={icon}>
-        <p className="rounded-xl bg-field px-3 py-2 text-sm text-ink-muted">{t.unavailable}</p>
+        <p className="rounded-[10px] bg-field px-3 py-2 text-sm text-ink-muted">{t.unavailable}</p>
       </Panel>
     );
   }
@@ -81,16 +81,16 @@ export function WeatherPanel({
       icon={icon}
       action={
         now.temperatureC !== null ? (
-          <span className="text-lg font-bold text-ink tabular-nums">
+          <span className="text-lg font-semibold text-brand tabular-nums">
             {format(t.temperature, { value: whole.format(now.temperatureC) })}
           </span>
         ) : null
       }
     >
-      <div className="space-y-5">
+      <div className="@container space-y-5">
         <section aria-label={t.now} className="space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-bold text-ink">{t.now}</h3>
+            <h3 className="text-sm font-semibold text-ink">{t.now}</h3>
             {todayRange && todayRange.tempMinC !== null && todayRange.tempMaxC !== null ? (
               <p className="text-sm text-ink-muted">
                 {format(t.tempRange, {
@@ -100,7 +100,7 @@ export function WeatherPanel({
               </p>
             ) : null}
           </div>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2 @sm:grid-cols-4">
             <Stat icon={<WindIcon weight="bold" />} label={t.wind} value={windNow} />
             <Stat
               icon={<WindIcon weight="bold" />}
@@ -125,7 +125,7 @@ export function WeatherPanel({
             {notes.map((note) => (
               <li
                 key={`${note.kind}-${note.date}`}
-                className="flex items-start gap-2 rounded-xl bg-sun-soft px-3 py-2 text-sm text-sun-ink"
+                className="flex items-start gap-2 rounded-[10px] bg-sun-soft px-3 py-2 text-sm text-sun-ink"
               >
                 <WarningIcon weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {noteText(note, dayLabel(note.date), whole, tenth, t)}
@@ -136,10 +136,10 @@ export function WeatherPanel({
 
         {nextHours.length > 0 ? (
           <section className="space-y-2">
-            <h3 className="text-sm font-bold text-ink">{t.nextHours}</h3>
+            <h3 className="text-sm font-semibold text-ink">{t.nextHours}</h3>
             {/* Scrolls sideways inside itself on small screens. */}
             <div
-              className="overflow-x-auto rounded-xl bg-field"
+              className="overflow-x-auto rounded-[10px] bg-field"
               tabIndex={0}
               role="region"
               aria-label={t.nextHours}
@@ -196,7 +196,7 @@ export function WeatherPanel({
 
         {days.length > 0 ? (
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-ink">{t.week}</h3>
+            <h3 className="text-sm font-semibold text-ink">{t.week}</h3>
             <table className="w-full text-sm tabular-nums">
               <thead>
                 <tr className="text-left text-ink-muted">
@@ -271,14 +271,14 @@ function noteText(
 
 function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-field px-3 py-2">
+    <div className="rounded-[10px] bg-field px-3 py-2 shadow-inset">
       <dt className="flex items-center gap-1.5 text-xs text-ink-muted">
         <span className="size-3.5 [&>svg]:size-3.5" aria-hidden>
           {icon}
         </span>
         {label}
       </dt>
-      <dd className="mt-0.5 font-bold text-ink tabular-nums">{value}</dd>
+      <dd className="mt-0.5 font-semibold text-ink tabular-nums">{value}</dd>
     </div>
   );
 }

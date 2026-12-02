@@ -130,7 +130,7 @@ function JobProgress({
       </form>
     ) : (
       <p className="flex items-center gap-2 rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">
-        <ClockIcon weight="duotone" className="size-5 shrink-0" aria-hidden />
+        <ClockIcon className="size-5 shrink-0" aria-hidden />
         {t.jobs.startOnDay}
       </p>
     );
@@ -139,7 +139,7 @@ function JobProgress({
   return (
     <form action={completeJobAction} className="space-y-4 rounded-xl bg-canvas p-4">
       <h3 className="flex items-center gap-2 text-lg font-bold">
-        <FlagCheckeredIcon weight="duotone" className="size-5 text-brand" aria-hidden />
+        <FlagCheckeredIcon className="size-5 text-brand" aria-hidden />
         {t.jobs.finishHeading}
       </h3>
       {job.sentBackReason ? (
@@ -265,7 +265,7 @@ function JobCard({
         {/* Collapsed so a list of jobs doesn't load many maps at once. */}
         <details className="group rounded-xl bg-canvas">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
-            <MapTrifoldIcon weight="duotone" className="size-5" aria-hidden />
+            <MapTrifoldIcon className="size-5" aria-hidden />
             {t.maps.showMap}
           </summary>
           <div className="p-2 pt-0">
@@ -344,10 +344,7 @@ async function MyJobsContent({
         }))}
       />
       {shown.length === 0 ? (
-        <EmptyState
-          icon={<ListChecksIcon weight="duotone" className="size-7" />}
-          text={empty[search.tab]}
-        />
+        <EmptyState icon={<ListChecksIcon className="size-7" />} text={empty[search.tab]} />
       ) : (
         <ul className="space-y-4">
           {shown.map((job) => (

@@ -67,16 +67,16 @@ export function CropHealthCard({
 }) {
   if (!field.boundary) {
     return (
-      <article className="flex h-full flex-col gap-3 rounded-2xl border-2 border-dashed border-leaf/60 bg-surface/60 p-4">
+      <article className="flex h-full flex-col gap-3 rounded-[14px] border-2 border-dashed border-sage bg-surface/60 p-4">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-leaf-ink"
+            className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset"
           >
-            <PolygonIcon weight="duotone" className="size-6" />
+            <PolygonIcon className="size-6" />
           </span>
           <div className="min-w-0">
-            <h3 className="font-bold text-ink">{field.name}</h3>
+            <h3 className="font-semibold text-ink">{field.name}</h3>
             <p className="text-sm text-ink-muted">{field.cropName}</p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function CropHealthCard({
   const ndvi = latest?.values.ndvi ?? null;
 
   return (
-    <article className="flex h-full flex-col gap-3 rounded-2xl bg-surface p-4 shadow-soft">
+    <article className="flex h-full flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-soft">
       <div className="flex gap-3">
         <div className="w-24 shrink-0 sm:w-28">
           {latest && pixels ? (
@@ -115,12 +115,12 @@ export function CropHealthCard({
             />
           ) : (
             <div className="flex aspect-square items-center justify-center rounded-xl bg-field text-ink-faint">
-              <GlobeHemisphereEastIcon weight="duotone" className="size-8" aria-hidden />
+              <GlobeHemisphereEastIcon className="size-8" aria-hidden />
             </div>
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
-          <h3 className="leading-tight font-bold text-ink">{field.name}</h3>
+          <h3 className="leading-tight font-semibold text-ink">{field.name}</h3>
           <p className="text-sm text-ink-muted">{field.cropName}</p>
           {latest && ndvi !== null ? (
             <>
