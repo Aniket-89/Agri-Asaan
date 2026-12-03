@@ -142,7 +142,7 @@ async function FleetContent({
                     aria-hidden="true"
                     className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-soil-soft text-soil"
                   >
-                    <DroneIcon weight="fill" className="size-6" />
+                    <DroneIcon className="size-6" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -157,7 +157,7 @@ async function FleetContent({
                     </div>
                     <p className="text-sm text-ink-muted">{drone.model}</p>
                     <p className="flex items-center gap-1.5 text-sm text-ink-muted">
-                      <MapPinAreaIcon weight="fill" className="size-4 text-ink-faint" aria-hidden />
+                      <MapPinAreaIcon className="size-4 text-ink-faint" aria-hidden />
                       {drone.homeRegionName ?? t.noRegion}
                     </p>
                   </div>
@@ -236,7 +236,7 @@ async function FleetContent({
                   aria-hidden="true"
                   className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sky-soft text-sky"
                 >
-                  <UserIcon weight="fill" className="size-5" />
+                  <UserIcon className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

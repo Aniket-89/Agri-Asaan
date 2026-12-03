@@ -195,7 +195,7 @@ function JobCard({
         <div className="min-w-0">
           <p className="text-xl font-bold text-ink">{formatBookingDate(job.date, locale)}</p>
           <p className="mt-0.5 flex items-center gap-1.5 text-ink-muted">
-            <ClockIcon weight="fill" className={`${icon} text-leaf`} aria-hidden />
+            <ClockIcon className={`${icon} text-leaf`} aria-hidden />
             {job.slotLabel}
           </p>
         </div>
@@ -203,9 +203,9 @@ function JobCard({
       </div>
 
       <div className="flex flex-wrap gap-x-5 gap-y-2">
-        <Fact icon={<UserIcon weight="fill" className={icon} />}>{job.farmerName}</Fact>
-        <Fact icon={<MapPinIcon weight="fill" className={icon} />}>{job.villageName}</Fact>
-        <Fact icon={<DroneIcon weight="fill" className={icon} />}>
+        <Fact icon={<UserIcon className={icon} />}>{job.farmerName}</Fact>
+        <Fact icon={<MapPinIcon className={icon} />}>{job.villageName}</Fact>
+        <Fact icon={<DroneIcon className={icon} />}>
           {format(t.jobs.drone, { uid: job.droneUid })}
         </Fact>
       </div>
@@ -214,13 +214,13 @@ function JobCard({
         className={buttonClass({ variant: "secondary", block: true })}
         href={`tel:+91${job.farmerPhone}`}
       >
-        <PhoneIcon weight="fill" className="size-5 text-brand" aria-hidden />
+        <PhoneIcon className="size-5 text-brand" aria-hidden />
         {format(t.jobs.call, { name: job.farmerName })}
       </a>
 
       {job.notes ? (
         <p className="flex gap-2 rounded-xl bg-sun-soft px-4 py-3 text-sm text-sun-ink">
-          <NoteIcon weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <NoteIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {job.notes}
         </p>
       ) : null}
@@ -246,7 +246,7 @@ function JobCard({
                   className={buttonClass({ variant: "quiet", size: "sm" })}
                   href={withLocale(locale, `/dashboard/fields/${field.fieldId}/drone-survey`)}
                 >
-                  <DroneIcon weight="fill" className="size-4" aria-hidden />
+                  <DroneIcon className="size-4" aria-hidden />
                   {t.droneSurvey.open}
                 </Link>
                 <a
@@ -255,7 +255,7 @@ function JobCard({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <NavigationArrowIcon weight="fill" className="size-4" aria-hidden />
+                  <NavigationArrowIcon className="size-4" aria-hidden />
                   {t.jobs.openMap}
                 </a>
               </span>

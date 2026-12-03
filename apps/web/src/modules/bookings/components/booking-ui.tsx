@@ -202,7 +202,7 @@ export function BookingList({
                 aria-hidden="true"
                 className="flex size-11 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-brand"
               >
-                <UserIcon weight="fill" className="size-5" />
+                <UserIcon className="size-5" />
               </span>
             ) : null}
             <span className="min-w-0 flex-1 space-y-1">
@@ -217,15 +217,13 @@ export function BookingList({
               <span className="flex flex-wrap gap-x-4 gap-y-1">
                 {showFarmer ? (
                   <>
-                    <Fact icon={<MapPinIcon weight="fill" className="size-4" />}>
-                      {booking.villageName}
-                    </Fact>
-                    <Fact icon={<CalendarBlankIcon weight="fill" className="size-4" />}>
+                    <Fact icon={<MapPinIcon className="size-4" />}>{booking.villageName}</Fact>
+                    <Fact icon={<CalendarBlankIcon className="size-4" />}>
                       {formatBookingDate(booking.preferredDate, locale)}
                     </Fact>
                   </>
                 ) : null}
-                <Fact icon={<PlantIcon weight="fill" className="size-4" />}>
+                <Fact icon={<PlantIcon className="size-4" />}>
                   {formatAcres(booking.totalAcres, locale, t)}
                 </Fact>
               </span>

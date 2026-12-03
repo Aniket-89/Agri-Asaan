@@ -18,10 +18,12 @@ import {
   Badge,
   Button,
   buttonClass,
+  controlClass,
   EmptyState,
   Page,
   PageHeader,
   PageSkeleton,
+  SegmentedTabs,
 } from "@/components/ui";
 
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
@@ -78,7 +80,7 @@ async function FarmerList({
             defaultValue={query ?? ""}
             maxLength={60}
             placeholder={t.searchLabel}
-            className="min-h-12 w-full rounded-xl bg-surface py-2.5 pr-4 pl-11 text-base text-ink shadow-soft placeholder:text-ink-faint focus:ring-3 focus:ring-leaf/70 focus:outline-none"
+            className={`${controlClass} pl-11`}
           />
         </label>
         {unplacedOnly ? <input type="hidden" name="show" value="unplaced" /> : null}
@@ -86,22 +88,13 @@ async function FarmerList({
       </Form>
 
       {canPlace ? (
-        <nav aria-label={t.filterLabel} className="flex flex-wrap gap-2">
-          <Link
-            href={listPath}
-            aria-current={unplacedOnly ? undefined : "page"}
-            className={buttonClass({ variant: unplacedOnly ? "quiet" : "secondary", size: "sm" })}
-          >
-            {t.filterAll}
-          </Link>
-          <Link
-            href={`${listPath}?show=unplaced`}
-            aria-current={unplacedOnly ? "page" : undefined}
-            className={buttonClass({ variant: unplacedOnly ? "secondary" : "quiet", size: "sm" })}
-          >
-            {t.filterUnplaced}
-          </Link>
-        </nav>
+        <SegmentedTabs
+          label={t.filterLabel}
+          items={[
+            { href: listPath, label: t.filterAll, active: !unplacedOnly },
+            { href: `${listPath}?show=unplaced`, label: t.filterUnplaced, active: unplacedOnly },
+          ]}
+        />
       ) : null}
 
       {farmers.length === FARMER_LIST_LIMIT ? (
@@ -124,7 +117,7 @@ async function FarmerList({
                   aria-hidden="true"
                   className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sky-soft text-sky"
                 >
-                  <UserIcon weight="fill" className="size-5" />
+                  <UserIcon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="flex flex-wrap items-center gap-2">
@@ -136,14 +129,14 @@ async function FarmerList({
                   </span>
                   <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
                     <span className="flex items-center gap-1.5">
-                      <MapPinIcon weight="fill" className="size-4 text-ink-faint" aria-hidden />
+                      <MapPinIcon className="size-4 text-ink-faint" aria-hidden />
                       {farmer.villageName ??
                         [farmer.locality, farmer.tehsilName, farmer.districtName]
                           .filter(Boolean)
                           .join(", ")}
                     </span>
                     <span className="flex items-center gap-1.5 tabular-nums">
-                      <PhoneIcon weight="fill" className="size-4 text-ink-faint" aria-hidden />
+                      <PhoneIcon className="size-4 text-ink-faint" aria-hidden />
                       {farmer.phone}
                     </span>
                   </span>

@@ -81,8 +81,8 @@ function handleElement(kind: "corner" | "side", label: string): HTMLElement {
   element.setAttribute("aria-label", label);
   element.className =
     kind === "corner"
-      ? "size-6 cursor-grab rounded-full border-[3px] border-[#2e7d32] bg-white shadow"
-      : "size-4 cursor-pointer rounded-full border-2 border-[#2e7d32] bg-white/70";
+      ? "size-6 cursor-grab rounded-full border-[3px] border-brand bg-white shadow-float"
+      : "size-4 cursor-pointer rounded-full border-2 border-brand bg-white/70";
   // Stop the tap reaching the map, where it would add a corner.
   element.addEventListener("click", (event) => event.stopPropagation());
   return element;
@@ -193,7 +193,7 @@ export function BoundaryEditor({
           }
         });
         if (pinLng !== undefined && pinLat !== undefined) {
-          new maplibre.Marker({ color: "#2a679e", scale: 0.8 })
+          new maplibre.Marker({ color: "#496d88", scale: 0.8 })
             .setLngLat([pinLng, pinLat])
             .addTo(map);
         }

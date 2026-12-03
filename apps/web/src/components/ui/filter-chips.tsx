@@ -1,5 +1,7 @@
 import Link from "next/link";
-// Filter links: one scrolling row on phones, wrapping on wider screens.
+// Filter links on a pressed-in mineral track, like SegmentedTabs, for lists
+// with more filters than fit side by side: one row that scrolls sideways
+// when it does not fit. The active filter is a raised white chip.
 export function FilterChips({
   label,
   items,
@@ -10,19 +12,17 @@ export function FilterChips({
   return (
     <nav
       aria-label={label}
-      className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      className="-mx-4 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:pr-6 sm:pl-0 [&::-webkit-scrollbar]:hidden"
     >
-      <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+      <ul className="flex w-max gap-1 rounded-xl bg-field p-1 shadow-inset">
         {items.map((item) => (
           <li key={item.key}>
             <Link
               href={item.href}
               scroll={false}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-10 items-center rounded-full px-4 text-[13px] font-semibold whitespace-nowrap transition ${
-                item.active
-                  ? "bg-brand text-white shadow-button"
-                  : "bg-surface text-ink-muted shadow-soft hover:text-ink"
+              className={`flex min-h-10 items-center rounded-[10px] px-4 text-[13px] font-semibold whitespace-nowrap transition ${
+                item.active ? "bg-surface text-brand shadow-soft" : "text-ink-muted hover:text-ink"
               }`}
             >
               {item.label}

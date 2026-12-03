@@ -107,7 +107,7 @@ function Person({
         aria-hidden="true"
         className="flex size-8 items-center justify-center rounded-full bg-sky-soft text-sky"
       >
-        <UserIcon weight="fill" className="size-4" />
+        <UserIcon className="size-4" />
       </span>
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{name}</span>
       {remove ? (

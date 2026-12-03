@@ -10,10 +10,12 @@ import { MAP_STYLE_URL, pinBounds, widenBounds, type MapPin, type PinTone } from
 import { addBasemapToggle, type BasemapLabels } from "./basemap-toggle";
 import { loadMapLibre } from "./load-maplibre";
 
+// Terra status colours (globals.css: --color-sky, --color-sun,
+// --color-leaf-ink). MapLibre markers take a colour value, not a CSS variable.
 const TONE_COLORS: Record<PinTone, string> = {
-  neutral: "#2a679e",
-  open: "#c47d06",
-  done: "#2e7d32",
+  neutral: "#496d88",
+  open: "#b48b3c",
+  done: "#426847",
 };
 
 type Props = {
