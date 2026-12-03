@@ -196,13 +196,13 @@ export async function listRegistrationVillages(context: FarmerContext): Promise<
   return villages.filter((v) => villageIds.has(v.id)).map(({ id, name }) => ({ id, name }));
 }
 
-// Read-only viewers (ADR 0032) get no edit or booking controls; the database
-// refuses those writes anyway.
-export async function canManageFarmer(context: FarmerContext, farmerId: string): Promise<boolean> {
+// Staff who can only view a farmer get no field or booking controls; the
+// database refuses those writes anyway (ADR 0032).
+export async function canWorkOnFarmer(context: FarmerContext, farmerId: string): Promise<boolean> {
   if (!canWorkWithFarmers(context.role)) {
     return false;
   }
-  const { data, error } = await repository.canManageFarmer(context.supabase, farmerId);
+  const { data, error } = await repository.canWorkOnFarmer(context.supabase, farmerId);
   if (error) {
     throw new Error("Unable to check farmer access.");
   }

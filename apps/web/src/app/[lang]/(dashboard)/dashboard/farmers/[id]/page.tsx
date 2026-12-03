@@ -37,7 +37,12 @@ import {
   listOpenBookedFieldIds,
 } from "@/modules/bookings";
 import { BookingForm, BookingList } from "@/modules/bookings/components/booking-ui";
-import { canManageFarmer, getFarmer, listPlacementVillages } from "@/modules/farmers";
+import {
+  canPlaceFarmers,
+  canWorkOnFarmer,
+  getFarmer,
+  listPlacementVillages,
+} from "@/modules/farmers";
 import { listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
 import { getActiveMembershipContext } from "@/modules/organizations";
@@ -122,7 +127,7 @@ async function FarmerDetailContent({
     notFound();
   }
 
-  const [fields, crops, search, bookings, bookedFieldIds, placementVillages, canManage] =
+  const [fields, crops, search, bookings, bookedFieldIds, placementVillages, canWork] =
     await Promise.all([
       listFarmerFields(context, farmer.id, locale),
       listCropOptions(context, locale),
@@ -130,9 +135,8 @@ async function FarmerDetailContent({
       listFarmerBookings(context, farmer.id),
       listOpenBookedFieldIds(context, farmer.id),
       listPlacementVillages(context, farmer),
-      // A mitra can view, not manage, a farmer waiting for a village in their
-      // region (ADR 0032): no field or booking forms for them.
-      canManageFarmer(context, farmer.id),
+      // Field and booking forms only for staff who may use them (ADR 0032).
+      canWorkOnFarmer(context, farmer.id),
     ]);
   const dateWindow = bookingDateWindow(new Date());
   const selectedDate =
@@ -140,7 +144,7 @@ async function FarmerDetailContent({
       ? search.slotDate
       : dateWindow.min;
   const slots =
-    farmer.isActive && canManage
+    farmer.isActive && canWork
       ? await getSlotAvailability(context, farmer.id, selectedDate, locale)
       : [];
   const dateFormat = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
@@ -205,7 +209,7 @@ async function FarmerDetailContent({
             </p>
           </div>
         ) : null}
-        {farmer.villageId || !canManage ? null : (
+        {farmer.villageId || !canPlaceFarmers(context.role) ? null : (
           <PlaceFarmerForm farmerId={farmer.id} villages={placementVillages} t={t.farmers} />
         )}
       </section>
@@ -259,7 +263,7 @@ async function FarmerDetailContent({
             ))}
           </ul>
 
-          {canManage ? (
+          {canWork ? (
             <AddFieldForm
               action={addFieldAction}
               farmerId={farmer.id}
@@ -276,7 +280,7 @@ async function FarmerDetailContent({
       {search.bookingError ? (
         <StatusBanner kind="error" text={t.bookings.errors[search.bookingError]} />
       ) : null}
-      {farmer.isActive && canManage ? (
+      {farmer.isActive && canWork ? (
         <BookingForm
           farmerId={farmer.id}
           fields={fields

@@ -69,11 +69,11 @@ export async function insertFarmer(supabase: Client, tenantId: string, input: Fa
   });
 }
 
-// Whether the caller may edit, add fields for and book for the farmer. Some
-// viewers only see a farmer (a mitra and a farmer waiting for a village in
-// their region, ADR 0032).
-export async function canManageFarmer(supabase: Client, farmerId: string) {
-  return supabase.rpc("can_manage_farmer", { p_farmer_id: farmerId });
+// Whether the caller may add and edit the farmer's fields and book for them:
+// the farmer's managers, and a mitra of the region while the farmer has no
+// village (ADR 0032).
+export async function canWorkOnFarmer(supabase: Client, farmerId: string) {
+  return supabase.rpc("can_work_on_farmer", { p_farmer_id: farmerId });
 }
 
 export async function listVillagesForTenant(supabase: Client, tenantId: string) {

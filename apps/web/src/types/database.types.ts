@@ -926,6 +926,9 @@ isOneToOne: false
 "can_view_fleet":
 { Args: { "p_tenant_id": string }; Returns: boolean
                            },
+"can_work_on_farmer":
+{ Args: { "p_farmer_id": string }; Returns: boolean
+                           },
 "claim_mitra_invite":
 { Args: { "p_email": string,"p_inviter_id": string,"p_village_id": string }; Returns: {
               "invite_id": string,"outcome": Database["public"]['Enums']["pilot_invite_status"]

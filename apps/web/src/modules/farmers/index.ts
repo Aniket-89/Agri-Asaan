@@ -14,7 +14,7 @@ export {
 } from "./farmer-signup.service";
 export { canPlaceFarmers, canWorkWithFarmers } from "./farmer.permissions";
 export {
-  canManageFarmer,
+  canWorkOnFarmer,
   getFarmer,
   listFarmers,
   listPlacementVillages,
