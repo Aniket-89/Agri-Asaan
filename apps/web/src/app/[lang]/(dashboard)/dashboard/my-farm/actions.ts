@@ -7,6 +7,10 @@ import { parseBoundaryInput } from "@/lib/maps/boundary";
 import { getOwnFarmer } from "@/modules/bookings";
 import { addField, fieldInputSchema } from "@/modules/fields";
 import { getActiveMembershipContext } from "@/modules/organizations";
+import { indiaDate } from "@/modules/soil-tests";
+import { readOptionalSowing, recordSowing } from "@/modules/sowings";
+
+import { addedFieldPath } from "../fields/added-field-path";
 
 const MY_FARM_PATH = "/dashboard/my-farm";
 
@@ -30,18 +34,32 @@ export async function addOwnFieldAction(formData: FormData) {
     latitude: formData.get("latitude"),
     longitude: formData.get("longitude"),
   });
-  if (!parsed.success) {
+  // The optional sowing details (ADR 0033) are checked before the field is
+  // added, so a mistake there adds nothing.
+  const sowing = parsed.success
+    ? readOptionalSowing(formData, { today: indiaDate(new Date()), cropId: parsed.data.cropId })
+    : null;
+  if (!parsed.success || !sowing?.ok) {
     redirect(await localizedPath(`${MY_FARM_PATH}?fieldError=invalid`));
   }
 
   const result = await addField(context, parsed.data, parseBoundaryInput(formData.get("boundary")));
+  if (!result.ok) {
+    redirect(await localizedPath(`${MY_FARM_PATH}?fieldError=${result.error}`));
+  }
+  const sowingResult = sowing.input
+    ? await recordSowing(context, result.fieldId, sowing.input)
+    : null;
   redirect(
     await localizedPath(
-      !result.ok
-        ? `${MY_FARM_PATH}?fieldError=${result.error}`
-        : result.boundaryError
-          ? `/dashboard/fields/${result.fieldId}/boundary?error=${result.boundaryError}&added=1`
-          : `${MY_FARM_PATH}?status=fieldSaved`
+      addedFieldPath(
+        result.fieldId,
+        {
+          boundary: result.boundaryError,
+          sowing: sowingResult && !sowingResult.ok ? sowingResult.error : null,
+        },
+        `${MY_FARM_PATH}?status=fieldSaved`
+      )
     )
   );
 }

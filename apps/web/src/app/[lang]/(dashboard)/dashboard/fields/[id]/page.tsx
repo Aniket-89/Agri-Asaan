@@ -57,23 +57,34 @@ import { PassHistory } from "@/modules/crop-monitoring/components/pass-history";
 import { TrendChart } from "@/modules/crop-monitoring/components/trend-chart";
 import { passChanges, zoneShares } from "@/modules/crop-monitoring/pass-summary";
 import { canWorkOnFarmer } from "@/modules/farmers";
-import { canDrawBoundary, getField } from "@/modules/fields";
+import { canDrawBoundary, getField, listCropOptions, type FieldDetail } from "@/modules/fields";
 import { getActiveMembershipContext, type ActiveMembershipContext } from "@/modules/organizations";
 import { canEditSoilTests, indiaDate, listSoilTests, type SoilTest } from "@/modules/soil-tests";
 import { SoilTestForm } from "@/modules/soil-tests/components/soil-test-form";
 import { SoilTestsPanel } from "@/modules/soil-tests/components/soil-tests-panel";
+import { canEditSowings, listSowings } from "@/modules/sowings";
+import { SowingForm } from "@/modules/sowings/components/sowing-form";
+import { SowingsPanel } from "@/modules/sowings/components/sowings-panel";
 import { getFieldWeather } from "@/modules/weather";
 import { WeatherPanel } from "@/modules/weather/components/weather-panel";
 import { WeatherStrip } from "@/modules/weather/components/weather-strip";
 
 import { deleteSoilTestAction, saveSoilTestAction } from "../soil-test-actions";
+import { deleteSowingAction, recordSowingAction } from "../sowing-actions";
 
 export const instant = false;
 
 const searchSchema = z.object({
   layer: z.enum(INDEX_KINDS).catch("ndvi"),
   status: z
-    .enum(["boundarySaved", "boundaryRemoved", "soilTestSaved", "soilTestDeleted"])
+    .enum([
+      "boundarySaved",
+      "boundaryRemoved",
+      "soilTestSaved",
+      "soilTestDeleted",
+      "sowingSaved",
+      "sowingDeleted",
+    ])
     .optional()
     .catch(undefined),
   // The pass to show (one of the recent clear passes); the latest otherwise.
@@ -83,6 +94,14 @@ const searchSchema = z.object({
   soilAdd: z.literal("1").optional().catch(undefined),
   soilEdit: z.uuid().optional().catch(undefined),
   soilError: z.enum(["forbidden", "duplicate", "invalid", "not_found"]).optional().catch(undefined),
+  // Sowings (ADR 0033): the open form, the last save's error, and whether the
+  // field was just added without its sowing details.
+  sowingAdd: z.literal("1").optional().catch(undefined),
+  sowingError: z
+    .enum(["forbidden", "duplicate", "invalid", "not_found"])
+    .optional()
+    .catch(undefined),
+  fieldAdded: z.literal("1").optional().catch(undefined),
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -179,6 +198,16 @@ async function FieldHealthContent({
           <FieldWeather pin={pin} locale={locale} t={t} />
         </Suspense>
       ) : null}
+      {context.role === "pilot" ? null : (
+        <Sowings
+          context={context}
+          field={field}
+          canWork={canWork}
+          search={search}
+          locale={locale}
+          t={t}
+        />
+      )}
       {context.role === "pilot" ? null : (
         <SoilTests
           context={context}
@@ -467,6 +496,75 @@ async function SoilTests({
       }
       banner={banner}
       form={form}
+      locale={locale}
+      t={s}
+    />
+  );
+}
+
+// Sowings of the field (ADR 0033). Pilots cannot read them (RLS), so the
+// section is not shown to them at all.
+async function Sowings({
+  context,
+  field,
+  canWork,
+  search,
+  locale,
+  t,
+}: {
+  context: ActiveMembershipContext;
+  field: FieldDetail;
+  canWork: boolean;
+  search: z.infer<typeof searchSchema>;
+  locale: Locale;
+  t: Dictionary;
+}) {
+  const s = t.sowings;
+  const canEdit = canWork && canEditSowings(context.role);
+  const recording = canEdit && search.sowingAdd === "1";
+  const [sowings, crops] = await Promise.all([
+    listSowings(context, field.id, locale),
+    recording ? listCropOptions(context, locale) : null,
+  ]);
+  const pageHref = (query: string) =>
+    withLocale(locale, `/dashboard/fields/${field.id}${query}#sowing`);
+
+  const banner =
+    search.status === "sowingSaved" ? (
+      <StatusBanner kind="success" text={s.saved} />
+    ) : search.status === "sowingDeleted" ? (
+      <StatusBanner kind="success" text={s.deleted} />
+    ) : search.sowingError ? (
+      <StatusBanner
+        kind="error"
+        text={
+          search.fieldAdded === "1"
+            ? `${s.fieldAddedWithoutSowing} ${s.errors[search.sowingError]}`
+            : s.errors[search.sowingError]
+        }
+      />
+    ) : null;
+
+  return (
+    <SowingsPanel
+      sowings={sowings}
+      canEdit={canEdit}
+      recordHref={pageHref("?sowingAdd=1")}
+      deleteAction={(sowingId) => deleteSowingAction.bind(null, field.id, sowingId)}
+      banner={banner}
+      form={
+        recording && crops ? (
+          <SowingForm
+            action={recordSowingAction.bind(null, field.id)}
+            sowingId={crypto.randomUUID()}
+            crops={crops}
+            currentCropId={field.cropId}
+            today={indiaDate(new Date())}
+            cancelHref={pageHref("")}
+            t={t}
+          />
+        ) : null
+      }
       locale={locale}
       t={s}
     />

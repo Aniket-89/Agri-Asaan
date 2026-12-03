@@ -44,6 +44,8 @@ Added 2026-12-02.
   sowing date, inputs) rather than columns on `fields`. Schema, RLS and
   pgTAP tests; the add-field form and field page; i18n for input names.
   Useful context for crop-health readings and spray bookings.
+- **Status:** built 2026-12-03 (ADR 0033): `field_sowings`, an optional
+  section on the add-field form, and a Sowing section on the field page.
 
 ### 4. AI chatbot
 
