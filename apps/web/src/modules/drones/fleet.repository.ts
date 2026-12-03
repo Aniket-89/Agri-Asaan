@@ -48,3 +48,39 @@ export async function updateDroneStatus(
     .eq("tenant_id", tenantId)
     .eq("id", input.droneId);
 }
+
+export async function getDrone(supabase: Client, tenantId: string, droneId: string) {
+  return supabase
+    .from("drones")
+    .select("id, uid, model, status, home_region_id")
+    .eq("tenant_id", tenantId)
+    .eq("id", droneId)
+    .maybeSingle();
+}
+
+const FLEET_JOB_LIMIT = 200;
+
+// Current assignments of one pilot or one drone, with the booking. RLS on
+// booking_assignments and bookings limits rows to bookings the caller may see.
+export async function listFleetJobs(
+  supabase: Client,
+  tenantId: string,
+  filter: { pilotUserId: string } | { droneId: string }
+) {
+  const request = supabase
+    .from("booking_assignments")
+    .select(
+      "pilot_user_id, drone:drones!booking_assignments_drone_same_tenant(uid), booking:bookings!booking_assignments_booking_same_tenant!inner(id, status, preferred_date, total_acres, actual_total_acres, farmer:farmers!bookings_farmer_same_tenant(full_name, locality), village:villages!bookings_village_same_tenant(name), slot:spray_slots!bookings_slot_same_tenant(name_en, name_hi, start_time, end_time))"
+    )
+    .eq("tenant_id", tenantId)
+    .eq("is_current", true)
+    .order("assigned_at", { ascending: false })
+    .limit(FLEET_JOB_LIMIT);
+  return "pilotUserId" in filter
+    ? request.eq("pilot_user_id", filter.pilotUserId)
+    : request.eq("drone_id", filter.droneId);
+}
+
+export async function listPeople(supabase: Client, profileIds: string[]) {
+  return supabase.from("profiles").select("id, full_name").in("id", profileIds);
+}

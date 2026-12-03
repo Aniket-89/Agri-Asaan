@@ -65,3 +65,8 @@ Added 2026-12-02.
   acres sprayed; for drones, UID, model, status and job history. Reads only
   data the regional admin can already see through RLS.
 - **Scope:** fits the MVP (pilot and drone assignment).
+- **Status:** built 2026-12-03: `/dashboard/fleet/pilots/[userId]` and
+  `/dashboard/fleet/drones/[id]`. The pilot's phone is not shown: profile
+  phones are hidden from other users
+  (`20261121100200_restrict_profile_phone_visibility`); showing it would need
+  an owner decision.

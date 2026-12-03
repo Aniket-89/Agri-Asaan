@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -145,7 +146,13 @@ async function FleetContent({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-bold tracking-wide text-ink">{drone.uid}</p>
+                      <Link
+                        href={withLocale(locale, `/dashboard/fleet/drones/${drone.id}`)}
+                        aria-label={format(t.openDrone, { uid: drone.uid })}
+                        className="font-bold tracking-wide text-ink underline-offset-4 hover:underline"
+                      >
+                        {drone.uid}
+                      </Link>
                       <Badge tone={DRONE_TONE[drone.status]}>{t.statuses[drone.status]}</Badge>
                     </div>
                     <p className="text-sm text-ink-muted">{drone.model}</p>
@@ -233,7 +240,13 @@ async function FleetContent({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-ink">{pilot.name}</p>
+                    <Link
+                      href={withLocale(locale, `/dashboard/fleet/pilots/${pilot.userId}`)}
+                      aria-label={format(t.openPilot, { name: pilot.name })}
+                      className="font-semibold text-ink underline-offset-4 hover:underline"
+                    >
+                      {pilot.name}
+                    </Link>
                     {pilot.profile ? (
                       <Badge tone={pilot.profile.isActive ? "leaf" : "neutral"}>
                         {pilot.profile.isActive ? t.available : t.unavailable}

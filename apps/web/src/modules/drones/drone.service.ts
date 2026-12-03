@@ -1,9 +1,12 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 
+import type { Locale } from "@/lib/i18n";
 import { toDomainError, type DomainErrorCode } from "@/lib/utils/db-errors";
+import { formatSlotLabel } from "@/modules/bookings";
 import type { ActiveMembershipContext } from "@/modules/organizations";
 import type { DroneInput, DroneStatus, DroneStatusInput } from "./drone.schema";
 import { canManageFleetItem, canViewFleet } from "./fleet.permissions";
+import { summarizeFleetJobs, type FleetJob, type FleetJobSummary } from "./fleet-jobs";
 import * as repository from "./fleet.repository";
 
 export type FleetRegion = { id: string; name: string };
@@ -105,4 +108,73 @@ export async function setDroneStatus(
   }
   // RLS hides drones the caller may not change, so zero rows means "not yours".
   return count ? { ok: true } : { ok: false, error: "forbidden" };
+}
+
+// The current jobs of one pilot or drone that the caller may see, plus the
+// names of the pilots on them.
+export async function loadFleetJobs(
+  context: ActiveMembershipContext,
+  filter: { pilotUserId: string } | { droneId: string },
+  locale: Locale
+): Promise<{ summary: FleetJobSummary; pilotNames: Map<string, string> }> {
+  const rows = unwrap(
+    await repository.listFleetJobs(context.supabase, context.organizationId, filter),
+    "jobs"
+  );
+  const jobs: FleetJob[] = rows.map(({ pilot_user_id, drone, booking }) => ({
+    bookingId: booking.id,
+    status: booking.status,
+    preferredDate: booking.preferred_date,
+    slotLabel: booking.slot ? formatSlotLabel(booking.slot, locale) : null,
+    farmerName: booking.farmer?.full_name ?? null,
+    place: booking.village?.name ?? booking.farmer?.locality ?? null,
+    plannedAcres: booking.total_acres,
+    actualAcres: booking.actual_total_acres,
+    pilotUserId: pilot_user_id,
+    droneUid: drone?.uid ?? null,
+  }));
+  const pilotIds = [...new Set(jobs.map((job) => job.pilotUserId))];
+  const people = pilotIds.length
+    ? unwrap(await repository.listPeople(context.supabase, pilotIds), "pilot names")
+    : [];
+  return {
+    summary: summarizeFleetJobs(jobs),
+    pilotNames: new Map(people.map((person) => [person.id, person.full_name ?? ""])),
+  };
+}
+
+export type DroneDetail = DroneItem & {
+  jobs: FleetJobSummary;
+  pilotNames: Map<string, string>;
+};
+
+export async function getDroneDetail(
+  context: ActiveMembershipContext,
+  scope: FleetScope,
+  droneId: string,
+  locale: Locale
+): Promise<DroneDetail | null> {
+  const { data, error } = await repository.getDrone(
+    context.supabase,
+    context.organizationId,
+    droneId
+  );
+  if (error) {
+    throw new Error("Unable to load drone.");
+  }
+  if (!data) {
+    return null;
+  }
+  const { summary, pilotNames } = await loadFleetJobs(context, { droneId }, locale);
+  const regionName = scope.regions.find((region) => region.id === data.home_region_id)?.name;
+  return {
+    id: data.id,
+    uid: data.uid,
+    model: data.model,
+    status: data.status,
+    homeRegionName: regionName ?? null,
+    canManage: canManageFleetItem(context.role, data.home_region_id, scope.assignedRegionIds),
+    jobs: summary,
+    pilotNames,
+  };
 }

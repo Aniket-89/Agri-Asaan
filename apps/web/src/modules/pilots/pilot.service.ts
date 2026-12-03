@@ -1,9 +1,12 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 
+import type { Locale } from "@/lib/i18n";
 import { toDomainError } from "@/lib/utils/db-errors";
 import {
   canManageFleetItem,
   canViewFleet,
+  loadFleetJobs,
+  type FleetJobSummary,
   type FleetResult,
   type FleetScope,
 } from "@/modules/drones";
@@ -67,6 +70,50 @@ export async function listPilots(
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export type PilotDetail = PilotItem & {
+  jobs: FleetJobSummary;
+};
+
+// One pilot member of the tenant with their profile and the jobs the caller
+// may see. Null when the user is not a pilot of this organization.
+export async function getPilotDetail(
+  context: ActiveMembershipContext,
+  scope: FleetScope,
+  userId: string,
+  locale: Locale
+): Promise<PilotDetail | null> {
+  const { supabase, organizationId, role } = context;
+  const member = await repository.getPilotMember(supabase, organizationId, userId);
+  if (member.error) {
+    throw new Error("Unable to load pilot.");
+  }
+  if (!member.data) {
+    return null;
+  }
+  const [profile, person, { summary }] = await Promise.all([
+    repository.getPilotProfile(supabase, organizationId, userId),
+    repository.getPilotName(supabase, userId),
+    loadFleetJobs(context, { pilotUserId: userId }, locale),
+  ]);
+  if (profile.error || person.error) {
+    throw new Error("Unable to load pilot.");
+  }
+  const homeRegionId = profile.data?.home_region_id ?? null;
+  return {
+    userId,
+    name: person.data?.full_name || userId.slice(0, 8),
+    profile: profile.data
+      ? {
+          homeRegionName: scope.regions.find((region) => region.id === homeRegionId)?.name ?? null,
+          licenseNumber: profile.data.license_number,
+          isActive: profile.data.is_active,
+          canManage: canManageFleetItem(role, homeRegionId, scope.assignedRegionIds),
+        }
+      : null,
+    jobs: summary,
+  };
 }
 
 export async function setPilotAvailability(
