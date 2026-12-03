@@ -65,7 +65,7 @@ async function FieldMapContent({
 
   return (
     <>
-      <div className="space-y-3 rounded-2xl bg-surface p-3 shadow-soft sm:p-4">
+      <div className="space-y-3 rounded-[14px] bg-surface p-3 shadow-soft sm:p-4">
         <Form action={withLocale(locale, "/dashboard/map")} className="flex gap-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">{t.maps.region}</span>

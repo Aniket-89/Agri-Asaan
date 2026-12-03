@@ -130,7 +130,7 @@ async function BookingDetailContent({
       {search.status === "assigned" ? <StatusBanner kind="success" text={t.assigned} /> : null}
       {search.status === "paid" ? <StatusBanner kind="success" text={payments.recorded} /> : null}
 
-      <section className="space-y-4 rounded-2xl bg-surface p-4 shadow-soft sm:p-5">
+      <section className="space-y-4 rounded-[14px] bg-surface p-4 shadow-soft sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink-muted">{t.detailTitle}</p>

@@ -211,7 +211,7 @@ export function DroneSurvey({
           onReset={() => setState({ step: "idle" })}
         />
       ) : (
-        <div className="space-y-3 rounded-2xl border-2 border-dashed border-leaf/60 bg-surface/60 p-5 text-center">
+        <div className="space-y-3 rounded-[14px] border-2 border-dashed border-leaf/60 bg-surface/60 p-5 text-center">
           <DroneIcon className="mx-auto size-10 text-leaf-ink" aria-hidden />
           <p className="text-sm text-ink-muted">{labels.uploadHint}</p>
           {state.step === "reading" ? (

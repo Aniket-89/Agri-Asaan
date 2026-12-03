@@ -160,11 +160,11 @@ async function FarmerDetailContent({
 
   return (
     <>
-      <section className="space-y-4 rounded-2xl bg-surface p-4 shadow-soft sm:p-6">
+      <section className="space-y-4 rounded-[14px] bg-surface p-4 shadow-soft sm:p-6">
         <div className="flex items-start gap-4">
           <span
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sky-soft text-2xl font-bold text-sky"
+            className="flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-sky-soft text-2xl font-bold text-sky"
           >
             {farmer.fullName.trim().charAt(0).toUpperCase()}
           </span>

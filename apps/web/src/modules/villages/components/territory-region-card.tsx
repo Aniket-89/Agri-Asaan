@@ -168,13 +168,13 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
 
   return (
     <section
-      className="space-y-5 rounded-2xl bg-surface p-4 shadow-soft sm:p-6"
+      className="space-y-5 rounded-[14px] bg-surface p-4 shadow-soft sm:p-6"
       aria-labelledby={`region-${region.id}`}
     >
       <header className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand"
+          className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-brand-soft text-brand"
         >
           <MapPinAreaIcon className="size-7" />
         </span>

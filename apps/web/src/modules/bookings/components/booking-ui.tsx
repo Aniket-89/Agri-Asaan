@@ -190,7 +190,7 @@ export function BookingList({
   showFarmer?: boolean;
 }) {
   return (
-    <ul className="space-y-1 rounded-2xl bg-surface p-1.5 shadow-soft">
+    <ul className="space-y-1 rounded-[14px] bg-surface p-1.5 shadow-soft">
       {bookings.map((booking) => (
         <li key={booking.id}>
           <Link
@@ -277,7 +277,7 @@ export function BookingForm({
   return (
     <section
       id="book"
-      className="scroll-mt-20 space-y-5 rounded-2xl bg-surface p-4 shadow-soft sm:p-6"
+      className="scroll-mt-20 space-y-5 rounded-[14px] bg-surface p-4 shadow-soft sm:p-6"
       aria-labelledby="book-heading"
     >
       <h2 id="book-heading" className="flex items-center gap-2 text-xl font-bold text-ink">

@@ -241,7 +241,7 @@ async function TerritoryContent({
       {overview.canManageRegions ? (
         <form
           action={createRegionAction}
-          className="flex gap-2 rounded-2xl bg-surface p-3 shadow-soft"
+          className="flex gap-2 rounded-[14px] bg-surface p-3 shadow-soft"
         >
           <label className="min-w-0 flex-1">
             <span className="sr-only">{t.regionName}</span>

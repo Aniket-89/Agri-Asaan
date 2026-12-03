@@ -40,6 +40,7 @@ import { listFieldHealth, loadPixelCells } from "@/modules/crop-monitoring";
 import { CropHealthCard } from "@/modules/crop-monitoring/components/crop-health-card";
 import { listFarmerFields } from "@/modules/fields";
 import { resolveActiveOrganization, type ActiveMembershipContext } from "@/modules/organizations";
+import { isPlatformStaff } from "@/modules/platform";
 
 export const instant = false;
 
@@ -274,6 +275,11 @@ async function DashboardContent() {
   const active = context.membership;
 
   if (!active) {
+    // Platform staff outside any organization (ADR 0001) belong on the
+    // platform pages, not on "join as a farmer".
+    if (await isPlatformStaff()) {
+      redirect(withLocale(locale, "/platform"));
+    }
     // Not in an organization yet: join this site's organization as a farmer,
     // or see that an administrator must add them (ADR 0018).
     redirect(withLocale(locale, "/register/join"));
