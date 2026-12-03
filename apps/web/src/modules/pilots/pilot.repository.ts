@@ -35,3 +35,26 @@ export async function updatePilotAvailability(
     .eq("tenant_id", tenantId)
     .eq("user_id", input.userId);
 }
+
+export async function getPilotMember(supabase: Client, tenantId: string, userId: string) {
+  return supabase
+    .from("organization_members")
+    .select("user_id")
+    .eq("organization_id", tenantId)
+    .eq("role", "pilot")
+    .eq("user_id", userId)
+    .maybeSingle();
+}
+
+export async function getPilotProfile(supabase: Client, tenantId: string, userId: string) {
+  return supabase
+    .from("pilot_profiles")
+    .select("user_id, home_region_id, license_number, is_active")
+    .eq("tenant_id", tenantId)
+    .eq("user_id", userId)
+    .maybeSingle();
+}
+
+export async function getPilotName(supabase: Client, profileId: string) {
+  return supabase.from("profiles").select("full_name").eq("id", profileId).maybeSingle();
+}

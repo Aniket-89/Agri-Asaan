@@ -25,7 +25,9 @@ async function runFleetAction<Schema extends z.ZodType>(
   formData: FormData,
   schema: Schema,
   fields: string[],
-  operation: (context: ActiveMembershipContext, input: z.infer<Schema>) => Promise<FleetResult>
+  operation: (context: ActiveMembershipContext, input: z.infer<Schema>) => Promise<FleetResult>,
+  // Where a form on a pilot or drone page returns to (returnTo=detail).
+  detailPath?: (input: z.infer<Schema>) => string
 ): Promise<never> {
   const context = await getActiveMembershipContext();
   if (!context) {
@@ -40,10 +42,11 @@ async function runFleetAction<Schema extends z.ZodType>(
   }
 
   const result = await operation(context, parsed.data);
+  // Built from validated ids only, never from a client-supplied path.
+  const base =
+    detailPath && formData.get("returnTo") === "detail" ? detailPath(parsed.data) : FLEET_PATH;
   redirect(
-    await localizedPath(
-      result.ok ? `${FLEET_PATH}?status=saved` : `${FLEET_PATH}?error=${result.error}`
-    )
+    await localizedPath(result.ok ? `${base}?status=saved` : `${base}?error=${result.error}`)
   );
 }
 
@@ -52,7 +55,13 @@ export async function addDroneAction(formData: FormData) {
 }
 
 export async function setDroneStatusAction(formData: FormData) {
-  await runFleetAction(formData, droneStatusInputSchema, ["droneId", "status"], setDroneStatus);
+  await runFleetAction(
+    formData,
+    droneStatusInputSchema,
+    ["droneId", "status"],
+    setDroneStatus,
+    (input) => `${FLEET_PATH}/drones/${input.droneId}`
+  );
 }
 
 export async function setPilotAvailabilityAction(formData: FormData) {
@@ -60,7 +69,8 @@ export async function setPilotAvailabilityAction(formData: FormData) {
     formData,
     pilotAvailabilityInputSchema,
     ["userId", "isActive"],
-    setPilotAvailability
+    setPilotAvailability,
+    (input) => `${FLEET_PATH}/pilots/${input.userId}`
   );
 }
 
