@@ -83,6 +83,9 @@ on it, and for the full palette to be visible.
 - Every screen changes colour and type at once through the tokens; screens
   are then reworked page by page (field page, bookings, pilot and staff
   pages, auth) in later changes.
+- The platform back office (`/platform`, ADR 0001) uses the same look, always
+  in AgriAsaan's brand whatever site it is opened on, with tabs for overview,
+  organizations and staff, and English and Hindi text.
 - Hosted demo organizations keep their stored colours until updated, for
   example:
   `update organization_settings set brand_primary_color = '#414d3e', brand_accent_color = '#7b826b' where brand_name = 'AgriAsaan';`

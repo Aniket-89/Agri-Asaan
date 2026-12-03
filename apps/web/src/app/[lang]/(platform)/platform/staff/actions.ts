@@ -40,5 +40,5 @@ export async function managePlatformStaffAction(formData: FormData) {
     redirect(await localizedPath("/platform/staff?error=staff_update_failed"));
   }
 
-  redirect(await localizedPath("/platform/staff"));
+  redirect(await localizedPath("/platform/staff?status=saved"));
 }

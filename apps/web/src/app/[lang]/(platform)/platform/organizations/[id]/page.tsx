@@ -1,17 +1,40 @@
+import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { EyeIcon } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 
+import { StatusBanner } from "@/components/shared/status-banner";
+import { BackLink, Badge, Page, PageHeader, PageSkeleton, Panel } from "@/components/ui";
+import { withLocale } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n/dictionary";
 import { getPlatformContext } from "@/modules/platform";
+
+import { platformDate } from "../../platform-date";
 
 export const instant = false;
 
-export default async function OrganizationDetailsPage({
+const searchSchema = z.object({
+  status: z.enum(["created"]).optional().catch(undefined),
+});
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className="min-w-0 text-right font-medium break-words text-ink">{children}</dd>
+    </div>
+  );
+}
+
+async function OrganizationDetails({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+  searchParams,
+}: PageProps<"/[lang]/platform/organizations/[id]">) {
   await connection();
+  const { locale, t } = await getDictionary();
+  const p = t.platform;
+  const o = p.organization;
   const context = await getPlatformContext();
   const parsedId = z.uuid().safeParse((await params).id);
 
@@ -22,6 +45,7 @@ export default async function OrganizationDetailsPage({
     notFound();
   }
   const id = parsedId.data;
+  const { status } = searchSchema.parse(await searchParams);
 
   // Cross-tenant reads by platform staff must be audited (ADR 0005). Fail
   // closed: tenant data is not shown if the access cannot be recorded.
@@ -33,65 +57,121 @@ export default async function OrganizationDetailsPage({
     throw new Error("Unable to record platform access.");
   }
 
-  const { data: organization } = await context.supabase
-    .from("organizations")
-    .select("id, name, slug, organization_type, is_active, created_at")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: organization }, { data: settings }, { data: features }] = await Promise.all([
+    context.supabase
+      .from("organizations")
+      .select("id, name, slug, organization_type, is_active, created_at")
+      .eq("id", id)
+      .maybeSingle(),
+    context.supabase
+      .from("organization_settings")
+      .select("brand_name, brand_primary_color, default_locale, timezone")
+      .eq("tenant_id", id)
+      .maybeSingle(),
+    context.supabase
+      .from("organization_features")
+      .select("feature_key, enabled")
+      .eq("tenant_id", id),
+  ]);
 
-  const { data: settings } = await context.supabase
-    .from("organization_settings")
-    .select("brand_name, brand_primary_color, default_locale, timezone")
-    .eq("tenant_id", id)
-    .maybeSingle();
-
-  const { data: features } = await context.supabase
-    .from("organization_features")
-    .select("feature_key, enabled")
-    .eq("tenant_id", id);
-
+  const back = <BackLink href={withLocale(locale, "/platform/organizations")}>{o.back}</BackLink>;
   if (!organization) {
-    return <p className="text-neutral-400">Organization not found or not accessible.</p>;
+    return (
+      <>
+        {back}
+        <StatusBanner kind="error" text={o.notFound} />
+      </>
+    );
   }
 
+  const enabled = (features ?? []).filter((feature) => feature.enabled);
+  const featureName = (key: string) => p.features[key as keyof typeof p.features] ?? key;
+  const orgType =
+    p.orgTypes[organization.organization_type as keyof typeof p.orgTypes] ??
+    organization.organization_type;
+  const localeName = (value: string | null | undefined) =>
+    value === "hi" ? t.language.hi : value === "en" ? t.language.en : (value ?? o.notSet);
+
   return (
-    <main className="space-y-6">
-      <h1 className="text-3xl font-semibold">{organization.name}</h1>
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-5">
-        <p>
-          <strong>Slug:</strong> {organization.slug}
-        </p>
-        <p>
-          <strong>Type:</strong> {organization.organization_type}
-        </p>
-        <p>
-          <strong>Status:</strong> {organization.is_active ? "Active" : "Inactive"}
-        </p>
-      </section>
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-5">
-        <h2 className="text-xl font-semibold">Branding</h2>
-        <p>
-          <strong>Brand:</strong> {settings?.brand_name ?? "Not set"}
-        </p>
-        <p>
-          <strong>Primary color:</strong> {settings?.brand_primary_color ?? "Not set"}
-        </p>
-        <p>
-          <strong>Locale:</strong> {settings?.default_locale}
-        </p>
-        <p>
-          <strong>Timezone:</strong> {settings?.timezone}
-        </p>
-      </section>
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-5">
-        <h2 className="text-xl font-semibold">Enabled modules</h2>
-        {(features ?? [])
-          .filter((feature) => feature.enabled)
-          .map((feature) => (
-            <p key={feature.feature_key}>{feature.feature_key}</p>
-          ))}
-        {(features ?? []).filter((feature) => feature.enabled).length === 0 ? <p>None</p> : null}
-      </section>
-    </main>
+    <>
+      {back}
+      <PageHeader
+        title={organization.name}
+        description={
+          <span className="inline-flex items-center gap-1.5 text-sm">
+            <EyeIcon className="size-4 shrink-0" aria-hidden />
+            {o.accessLogged}
+          </span>
+        }
+        action={
+          <span className="self-start sm:self-auto">
+            <Badge tone={organization.is_active ? "leaf" : "neutral"}>
+              {organization.is_active ? p.statuses.active : p.statuses.inactive}
+            </Badge>
+          </span>
+        }
+      />
+      {status === "created" ? <StatusBanner kind="success" text={o.created} /> : null}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Panel title={o.details}>
+          <dl className="divide-y divide-line">
+            <Row label={o.slug}>/{organization.slug}</Row>
+            <Row label={o.type}>{orgType}</Row>
+            <Row label={o.createdOn}>{platformDate(organization.created_at, locale)}</Row>
+          </dl>
+        </Panel>
+
+        <Panel title={o.branding}>
+          <dl className="divide-y divide-line">
+            <Row label={o.brandName}>{settings?.brand_name ?? o.notSet}</Row>
+            <Row label={o.brandColor}>
+              {settings?.brand_primary_color ? (
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="size-5 rounded-md shadow-inset"
+                    style={{ backgroundColor: settings.brand_primary_color }}
+                  />
+                  <span className="font-mono text-sm uppercase">
+                    {settings.brand_primary_color}
+                  </span>
+                </span>
+              ) : (
+                o.notSet
+              )}
+            </Row>
+            <Row label={o.locale}>{localeName(settings?.default_locale)}</Row>
+            <Row label={o.timezone}>{settings?.timezone ?? o.notSet}</Row>
+          </dl>
+        </Panel>
+      </div>
+
+      <Panel title={o.modules}>
+        {enabled.length === 0 ? (
+          <p className="text-ink-muted">{o.none}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {enabled.map((feature) => (
+              <li key={feature.feature_key}>
+                <Badge tone="leaf">{featureName(feature.feature_key)}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+export default function OrganizationDetailsPage(
+  props: PageProps<"/[lang]/platform/organizations/[id]">
+) {
+  return (
+    <Page width="wide">
+      <Suspense fallback={<PageSkeleton />}>
+        <OrganizationDetails {...props} />
+      </Suspense>
+    </Page>
   );
 }

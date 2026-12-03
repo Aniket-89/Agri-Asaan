@@ -59,5 +59,5 @@ export async function provisionOrganizationAction(formData: FormData) {
     redirect(await localizedPath("/platform/organizations/new?error=provision_failed"));
   }
 
-  redirect(await localizedPath(`/platform/organizations/${organizationId}`));
+  redirect(await localizedPath(`/platform/organizations/${organizationId}?status=created`));
 }

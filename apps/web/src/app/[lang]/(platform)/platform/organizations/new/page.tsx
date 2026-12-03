@@ -1,95 +1,139 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
+import { z } from "zod";
 
+import { StatusBanner } from "@/components/shared/status-banner";
+import {
+  BackLink,
+  Button,
+  buttonClass,
+  controlClass,
+  Field,
+  Page,
+  PageHeader,
+  PageSkeleton,
+} from "@/components/ui";
+import { withLocale } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n/dictionary";
 import { getPlatformContext } from "@/modules/platform";
+
 import { provisionOrganizationAction } from "./actions";
 
 export const instant = false;
 
-export default async function NewOrganizationPage() {
+const searchSchema = z.object({
+  error: z.enum(["invalid_input", "provision_failed"]).optional().catch(undefined),
+});
+
+async function NewOrganization({
+  searchParams,
+}: {
+  searchParams: PageProps<"/[lang]/platform/organizations/new">["searchParams"];
+}) {
   await connection();
+  const { locale, t } = await getDictionary();
+  const p = t.platform;
+  const n = p.newOrganization;
   const context = await getPlatformContext();
+  const back = (
+    <BackLink href={withLocale(locale, "/platform/organizations")}>{p.organization.back}</BackLink>
+  );
 
   if (!context || !["platform_owner", "system_admin"].includes(context.role)) {
-    return <p className="text-rose-300">Forbidden</p>;
+    return (
+      <>
+        {back}
+        <StatusBanner kind="error" text={n.forbidden} />
+      </>
+    );
   }
+  const { error } = searchSchema.parse(await searchParams);
 
   return (
-    <main className="max-w-xl space-y-6">
-      <h1 className="text-3xl font-semibold">Create organization</h1>
+    <>
+      {back}
+      <PageHeader title={n.heading} description={n.intro} />
+      {error ? <StatusBanner kind="error" text={n.errors[error]} /> : null}
       <form
         action={provisionOrganizationAction}
-        className="space-y-4 rounded-lg border border-neutral-800 bg-neutral-900 p-6"
+        className="grid gap-4 rounded-[14px] bg-surface p-4 shadow-soft sm:grid-cols-2 sm:p-6"
       >
-        <label className="block">
-          <span className="mb-1 block text-sm">Organization name</span>
+        <Field label={n.name}>
+          <input className={controlClass} name="name" required minLength={2} maxLength={120} />
+        </Field>
+        <Field label={n.slug} hint={n.slugHint}>
           <input
-            className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus:border-emerald-400 focus:outline-none"
-            name="name"
-            required
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-sm">Slug</span>
-          <input
-            className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus:border-emerald-400 focus:outline-none"
+            className={controlClass}
             name="slug"
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+            autoCapitalize="none"
+            spellCheck={false}
             required
           />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-sm">Organization type</span>
-          <select
-            className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus:border-emerald-400 focus:outline-none"
-            name="organizationType"
-            defaultValue="customer"
-          >
-            <option value="customer">Customer</option>
-            <option value="agriasaan">AgriAsaan</option>
+        </Field>
+        <Field label={n.type}>
+          <select className={controlClass} name="organizationType" defaultValue="customer">
+            <option value="customer">{p.orgTypes.customer}</option>
+            <option value="agriasaan">{p.orgTypes.agriasaan}</option>
           </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-sm">Organization admin email</span>
+        </Field>
+        <Field label={n.adminEmail} hint={n.adminEmailHint}>
           <input
-            className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus:border-emerald-400 focus:outline-none"
+            className={controlClass}
             name="initialAdminEmail"
             type="email"
-            autoComplete="email"
+            autoComplete="off"
+            maxLength={320}
             required
           />
-          <span className="mt-1 block text-sm text-neutral-400">
-            Use the email for an existing AgriAsaan account. They will be added as an organization
-            admin.
-          </span>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-sm">Brand name</span>
+        </Field>
+        <Field label={n.brandName}>
+          <input className={controlClass} name="brandName" maxLength={120} />
+        </Field>
+        <Field label={n.brandColor} hint={n.brandColorHint}>
           <input
-            className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus:border-emerald-400 focus:outline-none"
-            name="brandName"
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-sm">Brand primary color</span>
-          <input
-            className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-emerald-400 focus:outline-none"
+            className={controlClass}
             name="brandPrimaryColor"
-            placeholder="#2563EB"
+            pattern="#[0-9a-fA-F]{6}"
+            placeholder="#414D3E"
+            spellCheck={false}
           />
-        </label>
-        <fieldset className="space-y-2">
-          <legend className="text-sm">Enabled modules</legend>
-          <label className="block">
-            <input type="checkbox" name="enabledFeatures" value="crop_monitoring" /> Crop monitoring
+        </Field>
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-2 text-[13px] font-semibold text-ink">{n.modules}</legend>
+          <label className="flex min-h-12 items-center gap-3 rounded-[10px] bg-field px-4 shadow-inset">
+            <input
+              type="checkbox"
+              name="enabledFeatures"
+              value="crop_monitoring"
+              className="size-5 accent-brand"
+            />
+            <span className="font-medium text-ink">{p.features.crop_monitoring}</span>
           </label>
         </fieldset>
-        <button
-          className="w-full rounded bg-emerald-400 px-4 py-3 font-semibold text-neutral-950 hover:bg-emerald-300"
-          type="submit"
-        >
-          Provision organization
-        </button>
+        <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
+          <Link
+            className={buttonClass({ variant: "secondary" })}
+            href={withLocale(locale, "/platform/organizations")}
+          >
+            {n.cancel}
+          </Link>
+          <Button>{n.submit}</Button>
+        </div>
       </form>
-    </main>
+    </>
+  );
+}
+
+export default function NewOrganizationPage({
+  searchParams,
+}: PageProps<"/[lang]/platform/organizations/new">) {
+  return (
+    <Page width="narrow">
+      <Suspense fallback={<PageSkeleton />}>
+        <NewOrganization searchParams={searchParams} />
+      </Suspense>
+    </Page>
   );
 }

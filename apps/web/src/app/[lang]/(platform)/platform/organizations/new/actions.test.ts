@@ -38,7 +38,7 @@ describe("provisionOrganizationAction", () => {
     formData.set("initialAdminEmail", " admin@example.test ");
 
     await expect(provisionOrganizationAction(formData)).rejects.toThrow(
-      "redirect:/en/platform/organizations/organization-id"
+      "redirect:/en/platform/organizations/organization-id?status=created"
     );
 
     expect(mocks.requirePlatformRole).toHaveBeenCalledWith(["platform_owner", "system_admin"]);
