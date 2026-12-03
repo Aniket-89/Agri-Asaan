@@ -29,6 +29,7 @@ a supported route.
     Esri allows only for non-commercial use; production shows the street map
     only.
   - The "Powered by Esri" attribution stays visible on every map.
+    (Superseded by ADR 0034: maps show no credits.)
   - Tiles stop at zoom 18 and are stretched beyond it, because deeper rural
     imagery is patchy and Esri shows a placeholder where it has none.
 - **Map/Satellite switch** on every map. Satellite is the default where land

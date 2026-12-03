@@ -61,7 +61,7 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
           style: MAP_STYLE_URL,
           bounds,
           fitBoundsOptions: { padding: 24, maxZoom: 16 },
-          attributionControl: { compact: true },
+          attributionControl: false,
           // One finger scrolls the page; two fingers move the map.
           cooperativeGestures: true,
         });

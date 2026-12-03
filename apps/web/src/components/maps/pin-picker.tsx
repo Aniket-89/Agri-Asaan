@@ -87,7 +87,7 @@ export function PinPicker({ latitudeName, longitudeName, center, label, labels }
             ? [start.longitude, start.latitude]
             : [INDIA_VIEW.longitude, INDIA_VIEW.latitude],
           zoom: initial ? PIN_ZOOM : start ? 14 : INDIA_VIEW.zoom,
-          attributionControl: { compact: true },
+          attributionControl: false,
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");

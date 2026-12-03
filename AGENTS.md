@@ -740,8 +740,9 @@ follow when a paying white-label customer requires them.
 demonstrable per-field NDVI/crop-health workflow. Clearly show
 observation date, cloud/quality limitations, and data freshness, and
 never word readings as diagnoses. By the owner's choice (2026-12-02)
-the field page carries no source line or estimate disclaimer; the
-dashboard card still names the source.
+the field page carries no source line or estimate disclaimer. By the
+owner's choice (2026-12-03) the app names no third-party data or map
+source anywhere, including map and weather credits (ADR 0034).
 • Working end-to-end demo with fake or anonymised data.
 
 Explicitly out of scope for MVP

@@ -496,7 +496,7 @@ function OverlayMap({
           [east, north],
         ]),
         fitBoundsOptions: { padding: 16, maxZoom: 19 },
-        attributionControl: { compact: true },
+        attributionControl: false,
         cooperativeGestures: true,
       });
       mapRef.current = map;

@@ -530,7 +530,7 @@ export const en = {
     waiting: "Waiting for the first satellite scan. Scans run every 3 hours.",
     lastChecked: "Last checked {time}.",
     scanProblem: "The last scan hit a problem; it will try again.",
-    pixelNote: "Each square is one 10 m Sentinel-2 pixel.",
+    pixelNote: "Each square is one 10 m satellite pixel.",
     cloudPixels: "Grey squares were hidden by cloud or shadow.",
     pixelsUnavailable:
       "The pixel map for this pass is not available. The field averages are shown.",
@@ -551,7 +551,7 @@ export const en = {
     ageOne: "1 day ago",
     ageMany: "{days} days ago",
     stale: "This reading is {days} days old. Newer passes may have been cloudy.",
-    sources: { "sentinel-2-l2a": "Sentinel-2 L2A" },
+    sources: { "sentinel-2-l2a": "Satellite" },
     cloud: "Cloud {pct}%",
     quality: { good: "Clear", partly_cloudy: "Partly cloudy", cloudy: "Too cloudy to use" },
     latestCloudy: "The latest pass ({date}) was too cloudy, so this shows {clearDate}.",
@@ -879,7 +879,6 @@ export const en = {
     strongGusts: "Strong gusts forecast {day}: up to {kmh} km/h.",
     unavailable: "Weather can't be loaded right now. Try again later.",
     area: "Forecast for the area around the field, updated every hour.",
-    credit: "Weather data by Open-Meteo.com",
     compass: {
       n: "N",
       ne: "NE",

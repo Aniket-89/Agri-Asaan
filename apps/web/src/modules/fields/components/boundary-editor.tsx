@@ -159,7 +159,7 @@ export function BoundaryEditor({
           style: MAP_STYLE_URL,
           center: focus ?? [INDIA_VIEW.longitude, INDIA_VIEW.latitude],
           zoom: focus ? (pinLng !== undefined ? FIELD_ZOOM : AREA_ZOOM) : INDIA_VIEW.zoom,
-          attributionControl: { compact: true },
+          attributionControl: false,
           cooperativeGestures: true,
           doubleClickZoom: false,
         });
