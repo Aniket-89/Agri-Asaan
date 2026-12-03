@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import {
   ArrowLeftIcon,
   CalendarBlankIcon,
+  CaretDownIcon,
   CheckCircleIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
@@ -24,7 +25,6 @@ import {
   Button,
   buttonClass,
   controlClass,
-  controlOnTintClass,
   Field,
   Page,
   Panel,
@@ -66,8 +66,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
   return { title: t.bookings.detailTitle };
 }
-
-const reasonClass = controlOnTintClass;
 
 async function BookingDetailContent({
   params,
@@ -145,23 +143,23 @@ async function BookingDetailContent({
         </div>
         <BookingJourney status={booking.status} t={t} />
         <div className="flex flex-wrap gap-x-5 gap-y-2">
-          <Fact icon={<CalendarBlankIcon weight="fill" className="size-4" />}>
+          <Fact icon={<CalendarBlankIcon className="size-4" />}>
             {formatBookingDate(booking.preferredDate, locale)}
           </Fact>
           {booking.slotLabel ? (
-            <Fact icon={<ClockIcon weight="fill" className="size-4" />}>{booking.slotLabel}</Fact>
+            <Fact icon={<ClockIcon className="size-4" />}>{booking.slotLabel}</Fact>
           ) : null}
         </div>
         <a
           className={buttonClass({ variant: "secondary", size: "sm" })}
           href={`tel:+91${booking.farmer.phone}`}
         >
-          <PhoneIcon weight="fill" className="size-4 text-brand" aria-hidden />
+          <PhoneIcon className="size-4 text-brand" aria-hidden />
           {booking.farmer.phone}
         </a>
         {booking.notes ? (
           <p className="flex gap-2 rounded-xl bg-sun-soft px-4 py-3 text-sm text-sun-ink">
-            <NoteIcon weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <NoteIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {booking.notes}
           </p>
         ) : null}
@@ -215,11 +213,7 @@ async function BookingDetailContent({
           ) : null}
           {booking.execution.completionNotes ? (
             <p className="flex gap-2 rounded-xl bg-canvas px-4 py-3 text-sm">
-              <NoteIcon
-                weight="fill"
-                className="mt-0.5 size-4 shrink-0 text-ink-faint"
-                aria-hidden
-              />
+              <NoteIcon className="mt-0.5 size-4 shrink-0 text-ink-faint" aria-hidden />
               <span>
                 <span className="font-semibold">{t.pilotNote}: </span>
                 {booking.execution.completionNotes}
@@ -287,50 +281,36 @@ async function BookingDetailContent({
                 </Button>
               </form>
             ) : null}
-            {booking.actions.includes("send_back") ? (
-              <form
-                action={changeBookingStatusAction}
-                className="space-y-3 rounded-xl bg-canvas p-3"
-              >
-                <input type="hidden" name="bookingId" value={booking.id} />
-                <input type="hidden" name="toStatus" value="in_progress" />
-                <Field label={t.sendBackReason}>
-                  <input name="reason" required maxLength={500} className={reasonClass} />
-                </Field>
-                <Button variant="secondary" block>
-                  {t.sendBack}
-                </Button>
-              </form>
-            ) : null}
-            {booking.actions.includes("reject") ? (
-              <form
-                action={changeBookingStatusAction}
-                className="space-y-3 rounded-xl bg-canvas p-3"
-              >
-                <input type="hidden" name="bookingId" value={booking.id} />
-                <input type="hidden" name="toStatus" value="rejected" />
-                <Field label={t.rejectReason}>
-                  <input name="reason" required maxLength={500} className={reasonClass} />
-                </Field>
-                <Button variant="danger" block>
-                  {t.reject}
-                </Button>
-              </form>
-            ) : null}
-            {booking.actions.includes("cancel") ? (
-              <form
-                action={changeBookingStatusAction}
-                className="space-y-3 rounded-xl bg-canvas p-3"
-              >
-                <input type="hidden" name="bookingId" value={booking.id} />
-                <input type="hidden" name="toStatus" value="cancelled" />
-                <Field label={t.cancelReason}>
-                  <input name="reason" maxLength={500} className={reasonClass} />
-                </Field>
-                <Button variant="secondary" block>
-                  {t.cancel}
-                </Button>
-              </form>
+            {booking.actions.some((action) => FOLDED_ACTIONS.includes(action)) ? (
+              <div className="divide-y divide-line border-t border-line">
+                {booking.actions.includes("send_back") ? (
+                  <ReasonAction
+                    summary={t.sendBack}
+                    bookingId={booking.id}
+                    toStatus="in_progress"
+                    reasonLabel={t.sendBackReason}
+                    required
+                  />
+                ) : null}
+                {booking.actions.includes("reject") ? (
+                  <ReasonAction
+                    summary={t.reject}
+                    bookingId={booking.id}
+                    toStatus="rejected"
+                    reasonLabel={t.rejectReason}
+                    required
+                    danger
+                  />
+                ) : null}
+                {booking.actions.includes("cancel") ? (
+                  <ReasonAction
+                    summary={t.cancel}
+                    bookingId={booking.id}
+                    toStatus="cancelled"
+                    reasonLabel={t.cancelReason}
+                  />
+                ) : null}
+              </div>
             ) : null}
           </div>
         </Panel>
@@ -370,6 +350,52 @@ async function BookingDetailContent({
         </ol>
       </Panel>
     </>
+  );
+}
+
+// Actions that need a reason fold under one line each, so the main action
+// (confirm or verify) stands out. Plain <details>: works without JavaScript.
+const FOLDED_ACTIONS: readonly string[] = ["send_back", "reject", "cancel"];
+
+function ReasonAction({
+  summary,
+  bookingId,
+  toStatus,
+  reasonLabel,
+  required = false,
+  danger = false,
+}: {
+  summary: string;
+  bookingId: string;
+  toStatus: "in_progress" | "rejected" | "cancelled";
+  reasonLabel: string;
+  required?: boolean;
+  danger?: boolean;
+}) {
+  return (
+    <details className="group">
+      <summary
+        className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold [&::-webkit-details-marker]:hidden ${
+          danger ? "text-clay" : "text-ink"
+        }`}
+      >
+        {summary}
+        <CaretDownIcon
+          className="size-5 text-ink-faint transition group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <form action={changeBookingStatusAction} className="space-y-3 pb-4">
+        <input type="hidden" name="bookingId" value={bookingId} />
+        <input type="hidden" name="toStatus" value={toStatus} />
+        <Field label={reasonLabel}>
+          <input name="reason" required={required} maxLength={500} className={controlClass} />
+        </Field>
+        <Button variant={danger ? "danger" : "secondary"} block>
+          {summary}
+        </Button>
+      </form>
+    </details>
   );
 }
 

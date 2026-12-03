@@ -28,9 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const LEGEND = [
-  { tone: "open", color: "bg-[#c47d06]", key: "legendOpen" },
-  { tone: "done", color: "bg-[#2e7d32]", key: "legendDone" },
-  { tone: "neutral", color: "bg-[#2a679e]", key: "legendNone" },
+  { tone: "open", color: "bg-sun", key: "legendOpen" },
+  { tone: "done", color: "bg-leaf-ink", key: "legendDone" },
+  { tone: "neutral", color: "bg-sky", key: "legendNone" },
 ] as const;
 
 async function FieldMapContent({

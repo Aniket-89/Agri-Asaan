@@ -177,12 +177,12 @@ async function FarmerDetailContent({
               )}
             </h1>
             <p className="mt-0.5 flex items-center gap-1.5 text-ink-muted">
-              <MapPinIcon weight="fill" className="size-4 text-ink-faint" aria-hidden />
+              <MapPinIcon className="size-4 text-ink-faint" aria-hidden />
               {farmer.villageName ?? farmer.locality}
               {farmer.regionName ? `, ${farmer.regionName}` : null}
             </p>
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted">
-              <CalendarCheckIcon weight="fill" className="size-4 text-ink-faint" aria-hidden />
+              <CalendarCheckIcon className="size-4 text-ink-faint" aria-hidden />
               {format(t.farmers.registeredOn, {
                 date: dateFormat.format(new Date(farmer.createdAt)),
               })}
@@ -190,7 +190,7 @@ async function FarmerDetailContent({
           </div>
         </div>
         <a className={buttonClass({ variant: "secondary" })} href={`tel:+91${farmer.phone}`}>
-          <PhoneIcon weight="fill" className="size-5 text-brand" aria-hidden />
+          <PhoneIcon className="size-5 text-brand" aria-hidden />
           <span className="tabular-nums">{farmer.phone}</span>
         </a>
         {farmer.addressLine ? (

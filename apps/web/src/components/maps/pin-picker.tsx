@@ -27,6 +27,12 @@ const PIN_ZOOM = 16;
 // inputs, or "Use my location", moves the pin too. The inputs are found
 // through the surrounding form, like UseLocationButton, because Next.js can
 // keep hidden copies of visited pages in the DOM.
+// The organization's brand colour (white-label), read from the page because
+// MapLibre markers take a colour value, not a CSS variable.
+function brandColor(element: HTMLElement): string {
+  return getComputedStyle(element).getPropertyValue("--brand").trim() || "#414d3e";
+}
+
 export function PinPicker({ latitudeName, longitudeName, center, label, labels }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -96,7 +102,7 @@ export function PinPicker({ latitudeName, longitudeName, center, label, labels }
 
         placeMarker = (longitude: number, latitude: number) => {
           if (!marker) {
-            marker = new maplibre.Marker({ draggable: true, color: "#2e7d32" })
+            marker = new maplibre.Marker({ draggable: true, color: brandColor(element) })
               .setLngLat([longitude, latitude])
               .addTo(loadedMap);
             marker.on("dragend", () => {

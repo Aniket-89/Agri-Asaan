@@ -92,50 +92,48 @@ function InviteRegionalAdminForm({
   t: Dictionary["territory"];
 }) {
   return (
-    <section className="rounded-2xl bg-surface p-3 shadow-soft">
-      <Disclosure summary={t.inviteRegionalAdmin}>
-        <form action={inviteRegionalAdminAction} className="grid gap-4 sm:grid-cols-2">
-          <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
-            <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t.inviteRegionalAdminIntro}
-          </p>
-          <Field label={t.inviteName}>
-            <input
-              name="fullName"
-              required
-              minLength={2}
-              maxLength={120}
-              className={controlOnTintClass}
-            />
-          </Field>
-          <Field label={t.inviteEmail}>
-            <input
-              name="email"
-              type="email"
-              required
-              maxLength={320}
-              autoComplete="off"
-              className={controlOnTintClass}
-            />
-          </Field>
-          <Field label={t.inviteRegion} className="sm:col-span-2">
-            <select name="regionId" required defaultValue="" className={controlOnTintClass}>
-              <option value="" disabled>
-                {t.chooseRegion}
+    <Disclosure card summary={t.inviteRegionalAdmin}>
+      <form action={inviteRegionalAdminAction} className="grid gap-4 sm:grid-cols-2">
+        <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
+          <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t.inviteRegionalAdminIntro}
+        </p>
+        <Field label={t.inviteName}>
+          <input
+            name="fullName"
+            required
+            minLength={2}
+            maxLength={120}
+            className={controlOnTintClass}
+          />
+        </Field>
+        <Field label={t.inviteEmail}>
+          <input
+            name="email"
+            type="email"
+            required
+            maxLength={320}
+            autoComplete="off"
+            className={controlOnTintClass}
+          />
+        </Field>
+        <Field label={t.inviteRegion} className="sm:col-span-2">
+          <select name="regionId" required defaultValue="" className={controlOnTintClass}>
+            <option value="" disabled>
+              {t.chooseRegion}
+            </option>
+            {regions.map((region) => (
+              <option key={region.id} value={region.id}>
+                {region.name}
               </option>
-              {regions.map((region) => (
-                <option key={region.id} value={region.id}>
-                  {region.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Button className="sm:col-span-2" block>
-            {t.inviteSubmit}
-          </Button>
-        </form>
-      </Disclosure>
-    </section>
+            ))}
+          </select>
+        </Field>
+        <Button className="sm:col-span-2" block>
+          {t.inviteSubmit}
+        </Button>
+      </form>
+    </Disclosure>
   );
 }
 
@@ -157,52 +155,50 @@ function InviteMitraForm({
     ));
 
   return (
-    <section className="rounded-2xl bg-surface p-3 shadow-soft">
-      <Disclosure summary={t.inviteMitra}>
-        <form action={inviteMitraAction} className="grid gap-4 sm:grid-cols-2">
-          <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
-            <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t.inviteMitraIntro}
-          </p>
-          <Field label={t.inviteName}>
-            <input
-              name="fullName"
-              required
-              minLength={2}
-              maxLength={120}
-              className={controlOnTintClass}
-            />
-          </Field>
-          <Field label={t.inviteEmail}>
-            <input
-              name="email"
-              type="email"
-              required
-              maxLength={320}
-              autoComplete="off"
-              className={controlOnTintClass}
-            />
-          </Field>
-          <Field label={t.inviteVillage} className="sm:col-span-2">
-            <select name="villageId" required defaultValue="" className={controlOnTintClass}>
-              <option value="" disabled>
-                {t.chooseVillage}
-              </option>
-              {regionNames.length > 1
-                ? regionNames.map((regionName) => (
-                    <optgroup key={regionName} label={regionName}>
-                      {options(villages.filter((village) => village.regionName === regionName))}
-                    </optgroup>
-                  ))
-                : options(villages)}
-            </select>
-          </Field>
-          <Button className="sm:col-span-2" block>
-            {t.inviteSubmit}
-          </Button>
-        </form>
-      </Disclosure>
-    </section>
+    <Disclosure card summary={t.inviteMitra}>
+      <form action={inviteMitraAction} className="grid gap-4 sm:grid-cols-2">
+        <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">
+          <EnvelopeSimpleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t.inviteMitraIntro}
+        </p>
+        <Field label={t.inviteName}>
+          <input
+            name="fullName"
+            required
+            minLength={2}
+            maxLength={120}
+            className={controlOnTintClass}
+          />
+        </Field>
+        <Field label={t.inviteEmail}>
+          <input
+            name="email"
+            type="email"
+            required
+            maxLength={320}
+            autoComplete="off"
+            className={controlOnTintClass}
+          />
+        </Field>
+        <Field label={t.inviteVillage} className="sm:col-span-2">
+          <select name="villageId" required defaultValue="" className={controlOnTintClass}>
+            <option value="" disabled>
+              {t.chooseVillage}
+            </option>
+            {regionNames.length > 1
+              ? regionNames.map((regionName) => (
+                  <optgroup key={regionName} label={regionName}>
+                    {options(villages.filter((village) => village.regionName === regionName))}
+                  </optgroup>
+                ))
+              : options(villages)}
+          </select>
+        </Field>
+        <Button className="sm:col-span-2" block>
+          {t.inviteSubmit}
+        </Button>
+      </form>
+    </Disclosure>
   );
 }
 

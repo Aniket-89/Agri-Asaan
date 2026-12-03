@@ -56,6 +56,17 @@ on it, and for the full palette to be visible.
 - **Bookings**: the booking's progress is a step timeline, vertical with all
   labels on phones and horizontal on wider screens.
 
+- **Staff pages** (2026-12-03): informational icons (facts, list rows,
+  avatars) use the outline weight; filled icons stay only on status badges,
+  banners and button icons. Filters sit on a pressed-in track:
+  `SegmentedTabs` when they fit side by side, `FilterChips` (one scrolling
+  row) when they do not. Map pins and the legend use the status colours
+  (open: sun, sprayed: leaf ink, no recent booking: sky); the location pin
+  and boundary handles use the brand colour. The boundary outline keeps its
+  bright lime so it stays visible on satellite imagery. On the booking page
+  the main action (confirm, verify) is a solid button and the actions that
+  need a reason (send back, reject, cancel) fold under one line each.
+
 ## Alternatives
 
 - Lucide icons as the brief suggests: rejected by the owner to avoid churn;

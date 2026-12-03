@@ -74,7 +74,7 @@ async function SlotsContent({
                   slot.isActive ? "bg-sun-soft text-sun-ink" : "bg-field text-ink-faint"
                 }`}
               >
-                <ClockIcon weight="fill" className="size-5" />
+                <ClockIcon className="size-5" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
