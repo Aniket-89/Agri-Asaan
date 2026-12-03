@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(22);
+select plan(21);
 
 -- Fixtures (fake data only). Tenant A: regions North and South; villages
 -- N1 (the mitra's), N2 (North, someone else's) and S1; a mitra for N1, a
@@ -104,10 +104,7 @@ select is((select full_name from public.farmers where id = 'd4f00000-0000-4000-8
   'a mitra cannot edit an unplaced farmer they can see');
 set local role authenticated;
 set local "request.jwt.claim.sub" = 'd4000000-0000-4000-8000-000000000001';
-select throws_ok(
-  $$select public.create_booking(gen_random_uuid(), 'd4f00000-0000-4000-8000-000000000001', array[]::uuid[], current_date + 2, null, null)$$,
-  '42501', null, 'a mitra cannot book for an unplaced farmer'
-);
+-- Booking and fields for these farmers: mitra_works_unplaced_farmers.test.sql.
 
 -- Registering a farmer with an address.
 select lives_ok(

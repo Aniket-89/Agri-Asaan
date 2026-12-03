@@ -221,11 +221,11 @@ erDiagram
   }
 ```
 
-| Table          | Read                                                                                                                                                                                          | Write                                                                                                                                           |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tenant_crops` | All tenant members.                                                                                                                                                                           | Org admin.                                                                                                                                      |
-| `farmers`      | Org admin (tenant); regional admin (their regions); mitra (their villages, plus farmers with no village in a region where they cover a village, view only, ADR 0032); a linked farmer (self). | Insert/update: the same managers within their scope. Delete: org admin. Self-registration inserts through `register_self_as_farmer` (ADR 0018). |
-| `fields`       | Anyone who can view the farmer (`can_view_farmer`).                                                                                                                                           | Farmer managers (`can_manage_farmer`).                                                                                                          |
+| Table          | Read                                                                                                                                                                               | Write                                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tenant_crops` | All tenant members.                                                                                                                                                                | Org admin.                                                                                                                                      |
+| `farmers`      | Org admin (tenant); regional admin (their regions); mitra (their villages, plus farmers with no village in a region where they cover a village, ADR 0032); a linked farmer (self). | Insert/update: the same managers within their scope. Delete: org admin. Self-registration inserts through `register_self_as_farmer` (ADR 0018). |
+| `fields`       | Anyone who can view the farmer (`can_view_farmer`).                                                                                                                                | Farmer managers; mitras of the region for unplaced farmers (`can_work_on_farmer`, ADR 0032).                                                    |
 
 Column grants keep `tenant_id`, `profile_id`, `registered_by` and generated
 columns out of client writes. `boundary` is writable by whoever may edit the
@@ -388,11 +388,11 @@ erDiagram
   }
 ```
 
-| Table                    | Read (`can_view_booking`)                                                                                                                                                                    | Write                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `bookings`               | Region managers; mitras of the village; mitras of the region for village-less bookings of unplaced farmers (view only, ADR 0032); the requester (while a member); the farmer's linked login. | Only `create_booking` / `set_booking_status`.                           |
-| `booking_fields`         | Same as the booking.                                                                                                                                                                         | Only `create_booking`.                                                  |
-| `booking_status_history` | Same as the booking.                                                                                                                                                                         | Only the booking functions. `UPDATE`/`DELETE` are blocked by a trigger. |
+| Table                    | Read (`can_view_booking`)                                                                                                                                                         | Write                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `bookings`               | Region managers; mitras of the village; mitras of the region for village-less bookings of unplaced farmers (ADR 0032); the requester (while a member); the farmer's linked login. | Only `create_booking` / `set_booking_status`.                           |
+| `booking_fields`         | Same as the booking.                                                                                                                                                              | Only `create_booking`.                                                  |
+| `booking_status_history` | Same as the booking.                                                                                                                                                              | Only the booking functions. `UPDATE`/`DELETE` are blocked by a trigger. |
 
 ## Pilot invites (ADR 0012)
 
@@ -502,17 +502,18 @@ PostGIS is enabled (`20261118180523_enable_postgis.sql`).
 
 ## Farmer addresses and region pincodes (ADR 0021)
 
-| Table / function                        | Notes                                                                                                                                                         |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `region_pincodes`                       | Tenant-owned: `(tenant_id, pincode)` primary key, region FK. Read by region managers; insert/delete by org admins. Inserting assigns waiting farmers.         |
-| `farmers.village_id`                    | Now nullable. Check `farmers_location_known`: a village, or pincode + locality + address line.                                                                |
-| `farmers.region_id`                     | Set from the village (trigger) or from the pincode at self-registration. Never written by clients.                                                            |
-| `farmers.pincode/locality/address_line` | The farmer's address; required for self-registration.                                                                                                         |
-| `can_manage_farmer_location(...)`       | Village managers and mitras when placed; region managers when only a region is known; org admins when neither. Used by farmer policies and `can_view_farmer`. |
-| `is_mitra_in_region(region)`            | Is the caller a mitra with an assigned village in the region? Lets them view unplaced farmers there and their bookings (ADR 0032).                            |
-| `bookings.village_id`                   | Now nullable; `create_booking` uses the village's region, else the farmer's region, else refuses with `no_service_area`.                                      |
-| `farmer_registration_open(hostname)`    | anon: whether a site takes farmer sign-ups.                                                                                                                   |
-| `fields` insert/update                  | The farmer's managers, or the farmer's own active login (`is_own_farmer`). Delete stays with managers. At most 50 active fields per farmer (trigger).         |
+| Table / function                        | Notes                                                                                                                                                                                                                        |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `region_pincodes`                       | Tenant-owned: `(tenant_id, pincode)` primary key, region FK. Read by region managers; insert/delete by org admins. Inserting assigns waiting farmers.                                                                        |
+| `farmers.village_id`                    | Now nullable. Check `farmers_location_known`: a village, or pincode + locality + address line.                                                                                                                               |
+| `farmers.region_id`                     | Set from the village (trigger) or from the pincode at self-registration. Never written by clients.                                                                                                                           |
+| `farmers.pincode/locality/address_line` | The farmer's address; required for self-registration.                                                                                                                                                                        |
+| `can_manage_farmer_location(...)`       | Village managers and mitras when placed; region managers when only a region is known; org admins when neither. Used by farmer policies and `can_view_farmer`.                                                                |
+| `is_mitra_in_region(region)`            | Is the caller a mitra with an assigned village in the region? Lets them view unplaced farmers there and their bookings (ADR 0032).                                                                                           |
+| `can_work_on_farmer(farmer)`            | `can_manage_farmer`, or a mitra of the region while the farmer has no village. Used by `fields_insert`/`fields_update`, `can_edit_field` and `can_book_for_farmer` (ADR 0032).                                               |
+| `bookings.village_id`                   | Now nullable; `create_booking` uses the village's region, else the farmer's region, else refuses with `no_service_area`.                                                                                                     |
+| `farmer_registration_open(hostname)`    | anon: whether a site takes farmer sign-ups.                                                                                                                                                                                  |
+| `fields` insert/update                  | The farmer's managers and, for unplaced farmers, mitras of the region (`can_work_on_farmer`), or the farmer's own active login (`is_own_farmer`). Delete stays with managers. At most 50 active fields per farmer (trigger). |
 
 ## Job payments (ADR 0022)
 
