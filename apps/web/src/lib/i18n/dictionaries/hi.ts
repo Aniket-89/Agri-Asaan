@@ -427,6 +427,7 @@ export const hi: Dictionary = {
     },
   },
   fields: {
+    openField: "खेत खोलें",
     heading: "खेत",
     none: "अभी कोई खेत नहीं है।",
     acres: "{area} एकड़",

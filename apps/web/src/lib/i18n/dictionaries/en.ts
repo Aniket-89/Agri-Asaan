@@ -433,6 +433,7 @@ export const en = {
     },
   },
   fields: {
+    openField: "Open field",
     heading: "Fields",
     none: "No fields yet.",
     acres: "{area} acres",

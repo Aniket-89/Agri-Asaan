@@ -47,7 +47,7 @@ import {
   formatBookingDate,
   formatSprayed,
 } from "@/modules/bookings/components/booking-ui";
-import { getActiveMembershipContext } from "@/modules/organizations";
+import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
 import { PaymentPanel } from "@/modules/payments/components/payment-panel";
 import { getJobPayment, type JobPayment } from "@/modules/payments/payment.service";
@@ -181,11 +181,14 @@ function JobProgress({
 function JobCard({
   job,
   payment,
+  droneSurvey,
   t,
   locale,
 }: {
   job: PilotJob;
   payment: JobPayment | null;
+  // The drone survey is part of crop monitoring (ADR 0028, ADR 0035).
+  droneSurvey: boolean;
   t: Dictionary;
   locale: Locale;
 }) {
@@ -242,13 +245,15 @@ function JobCard({
                 </span>
               </span>
               <span className="flex shrink-0 flex-wrap justify-end gap-1">
-                <Link
-                  className={buttonClass({ variant: "quiet", size: "sm" })}
-                  href={withLocale(locale, `/dashboard/fields/${field.fieldId}/drone-survey`)}
-                >
-                  <DroneIcon className="size-4" aria-hidden />
-                  {t.droneSurvey.open}
-                </Link>
+                {droneSurvey ? (
+                  <Link
+                    className={buttonClass({ variant: "quiet", size: "sm" })}
+                    href={withLocale(locale, `/dashboard/fields/${field.fieldId}/drone-survey`)}
+                  >
+                    <DroneIcon className="size-4" aria-hidden />
+                    {t.droneSurvey.open}
+                  </Link>
+                ) : null}
                 <a
                   className={buttonClass({ variant: "quiet", size: "sm" })}
                   href={mapHref(field.latitude, field.longitude)}
@@ -303,7 +308,10 @@ async function MyJobsContent({
   if (!context) {
     redirect(withLocale(locale, "/login"));
   }
-  const jobs = await listMyJobs(context, locale);
+  const [jobs, droneSurvey] = await Promise.all([
+    listMyJobs(context, locale),
+    hasFeature(context, "crop_monitoring"),
+  ]);
   if (!jobs) {
     notFound();
   }
@@ -352,6 +360,7 @@ async function MyJobsContent({
               key={job.bookingId}
               job={job}
               payment={payments.get(job.bookingId) ?? null}
+              droneSurvey={droneSurvey}
               t={t}
               locale={locale}
             />

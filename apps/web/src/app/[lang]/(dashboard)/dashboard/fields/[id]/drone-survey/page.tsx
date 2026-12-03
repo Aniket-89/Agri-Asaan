@@ -10,7 +10,7 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { DroneSurvey } from "@/modules/crop-monitoring/components/drone-survey";
 import { listMyJobs } from "@/modules/bookings";
 import { squareAroundPin } from "@/modules/crop-monitoring/drone-survey";
-import { getActiveMembershipContext } from "@/modules/organizations";
+import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
 export const instant = false;
 
@@ -35,7 +35,7 @@ async function DroneSurveyContent({
   }
   // Pilots only (ADR 0028). The field comes from the pilot's own jobs
   // (list_my_jobs), so a pilot can only open fields they are booked to spray.
-  if (context.role !== "pilot") {
+  if (context.role !== "pilot" || !(await hasFeature(context, "crop_monitoring"))) {
     notFound();
   }
   const fieldId = z.uuid().safeParse((await params).id);

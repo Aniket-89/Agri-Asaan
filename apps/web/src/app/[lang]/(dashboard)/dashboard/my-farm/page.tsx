@@ -18,7 +18,7 @@ import { listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
 import { indiaDate } from "@/modules/soil-tests";
 import { SowingSection } from "@/modules/sowings/components/sowing-section";
-import { getActiveMembershipContext } from "@/modules/organizations";
+import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
 import { addOwnFieldAction } from "./actions";
 
@@ -66,10 +66,11 @@ async function MyFarmContent({
 
   // The farmer reads their own fields through the fields module; RLS limits
   // them to their linked record.
-  const [fields, crops, search] = await Promise.all([
+  const [fields, crops, search, cropMonitoring] = await Promise.all([
     listFarmerFields(context, farmerId, locale),
     listCropOptions(context, locale),
     searchParams.then((value) => searchSchema.parse(value)),
+    hasFeature(context, "crop_monitoring"),
   ]);
 
   return (
@@ -103,13 +104,17 @@ async function MyFarmContent({
                   <Link
                     href={withLocale(
                       locale,
-                      field.boundary
+                      field.boundary || !cropMonitoring
                         ? `/dashboard/fields/${field.id}`
                         : `/dashboard/fields/${field.id}/boundary`
                     )}
                     className="text-sm font-semibold text-brand underline-offset-2 hover:underline"
                   >
-                    {field.boundary ? t.cropHealth.view : t.cropHealth.addBoundary}
+                    {!cropMonitoring
+                      ? t.fields.openField
+                      : field.boundary
+                        ? t.cropHealth.view
+                        : t.cropHealth.addBoundary}
                   </Link>
                 </span>
               </li>

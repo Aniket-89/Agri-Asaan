@@ -47,7 +47,7 @@ import { listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
 import { indiaDate } from "@/modules/soil-tests";
 import { SowingSection } from "@/modules/sowings/components/sowing-section";
-import { getActiveMembershipContext } from "@/modules/organizations";
+import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
 import { createBookingAction } from "../../bookings/actions";
 import { addFieldAction, placeFarmerAction } from "../actions";
@@ -129,17 +129,26 @@ async function FarmerDetailContent({
     notFound();
   }
 
-  const [fields, crops, search, bookings, bookedFieldIds, placementVillages, canWork] =
-    await Promise.all([
-      listFarmerFields(context, farmer.id, locale),
-      listCropOptions(context, locale),
-      searchParams.then((value) => searchSchema.parse(value)),
-      listFarmerBookings(context, farmer.id),
-      listOpenBookedFieldIds(context, farmer.id),
-      listPlacementVillages(context, farmer),
-      // Field and booking forms only for staff who may use them (ADR 0032).
-      canWorkOnFarmer(context, farmer.id),
-    ]);
+  const [
+    fields,
+    crops,
+    search,
+    bookings,
+    bookedFieldIds,
+    placementVillages,
+    canWork,
+    cropMonitoring,
+  ] = await Promise.all([
+    listFarmerFields(context, farmer.id, locale),
+    listCropOptions(context, locale),
+    searchParams.then((value) => searchSchema.parse(value)),
+    listFarmerBookings(context, farmer.id),
+    listOpenBookedFieldIds(context, farmer.id),
+    listPlacementVillages(context, farmer),
+    // Field and booking forms only for staff who may use them (ADR 0032).
+    canWorkOnFarmer(context, farmer.id),
+    hasFeature(context, "crop_monitoring"),
+  ]);
   const dateWindow = bookingDateWindow(new Date());
   const selectedDate =
     search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
@@ -253,13 +262,17 @@ async function FarmerDetailContent({
                 <Link
                   href={withLocale(
                     locale,
-                    field.boundary
+                    field.boundary || !cropMonitoring
                       ? `/dashboard/fields/${field.id}`
                       : `/dashboard/fields/${field.id}/boundary`
                   )}
                   className={buttonClass({ variant: "quiet", size: "sm" })}
                 >
-                  {field.boundary ? t.cropHealth.view : t.cropHealth.addBoundary}
+                  {!cropMonitoring
+                    ? t.fields.openField
+                    : field.boundary
+                      ? t.cropHealth.view
+                      : t.cropHealth.addBoundary}
                 </Link>
               </li>
             ))}

@@ -39,7 +39,11 @@ import {
 import { listFieldHealth, loadPixelCells } from "@/modules/crop-monitoring";
 import { CropHealthCard } from "@/modules/crop-monitoring/components/crop-health-card";
 import { listFarmerFields } from "@/modules/fields";
-import { resolveActiveOrganization, type ActiveMembershipContext } from "@/modules/organizations";
+import {
+  hasFeature,
+  resolveActiveOrganization,
+  type ActiveMembershipContext,
+} from "@/modules/organizations";
 import { isPlatformStaff } from "@/modules/platform";
 
 export const instant = false;
@@ -291,7 +295,10 @@ async function DashboardContent() {
     userId: context.user.id,
     role: active.role,
   };
-  const stats = await loadStats(membershipContext, locale, t);
+  const [stats, cropMonitoring] = await Promise.all([
+    loadStats(membershipContext, locale, t),
+    hasFeature(membershipContext, "crop_monitoring"),
+  ]);
   const shortcuts = navItemsForRole(active.role).filter(
     (item): item is typeof item & { label: ShortcutLabel } =>
       item.label !== "home" && item.label !== "profile"
@@ -327,7 +334,7 @@ async function DashboardContent() {
         }
       />
 
-      {active.role === "farmer" ? (
+      {active.role === "farmer" && cropMonitoring ? (
         <CropHealthSection context={membershipContext} locale={locale} t={t} />
       ) : null}
 

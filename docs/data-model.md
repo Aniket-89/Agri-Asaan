@@ -129,7 +129,7 @@ erDiagram
 | `organizations`         | Tenant record | One organization = one tenant in the MVP.                                                                   |
 | `organization_members`  | Tenant-owned  | `tenant_id = organization_id` check enables tenant-consistent composite FKs later.                          |
 | `organization_settings` | Tenant-owned  | One row per tenant, created by provisioning.                                                                |
-| `organization_features` | Tenant-owned  | Presentation and availability only. Never an authorization control.                                         |
+| `organization_features` | Tenant-owned  | Presentation and availability only. Never an authorization control. A missing row is off (ADR 0035).        |
 | `organization_domains`  | Tenant-owned  | Hostnames are globally unique. Verification is platform-only.                                               |
 | `profiles`              | **Global**    | Identity is shared across tenants. Visibility comes from shared membership (`profiles_share_organization`). |
 | `platform_staff`        | **Global**    | Platform roles, separate from tenant roles (ADR 0001).                                                      |
@@ -226,6 +226,10 @@ erDiagram
 | `tenant_crops` | All tenant members.                                                                                                                                                                | Org admin.                                                                                                                                      |
 | `farmers`      | Org admin (tenant); regional admin (their regions); mitra (their villages, plus farmers with no village in a region where they cover a village, ADR 0032); a linked farmer (self). | Insert/update: the same managers within their scope. Delete: org admin. Self-registration inserts through `register_self_as_farmer` (ADR 0018). |
 | `fields`       | Anyone who can view the farmer (`can_view_farmer`).                                                                                                                                | Farmer managers; mitras of the region for unplaced farmers (`can_work_on_farmer`, ADR 0032).                                                    |
+
+A new organization gets the standard Indian crop list from the
+`organizations_seed_standard_crops` trigger (ADR 0035); it can change the
+list afterwards.
 
 Column grants keep `tenant_id`, `profile_id`, `registered_by` and generated
 columns out of client writes. `boundary` is writable by whoever may edit the
