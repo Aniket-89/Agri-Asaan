@@ -66,6 +66,10 @@ on it, and for the full palette to be visible.
   bright lime so it stays visible on satellite imagery. On the booking page
   the main action (confirm, verify) is a solid button and the actions that
   need a reason (send back, reject, cancel) fold under one line each.
+- **Auth screens** (2026-12-03, owner's choice): no coloured band. The
+  app's header (organization mark and name on the left, language on the
+  right) sits over one white card on the stone canvas, on phones and
+  desktop alike. Icon tiles are pressed in on the mineral surface.
 
 ## Alternatives
 

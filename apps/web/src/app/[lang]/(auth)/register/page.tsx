@@ -3,11 +3,9 @@ import { Suspense } from "react";
 import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 
-import { BrandMark } from "@/components/brand/brand-mark";
 import { AuthScreen } from "@/components/layout/auth-screen";
-import { BrandTokens } from "@/components/layout/brand-tokens";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { StatusBanner } from "@/components/shared/status-banner";
+import { PasswordInput } from "@/components/shared/password-input";
 import { Button, buttonClass, controlClass, Field } from "@/components/ui";
 import { getRequestBranding, getRequestHostname } from "@/lib/branding/request-branding";
 import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
@@ -31,10 +29,12 @@ async function RegisterForm({
   searchParams,
   locale,
   t,
+  passwordLabels,
 }: {
   searchParams: PageProps<"/[lang]/register">["searchParams"];
   locale: Locale;
   t: Dictionary["register"];
+  passwordLabels: { show: string; hide: string };
 }) {
   const [{ error }, branding, supabase, hostname] = await Promise.all([
     searchParams.then((params) => searchSchema.parse(params)),
@@ -61,13 +61,9 @@ async function RegisterForm({
 
   return (
     <>
-      <div className="space-y-4">
-        <BrandTokens branding={branding} />
-        <BrandMark branding={branding} className="size-14" />
-        <div className="space-y-1">
-          <h1 className={headingClass}>{t.title}</h1>
-          <p className="text-ink-muted">{t.intro}</p>
-        </div>
+      <div className="space-y-1">
+        <h1 className={headingClass}>{t.title}</h1>
+        <p className="text-ink-muted">{t.intro}</p>
       </div>
       {error ? <StatusBanner kind="error" text={t.errors[error]} /> : null}
       <form action={registerAction} className="space-y-4">
@@ -75,16 +71,15 @@ async function RegisterForm({
         <Field label={t.email}>
           <input className={controlClass} name="email" type="email" autoComplete="email" required />
         </Field>
-        <Field label={t.password} hint={t.passwordHint}>
-          <input
-            className={controlClass}
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={6}
-            required
-          />
-        </Field>
+        <PasswordInput
+          label={t.password}
+          hint={t.passwordHint}
+          name="password"
+          autoComplete="new-password"
+          minLength={6}
+          required
+          toggleLabels={passwordLabels}
+        />
         <Button block icon={<UserPlusIcon weight="bold" className="size-5" aria-hidden />}>
           {t.submit}
         </Button>
@@ -96,19 +91,15 @@ async function RegisterForm({
 export default async function RegisterPage({ searchParams }: PageProps<"/[lang]/register">) {
   const { locale, t } = await getDictionary();
   return (
-    <AuthScreen
-      top={
-        <LanguageSwitcher
-          current={locale}
-          label={t.language.label}
-          names={{ en: t.language.en, hi: t.language.hi }}
-          onDark
-        />
-      }
-    >
+    <AuthScreen>
       {/* Brand-neutral fallback so a white-label domain never flashes another brand. */}
-      <Suspense fallback={<h1 className={`${headingClass} pt-18`}>{t.register.title}</h1>}>
-        <RegisterForm searchParams={searchParams} locale={locale} t={t.register} />
+      <Suspense fallback={<h1 className={headingClass}>{t.register.title}</h1>}>
+        <RegisterForm
+          searchParams={searchParams}
+          locale={locale}
+          t={t.register}
+          passwordLabels={{ show: t.login.showPassword, hide: t.login.hidePassword }}
+        />
       </Suspense>
       <Link
         className={buttonClass({ variant: "quiet", block: true })}
