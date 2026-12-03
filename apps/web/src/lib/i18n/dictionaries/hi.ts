@@ -25,6 +25,8 @@ export const hi: Dictionary = {
     titleFallback: "साइन इन करें",
     email: "ईमेल",
     password: "पासवर्ड",
+    showPassword: "पासवर्ड दिखाएँ",
+    hidePassword: "पासवर्ड छिपाएँ",
     submit: "साइन इन करें",
     createAccount: "नया खाता बनाएँ",
     errors: {

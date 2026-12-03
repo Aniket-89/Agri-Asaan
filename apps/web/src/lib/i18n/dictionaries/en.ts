@@ -24,6 +24,8 @@ export const en = {
     titleFallback: "Sign in",
     email: "Email",
     password: "Password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     submit: "Sign in",
     createAccount: "Create an account",
     errors: {

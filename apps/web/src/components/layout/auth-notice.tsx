@@ -23,7 +23,7 @@ export function AuthNotice({
     <AuthScreen>
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-ink"
+        className="flex size-14 items-center justify-center rounded-[14px] bg-field text-brand shadow-inset"
       >
         {icon}
       </span>

@@ -8,7 +8,8 @@ import { KeyIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { AuthScreen } from "@/components/layout/auth-screen";
 import { StatusBanner } from "@/components/shared/status-banner";
-import { Button, controlClass, Field, PageSkeleton } from "@/components/ui";
+import { PasswordInput } from "@/components/shared/password-input";
+import { Button, PageSkeleton } from "@/components/ui";
 import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -30,10 +31,12 @@ async function SetPasswordForm({
   searchParams,
   t,
   locale,
+  passwordLabels,
 }: {
   searchParams: PageProps<"/[lang]/account/set-password">["searchParams"];
   t: Dictionary["account"];
   locale: Locale;
+  passwordLabels: { show: string; hide: string };
 }) {
   await connection();
   const supabase = await createSupabaseServerClient();
@@ -49,7 +52,7 @@ async function SetPasswordForm({
     <form action={setPasswordAction} className="space-y-4">
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-ink"
+        className="flex size-14 items-center justify-center rounded-[14px] bg-field text-brand shadow-inset"
       >
         <KeyIcon className="size-8" />
       </span>
@@ -65,28 +68,24 @@ async function SetPasswordForm({
         readOnly
         hidden
       />
-      <Field label={t.newPassword}>
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-          className={controlClass}
-        />
-      </Field>
-      <Field label={t.confirmPassword}>
-        <input
-          name="confirmPassword"
-          type="password"
-          required
-          minLength={8}
-          maxLength={72}
-          autoComplete="new-password"
-          className={controlClass}
-        />
-      </Field>
+      <PasswordInput
+        label={t.newPassword}
+        name="password"
+        required
+        minLength={8}
+        maxLength={72}
+        autoComplete="new-password"
+        toggleLabels={passwordLabels}
+      />
+      <PasswordInput
+        label={t.confirmPassword}
+        name="confirmPassword"
+        required
+        minLength={8}
+        maxLength={72}
+        autoComplete="new-password"
+        toggleLabels={passwordLabels}
+      />
       <Button block>{t.savePassword}</Button>
     </form>
   );
@@ -100,7 +99,12 @@ export default async function SetPasswordPage({
   return (
     <AuthScreen>
       <Suspense fallback={<PageSkeleton />}>
-        <SetPasswordForm searchParams={searchParams} t={t.account} locale={locale} />
+        <SetPasswordForm
+          searchParams={searchParams}
+          t={t.account}
+          locale={locale}
+          passwordLabels={{ show: t.login.showPassword, hide: t.login.hidePassword }}
+        />
       </Suspense>
     </AuthScreen>
   );

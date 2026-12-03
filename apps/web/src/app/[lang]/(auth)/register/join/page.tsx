@@ -5,7 +5,6 @@ import { HourglassMediumIcon, PlantIcon } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 
 import { AuthScreen } from "@/components/layout/auth-screen";
-import { BrandTokens } from "@/components/layout/brand-tokens";
 import { StatusBanner } from "@/components/shared/status-banner";
 import { Button, buttonClass } from "@/components/ui";
 import { getRequestBranding, getRequestHostname } from "@/lib/branding/request-branding";
@@ -30,7 +29,7 @@ function IconTile({ children }: { children: React.ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-14 items-center justify-center rounded-2xl bg-leaf-soft text-leaf-ink"
+      className="flex size-14 items-center justify-center rounded-[14px] bg-field text-brand shadow-inset"
     >
       {children}
     </span>
@@ -79,7 +78,6 @@ async function JoinForm({
 
   return (
     <>
-      <BrandTokens branding={branding} />
       <IconTile>
         <PlantIcon className="size-8" />
       </IconTile>
