@@ -58,7 +58,11 @@ import { TrendChart } from "@/modules/crop-monitoring/components/trend-chart";
 import { passChanges, zoneShares } from "@/modules/crop-monitoring/pass-summary";
 import { canWorkOnFarmer } from "@/modules/farmers";
 import { canDrawBoundary, getField, listCropOptions, type FieldDetail } from "@/modules/fields";
-import { getActiveMembershipContext, type ActiveMembershipContext } from "@/modules/organizations";
+import {
+  getActiveMembershipContext,
+  hasFeature,
+  type ActiveMembershipContext,
+} from "@/modules/organizations";
 import { canEditSoilTests, indiaDate, listSoilTests, type SoilTest } from "@/modules/soil-tests";
 import { SoilTestForm } from "@/modules/soil-tests/components/soil-test-form";
 import { SoilTestsPanel } from "@/modules/soil-tests/components/soil-tests-panel";
@@ -131,9 +135,12 @@ async function FieldHealthContent({
   }
   // RLS decides who can read the field: the farmer, staff who manage them,
   // and pilots with a job on it.
-  const [field, search] = await Promise.all([
+  const [field, search, cropMonitoring] = await Promise.all([
     getField(context, fieldId.data, locale),
     searchParams.then((value) => searchSchema.parse(value)),
+    // Without crop monitoring switched on (ADR 0035) the page shows the
+    // field's details only: no boundary prompt, scans or readings.
+    hasFeature(context, "crop_monitoring"),
   ]);
   if (!field) {
     notFound();
@@ -143,9 +150,10 @@ async function FieldHealthContent({
   // Booking, boundary and soil-test controls only for those who may use them
   // (ADR 0032).
   const canWork = context.role === "farmer" || (await canWorkOnFarmer(context, field.farmerId));
-  const health = field.boundary
-    ? (await listFieldHealth(context, [field.id])).get(field.id)
-    : undefined;
+  const health =
+    cropMonitoring && field.boundary
+      ? (await listFieldHealth(context, [field.id])).get(field.id)
+      : undefined;
   const latest = health?.latestClear ?? null;
   const newest = health?.observations[0] ?? null;
   // Pixels of every recent clear pass: the selected one fills the map, the
@@ -153,7 +161,7 @@ async function FieldHealthContent({
   const clearPasses = health?.observations.filter((pass) => pass.quality !== "cloudy") ?? [];
   const [pixelList, scanStatus] = await Promise.all([
     Promise.all(clearPasses.map((pass) => loadPixelCells(context, pass))),
-    field.boundary && !latest ? getScanStatus(context, field.id) : null,
+    cropMonitoring && field.boundary && !latest ? getScanStatus(context, field.id) : null,
   ]);
   const pixelsByPass = new Map(clearPasses.map((pass, index) => [pass.id, pixelList[index]]));
   const selected = clearPasses.find((pass) => pass.id === search.pass) ?? latest;
@@ -225,11 +233,11 @@ async function FieldHealthContent({
     <>
       <BackLink href={backHref}>{c.back}</BackLink>
       <PageHeader
-        title={format(c.title, { field: field.name })}
+        title={cropMonitoring ? format(c.title, { field: field.name }) : field.name}
         description={`${field.cropName}, ${format(t.fields.acres, { area: acres })}`}
         action={
           <div className="flex flex-wrap gap-2">
-            {field.boundary && canWork && canDrawBoundary(context.role) ? (
+            {cropMonitoring && field.boundary && canWork && canDrawBoundary(context.role) ? (
               <Link href={drawHref} className={buttonClass({ variant: "secondary", size: "sm" })}>
                 <PolygonIcon weight="bold" className="size-4" aria-hidden />
                 {c.editBoundary}
@@ -254,7 +262,7 @@ async function FieldHealthContent({
         <StatusBanner kind="success" text={t.boundary.removed} />
       ) : null}
 
-      {!field.boundary ? (
+      {!cropMonitoring ? null : !field.boundary ? (
         <Panel>
           <div className="flex flex-col items-start gap-3">
             <span className="flex size-12 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">

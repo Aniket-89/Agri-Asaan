@@ -11,3 +11,4 @@ export {
   isOrganizationRole,
   type OrganizationRole,
 } from "./organization-roles";
+export { hasFeature, type OrganizationFeature } from "./organization-features";

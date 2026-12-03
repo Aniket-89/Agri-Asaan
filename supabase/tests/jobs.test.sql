@@ -1,4 +1,7 @@
 begin;
+-- These fixtures build their own crop lists; skip the standard list new
+-- organizations get (migration 20261207100000_tenant_onboarding).
+alter table public.organizations disable trigger organizations_seed_standard_crops;
 
 create extension if not exists pgtap;
 
