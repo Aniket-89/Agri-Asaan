@@ -13,10 +13,6 @@ const KEYED_TILES =
 const PUBLIC_TILES =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
-// Esri's attribution requirements: "Powered by Esri" and the data sources.
-export const SATELLITE_ATTRIBUTION =
-  "Powered by Esri | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community";
-
 // Rural India is reliably covered to zoom 18; deeper zooms stretch these
 // tiles instead of showing Esri's "no imagery" placeholder.
 export const SATELLITE_MAX_ZOOM = 18;

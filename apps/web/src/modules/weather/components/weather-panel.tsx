@@ -241,17 +241,7 @@ export function WeatherPanel({
           </section>
         ) : null}
 
-        <p className="text-xs text-ink-muted">
-          {t.area}{" "}
-          <a
-            href="https://open-meteo.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-brand underline-offset-2 hover:underline"
-          >
-            {t.credit}
-          </a>
-        </p>
+        <p className="text-xs text-ink-muted">{t.area}</p>
       </div>
     </Panel>
   );

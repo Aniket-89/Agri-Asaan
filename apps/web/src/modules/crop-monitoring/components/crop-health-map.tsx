@@ -71,7 +71,7 @@ export function CropHealthMap({
           style: MAP_STYLE_URL,
           bounds,
           fitBoundsOptions: { padding: 16, maxZoom: 18 },
-          attributionControl: { compact: true },
+          attributionControl: false,
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "bottom-right");
