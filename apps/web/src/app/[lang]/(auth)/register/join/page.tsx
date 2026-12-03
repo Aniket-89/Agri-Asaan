@@ -13,6 +13,7 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { getSignupOptions } from "@/modules/farmers";
 import { FarmerSignupFields } from "@/modules/farmers/components/farmer-signup-fields";
 import { resolveActiveOrganization } from "@/modules/organizations";
+import { isPlatformStaff } from "@/modules/platform";
 
 import { joinAsFarmerAction } from "../actions";
 
@@ -54,6 +55,9 @@ async function JoinForm({
   }
   if (context.membership) {
     redirect(withLocale(locale, "/dashboard"));
+  }
+  if (await isPlatformStaff()) {
+    redirect(withLocale(locale, "/platform"));
   }
 
   const [{ error }, branding, hostname, profile] = await Promise.all([

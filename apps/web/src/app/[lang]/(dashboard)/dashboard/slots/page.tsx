@@ -65,7 +65,7 @@ async function SlotsContent({
       {slots.length === 0 ? (
         <EmptyState icon={<ClockIcon className="size-7" />} text={t.none} />
       ) : (
-        <ul className="space-y-1 rounded-2xl bg-surface p-1.5 shadow-soft">
+        <ul className="space-y-1 rounded-[14px] bg-surface p-1.5 shadow-soft">
           {slots.map((slot) => (
             <li key={slot.id} className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3">
               <span
@@ -101,7 +101,7 @@ async function SlotsContent({
         </ul>
       )}
 
-      <div className="rounded-2xl bg-surface p-1.5 shadow-soft">
+      <div className="rounded-[14px] bg-surface p-1.5 shadow-soft">
         <Disclosure summary={t.add} open={slots.length === 0}>
           <form action={createSlotAction} className="grid gap-4 sm:grid-cols-2">
             <p className="flex gap-2 text-sm text-ink-muted sm:col-span-2">

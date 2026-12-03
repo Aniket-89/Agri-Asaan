@@ -62,7 +62,7 @@ export function SoilTestsPanel({
     <section
       id="soil-tests"
       aria-labelledby="soil-tests-heading"
-      className="scroll-mt-4 rounded-2xl bg-surface p-4 shadow-soft sm:p-5"
+      className="scroll-mt-4 rounded-[14px] bg-surface p-4 shadow-soft sm:p-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="soil-tests-heading" className="flex items-center gap-2 text-lg font-bold text-ink">

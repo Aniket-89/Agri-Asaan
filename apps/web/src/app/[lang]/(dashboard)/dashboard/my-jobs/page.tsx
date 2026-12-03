@@ -190,7 +190,7 @@ function JobCard({
   locale: Locale;
 }) {
   return (
-    <li className="space-y-4 rounded-2xl bg-surface p-4 shadow-soft sm:p-5">
+    <li className="space-y-4 rounded-[14px] bg-surface p-4 shadow-soft sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xl font-bold text-ink">{formatBookingDate(job.date, locale)}</p>
