@@ -16,6 +16,8 @@ import { getOwnFarmer } from "@/modules/bookings";
 import { formatAcres } from "@/modules/bookings/components/booking-ui";
 import { listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
+import { indiaDate } from "@/modules/soil-tests";
+import { SowingSection } from "@/modules/sowings/components/sowing-section";
 import { getActiveMembershipContext } from "@/modules/organizations";
 
 import { addOwnFieldAction } from "./actions";
@@ -119,6 +121,13 @@ async function MyFarmContent({
             crops={crops}
             center={null}
             open={fields.length === 0}
+            extra={
+              <SowingSection
+                sowingId={crypto.randomUUID()}
+                today={indiaDate(new Date())}
+                t={t.sowings}
+              />
+            }
             locale={locale}
             t={t}
           />

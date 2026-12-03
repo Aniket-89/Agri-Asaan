@@ -103,7 +103,7 @@ export async function addField(
   return { ok: true, fieldId: data.id, boundaryError: saved.ok ? null : saved.error };
 }
 
-export type FieldDetail = FieldItem & { farmerId: string };
+export type FieldDetail = FieldItem & { farmerId: string; cropId: string };
 
 // One field the caller can read (RLS), or null.
 export async function getField(
@@ -125,6 +125,7 @@ export async function getField(
   return {
     id: data.id,
     farmerId: data.farmer_id,
+    cropId: data.crop_id,
     name: data.name,
     cropName: data.crop ? cropName(data.crop, locale) : "",
     areaAcres: data.area_acres,

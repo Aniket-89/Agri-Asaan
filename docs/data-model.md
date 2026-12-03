@@ -316,6 +316,39 @@ and `created_at` cannot be set or changed by clients. A field keeps at most
 100 tests. `can_edit_field` is the `fields_update` rule
 (`can_manage_farmer or is_own_farmer`) as a function.
 
+## Sowings (ADR 0033)
+
+```mermaid
+erDiagram
+  fields ||--o{ field_sowings : "(tenant_id, field_id), cascade"
+  tenant_crops ||--o{ field_sowings : "(tenant_id, crop_id)"
+
+  field_sowings {
+    uuid id PK "generated on the form"
+    uuid tenant_id FK
+    uuid field_id FK
+    uuid crop_id FK
+    date sown_on "not in the future"
+    text variety "optional, up to 80"
+    text seed_treatment "optional, up to 200"
+    text basal_fertiliser "optional, up to 200"
+    text manure "optional, up to 200"
+    text other_inputs "optional, up to 200"
+    uuid created_by "stamped by trigger"
+  }
+```
+
+| Table           | Read                                                    | Write                                                                                     |
+| --------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `field_sowings` | Anyone who can read the field (fields RLS). Not pilots. | Insert and delete with `can_edit_field(tenant, field)`. No updates: delete and re-record. |
+
+One row per sowing; past seasons are kept (at most 100 per field). The
+latest sowing (newest `sown_on`, then newest `created_at`) sets
+`fields.crop_id` through a trigger in the same transaction; deleting it hands
+the crop back to the sowing now latest. Bookings keep their own crop
+snapshot. The season (Kharif, Rabi, Zaid) is worked out from the date in the
+app, not stored.
+
 ## Fleet: drones and pilot profiles
 
 ```mermaid

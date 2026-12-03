@@ -281,6 +281,32 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"field_sowings": {
+                  Row: {
+                    "basal_fertiliser": string | null,"created_at": string,"created_by": string | null,"crop_id": string,"field_id": string,"id": string,"manure": string | null,"other_inputs": string | null,"seed_treatment": string | null,"sown_on": string,"tenant_id": string,"variety": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "basal_fertiliser"?: string | null,"created_at"?: string,"created_by"?: string | null,"crop_id": string,"field_id": string,"id"?: string,"manure"?: string | null,"other_inputs"?: string | null,"seed_treatment"?: string | null,"sown_on": string,"tenant_id": string,"variety"?: string | null
+                  }
+                  Update: {
+                    "basal_fertiliser"?: string | null,"created_at"?: string,"created_by"?: string | null,"crop_id"?: string,"field_id"?: string,"id"?: string,"manure"?: string | null,"other_inputs"?: string | null,"seed_treatment"?: string | null,"sown_on"?: string,"tenant_id"?: string,"variety"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "field_sowings_crop_same_tenant"
+      columns: ["tenant_id","crop_id"]
+isOneToOne: false
+      referencedRelation: "tenant_crops"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "field_sowings_field_same_tenant"
+      columns: ["tenant_id","field_id"]
+isOneToOne: false
+      referencedRelation: "fields"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"fields": {
                   Row: {
                     "area_acres": number,"boundary": unknown,"boundary_updated_at": string | null,"created_at": string,"crop_id": string,"farmer_id": string,"id": string,"is_active": boolean,"latitude": number,"location": unknown,"longitude": number,"name": string,"tenant_id": string,"updated_at": string,"boundary_geojson": Json | null

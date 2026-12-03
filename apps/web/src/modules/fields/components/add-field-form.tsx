@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { Button, controlOnTintClass, Field } from "@/components/ui";
@@ -9,12 +10,14 @@ import { FieldLocationInput } from "./field-location-input";
 // "Add a field" for a farmer: used by staff on the farmer page and by the
 // farmer on their own page (ADR 0021). The database decides who may add.
 // Collapsed by default once fields exist: the list is the main content.
+// `extra` holds more optional sections, such as the sowing details.
 export function AddFieldForm({
   action,
   farmerId,
   crops,
   center,
   open,
+  extra,
   locale,
   t,
 }: {
@@ -23,6 +26,7 @@ export function AddFieldForm({
   crops: CropGroup[];
   center: { latitude: number; longitude: number } | null;
   open: boolean;
+  extra?: ReactNode;
   locale: string;
   t: Dictionary;
 }) {
@@ -101,6 +105,7 @@ export function AddFieldForm({
             }}
           />
         </div>
+        {extra ? <div className="sm:col-span-2">{extra}</div> : null}
         <Button className="sm:col-span-2" block>
           {t.fields.submit}
         </Button>

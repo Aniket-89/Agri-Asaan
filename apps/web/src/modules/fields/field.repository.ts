@@ -30,7 +30,7 @@ export async function getField(supabase: Client, tenantId: string, fieldId: stri
   return supabase
     .from("fields")
     .select(
-      "id, farmer_id, name, area_acres, latitude, longitude, is_active, boundary_geojson, crop:tenant_crops!fields_crop_same_tenant(name_en, name_hi)"
+      "id, farmer_id, crop_id, name, area_acres, latitude, longitude, is_active, boundary_geojson, crop:tenant_crops!fields_crop_same_tenant(name_en, name_hi)"
     )
     .eq("tenant_id", tenantId)
     .eq("id", fieldId)
