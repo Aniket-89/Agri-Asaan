@@ -2,6 +2,9 @@ import { z } from "zod";
 
 import { BOOKING_STATUSES } from "./booking.rules";
 
+export const BOOKING_SERVICE_TYPES = ["spray", "drone_scan"] as const;
+export type BookingServiceType = (typeof BOOKING_SERVICE_TYPES)[number];
+
 export const createBookingSchema = z.object({
   // Generated when the form is rendered, so a retried submission is idempotent.
   id: z.uuid(),
@@ -10,6 +13,7 @@ export const createBookingSchema = z.object({
   preferredDate: z.iso.date(),
   // The slot reserved for that date (see list_slot_availability).
   slotId: z.uuid(),
+  serviceType: z.enum(BOOKING_SERVICE_TYPES),
   notes: z.preprocess(
     (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
     z.string().trim().max(500).optional()

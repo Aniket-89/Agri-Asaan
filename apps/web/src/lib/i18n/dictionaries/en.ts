@@ -140,6 +140,7 @@ export const en = {
       sprayed: "Sprayed",
     },
     bookSpray: "Book a spray",
+    bookDroneScan: "Book a drone scan",
     hints: {
       bookings: "Review, confirm and assign",
       myFarm: "Your fields and crop health",
@@ -178,6 +179,7 @@ export const en = {
   },
   bookings: {
     title: "Bookings",
+    serviceTypes: { spray: "Spray", drone_scan: "Drone scan" },
     backToDashboard: "Back to dashboard",
     backToBookings: "Back to bookings",
     filterLabel: "Show",
@@ -208,6 +210,12 @@ export const en = {
       "No fields are available to book. Add a field, or wait for open bookings to close.",
     notes: "Notes for the team (optional)",
     submitBooking: "Request spraying",
+    droneScanBookHeading: "Book a drone scan",
+    droneScanChooseFields: "Fields to scan",
+    droneScanNoBookableFields:
+      "No fields are available to scan. Add a field boundary, or wait for open scan bookings to close.",
+    droneScanBoundaryRequired: "Draw a field boundary before booking a scan",
+    droneScanSubmitBooking: "Request drone scan",
     booked: "Spraying requested.",
     farmerBookings: "Bookings",
     detailTitle: "Booking",
@@ -257,7 +265,8 @@ export const en = {
       farmer_inactive: "This farmer is inactive and cannot book.",
       invalid_fields: "Choose between 1 and 20 active fields of this farmer.",
       date_out_of_range: "Choose a date between today and 60 days from now.",
-      field_already_booked: "One of these fields already has an open booking.",
+      field_already_booked: "One of these fields already has an open booking for this service.",
+      field_boundary_required: "A field boundary is required before booking a drone scan.",
       invalid_notes: "Notes can be at most 500 characters.",
       invalid_transition: "This booking can no longer be changed that way.",
       reason_required: "Please give a reason.",

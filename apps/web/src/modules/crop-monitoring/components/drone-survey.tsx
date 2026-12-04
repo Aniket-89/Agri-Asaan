@@ -11,12 +11,12 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 
-import { addBasemapToggle, type BasemapLabels } from "@/components/maps/basemap-toggle";
+import { addSatelliteBasemap } from "@/components/maps/basemap-toggle";
 import { loadMapLibre } from "@/components/maps/load-maplibre";
 import { buttonClass } from "@/components/ui/button-class";
 import { format } from "@/lib/i18n/format";
 import type { GeoPolygon } from "@/lib/maps/geo";
-import { MAP_STYLE_URL, widenBounds } from "@/lib/maps/geo";
+import { SATELLITE_MAP_STYLE, widenBounds } from "@/lib/maps/geo";
 
 import {
   colorize,
@@ -65,7 +65,9 @@ export type DroneSurveyLabels = {
   high: string;
   map: string;
   another: string;
-} & BasemapLabels;
+  satellite: string;
+  streets: string;
+};
 
 // Largest side the image is read at: enough detail for a phone screen and
 // quick to process on a low-end device.
@@ -354,12 +356,7 @@ function SurveyResult({
 
       {current ? (
         <>
-          <OverlayMap
-            image={current.image}
-            boundary={boundary}
-            label={labels.map}
-            basemap={{ satellite: labels.satellite, streets: labels.streets }}
-          />
+          <OverlayMap image={current.image} boundary={boundary} label={labels.map} />
           <IndexLegend kind={kind} low={labels.low} high={labels.high} />
           <p className="text-xs text-ink-muted">{labels.aligned}</p>
 
@@ -455,18 +452,15 @@ function OverlayMap({
   image,
   boundary,
   label,
-  basemap,
 }: {
   image: string;
   boundary: GeoPolygon;
   label: string;
-  basemap: BasemapLabels;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   // The latest picture, for the map to pick up once it has loaded.
   const imageRef = useRef(image);
-  const { satellite, streets } = basemap;
 
   // The map is made once per field; a new image only swaps the picture.
   useEffect(() => {
@@ -490,7 +484,7 @@ function OverlayMap({
       }
       const map = new maplibre.Map({
         container: element,
-        style: MAP_STYLE_URL,
+        style: SATELLITE_MAP_STYLE,
         bounds: widenBounds([
           [west, south],
           [east, north],
@@ -501,7 +495,7 @@ function OverlayMap({
       });
       mapRef.current = map;
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-      addBasemapToggle(map, "satellite", { satellite, streets });
+      addSatelliteBasemap(map);
       map.on("load", () => {
         map.addSource("drone", {
           type: "image",
@@ -538,7 +532,7 @@ function OverlayMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [boundary, satellite, streets]);
+  }, [boundary]);
 
   useEffect(() => {
     imageRef.current = image;

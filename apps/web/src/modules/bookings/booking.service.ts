@@ -16,6 +16,7 @@ import {
 import * as repository from "./booking.repository";
 import type {
   AssignBookingInput,
+  BookingServiceType,
   BookingStatusChangeInput,
   CompleteJobInput,
   CreateBookingInput,
@@ -44,6 +45,7 @@ const BOOKING_RULE_ERRORS = [
   "drone_busy",
   "not_job_day",
   "invalid_acres",
+  "field_boundary_required",
 ] as const;
 
 export type BookingErrorCode = DomainErrorCode | (typeof BOOKING_RULE_ERRORS)[number];
@@ -68,6 +70,7 @@ export function toBookingError(error: PostgrestError): BookingErrorCode {
 export type BookingListItem = {
   id: string;
   status: BookingStatus;
+  serviceType: BookingServiceType;
   preferredDate: string;
   totalAcres: number;
   farmerName: string;
@@ -77,6 +80,7 @@ export type BookingListItem = {
 export type BookingDetail = {
   id: string;
   status: BookingStatus;
+  serviceType: BookingServiceType;
   preferredDate: string;
   slotLabel: string | null;
   notes: string | null;
@@ -125,6 +129,7 @@ function unwrap<T>(result: { data: T | null; error: PostgrestError | null }, wha
 type ListRow = {
   id: string;
   status: BookingStatus;
+  service_type: BookingServiceType;
   preferred_date: string;
   total_acres: number;
   farmer: { full_name: string; locality: string | null; pincode: string | null } | null;
@@ -143,6 +148,7 @@ function bookingPlace(
 const toListItem = (row: ListRow): BookingListItem => ({
   id: row.id,
   status: row.status,
+  serviceType: row.service_type,
   preferredDate: row.preferred_date,
   totalAcres: row.total_acres,
   farmerName: row.farmer?.full_name ?? "",
@@ -185,10 +191,16 @@ export async function listFarmerBookings(
 
 export async function listOpenBookedFieldIds(
   context: ActiveMembershipContext,
-  farmerId: string
+  farmerId: string,
+  serviceType: BookingServiceType
 ): Promise<Set<string>> {
   const rows = unwrap(
-    await repository.listOpenBookedFieldIds(context.supabase, context.organizationId, farmerId),
+    await repository.listOpenBookedFieldIds(
+      context.supabase,
+      context.organizationId,
+      farmerId,
+      serviceType
+    ),
     "booked fields"
   );
   return new Set(rows.map((row) => row.field_id));
@@ -264,6 +276,7 @@ export async function getBookingDetail(
   return {
     id: booking.id,
     status: booking.status,
+    serviceType: booking.service_type,
     preferredDate: booking.preferred_date,
     slotLabel: booking.slot ? formatSlotLabel(booking.slot, locale) : null,
     notes: booking.notes,

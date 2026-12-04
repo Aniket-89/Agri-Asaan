@@ -646,7 +646,6 @@ function FieldMap({
             }))}
             pin={pin}
             label={mapLabel}
-            basemapLabels={t.maps}
             overlay={overlay}
             fallback={
               <IndexHeatmap

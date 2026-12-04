@@ -72,3 +72,16 @@ Added 2026-12-02.
   phones are hidden from other users
   (`20261121100200_restrict_profile_phone_visibility`); showing it would need
   an owner decision.
+
+## Platform and white-label
+
+### 6. Sign-in follows the organization's site
+
+- **Ask:** on a company's site (for example Smart Crop Doctor's), only that
+  company's accounts should be able to sign in; today any account signs in
+  and lands in its own company's brand.
+- **Needs:** a site-membership check at sign-in and when choosing the active
+  organization; plan in ADR 0036.
+- **Scope:** fits the MVP (white-label foundation). Touches auth.
+- **Status:** on hold (owner, 2026-12-03). Tenant data is already isolated;
+  until this is built, use demo accounts only on their own company's site.

@@ -82,6 +82,7 @@ describe("createBookingSchema", () => {
     fieldIds: [FIELD],
     preferredDate: "2026-11-27",
     slotId: SLOT,
+    serviceType: "spray",
     notes: "  ",
   };
 
@@ -92,7 +93,14 @@ describe("createBookingSchema", () => {
       fieldIds: [FIELD],
       preferredDate: "2026-11-27",
       slotId: SLOT,
+      serviceType: "spray",
     });
+  });
+
+  it("accepts drone scan as a distinct service", () => {
+    expect(createBookingSchema.parse({ ...valid, serviceType: "drone_scan" }).serviceType).toBe(
+      "drone_scan"
+    );
   });
 
   it("requires at least one field and a real date", () => {

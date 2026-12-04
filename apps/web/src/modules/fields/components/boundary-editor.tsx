@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import { ArrowCounterClockwiseIcon, TrashIcon } from "@phosphor-icons/react";
 
-import { addBasemapToggle, type BasemapLabels } from "@/components/maps/basemap-toggle";
+import { addSatelliteBasemap } from "@/components/maps/basemap-toggle";
 import { loadMapLibre } from "@/components/maps/load-maplibre";
 import { Button } from "@/components/ui";
 import {
@@ -15,9 +15,11 @@ import {
   type BoundaryProblem,
   type LngLat,
 } from "@/lib/maps/boundary";
-import { INDIA_VIEW, MAP_STYLE_URL, widenBounds } from "@/lib/maps/geo";
+import { INDIA_VIEW, SATELLITE_MAP_STYLE, widenBounds } from "@/lib/maps/geo";
 
-export type BoundaryEditorLabels = BasemapLabels & {
+export type BoundaryEditorLabels = {
+  satellite: string;
+  streets: string;
   map: string;
   hint: string;
   corners: string;
@@ -120,7 +122,6 @@ export function BoundaryEditor({
     cornersRef.current = corners;
   }, [corners]);
 
-  const { satellite, streets } = labels;
   const pinLng = pin?.[0];
   const pinLat = pin?.[1];
   const startKey = JSON.stringify({ center, initial });
@@ -156,7 +157,7 @@ export function BoundaryEditor({
               : null;
         const map = new maplibre.Map({
           container: element,
-          style: MAP_STYLE_URL,
+          style: SATELLITE_MAP_STYLE,
           center: focus ?? [INDIA_VIEW.longitude, INDIA_VIEW.latitude],
           zoom: focus ? (pinLng !== undefined ? FIELD_ZOOM : AREA_ZOOM) : INDIA_VIEW.zoom,
           attributionControl: false,
@@ -173,7 +174,7 @@ export function BoundaryEditor({
           }),
           "top-right"
         );
-        addBasemapToggle(map, "satellite", { satellite, streets });
+        addSatelliteBasemap(map);
         if (start.initial.length >= 3) {
           const lngs = start.initial.map(([lng]) => lng);
           const lats = start.initial.map(([, lat]) => lat);
@@ -235,7 +236,7 @@ export function BoundaryEditor({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [startKey, pinLng, pinLat, satellite, streets]);
+  }, [startKey, pinLng, pinLat]);
 
   // Redraw the shape and its handles whenever the corners change.
   useEffect(() => {
