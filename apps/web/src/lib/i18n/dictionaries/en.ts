@@ -727,6 +727,7 @@ export const en = {
     features: {
       crop_monitoring: "Crop monitoring",
       drone_spraying: "Drone spraying",
+      drone_scan: "Drone scan",
       farmer_self_registration: "Farmer self-registration",
     },
     overview: {
@@ -784,6 +785,9 @@ export const en = {
       timezone: "Time zone",
       notSet: "Not set",
       modules: "Enabled modules",
+      saveModules: "Save modules",
+      featuresUpdated: "Organization modules updated.",
+      featuresFailed: "Organization modules could not be updated.",
       none: "None",
       notFound: "This organization was not found, or you cannot open it.",
     },

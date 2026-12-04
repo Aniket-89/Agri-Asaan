@@ -139,6 +139,8 @@ async function FarmerDetailContent({
     placementVillages,
     canWork,
     cropMonitoring,
+    droneSpraying,
+    droneScan,
   ] = await Promise.all([
     listFarmerFields(context, farmer.id, locale),
     listCropOptions(context, locale),
@@ -150,6 +152,8 @@ async function FarmerDetailContent({
     // Field and booking forms only for staff who may use them (ADR 0032).
     canWorkOnFarmer(context, farmer.id),
     hasFeature(context, "crop_monitoring"),
+    hasFeature(context, "drone_spraying"),
+    hasFeature(context, "drone_scan"),
   ]);
   const dateWindow = bookingDateWindow(new Date());
   const selectedDate =
@@ -304,7 +308,7 @@ async function FarmerDetailContent({
       {search.bookingError ? (
         <StatusBanner kind="error" text={t.bookings.errors[search.bookingError]} />
       ) : null}
-      {farmer.isActive && canWork ? (
+      {farmer.isActive && canWork && droneSpraying ? (
         <BookingForm
           farmerId={farmer.id}
           fields={fields
@@ -327,7 +331,7 @@ async function FarmerDetailContent({
           serviceType="spray"
         />
       ) : null}
-      {farmer.isActive && canWork && cropMonitoring ? (
+      {farmer.isActive && canWork && droneScan ? (
         <BookingForm
           farmerId={farmer.id}
           fields={fields

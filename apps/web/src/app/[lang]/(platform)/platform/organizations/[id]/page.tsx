@@ -5,17 +5,18 @@ import { EyeIcon } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 
 import { StatusBanner } from "@/components/shared/status-banner";
-import { BackLink, Badge, Page, PageHeader, PageSkeleton, Panel } from "@/components/ui";
+import { BackLink, Badge, Button, Page, PageHeader, PageSkeleton, Panel } from "@/components/ui";
 import { withLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getPlatformContext } from "@/modules/platform";
 
 import { platformDate } from "../../platform-date";
+import { updateOrganizationFeaturesAction } from "./actions";
 
 export const instant = false;
 
 const searchSchema = z.object({
-  status: z.enum(["created"]).optional().catch(undefined),
+  status: z.enum(["created", "features_updated", "features_failed"]).optional().catch(undefined),
 });
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -112,6 +113,10 @@ async function OrganizationDetails({
         }
       />
       {status === "created" ? <StatusBanner kind="success" text={o.created} /> : null}
+      {status === "features_updated" ? (
+        <StatusBanner kind="success" text={o.featuresUpdated} />
+      ) : null}
+      {status === "features_failed" ? <StatusBanner kind="error" text={o.featuresFailed} /> : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title={o.details}>
@@ -148,6 +153,32 @@ async function OrganizationDetails({
       </div>
 
       <Panel title={o.modules}>
+        <form action={updateOrganizationFeaturesAction} className="space-y-4">
+          <input type="hidden" name="organizationId" value={organization.id} />
+          <fieldset className="grid gap-2 sm:grid-cols-2">
+            <legend className="sr-only">{o.modules}</legend>
+            {["crop_monitoring", "drone_spraying", "drone_scan", "farmer_self_registration"].map(
+              (featureKey) => (
+                <label
+                  key={featureKey}
+                  className="flex min-h-12 items-center gap-3 rounded-[10px] bg-field px-4 shadow-inset"
+                >
+                  <input
+                    type="checkbox"
+                    name="enabledFeatures"
+                    value={featureKey}
+                    defaultChecked={enabled.some((feature) => feature.feature_key === featureKey)}
+                    className="size-5 accent-brand"
+                  />
+                  <span className="font-medium text-ink">
+                    {p.features[featureKey as keyof typeof p.features]}
+                  </span>
+                </label>
+              )
+            )}
+          </fieldset>
+          <Button variant="secondary">{o.saveModules}</Button>
+        </form>
         {enabled.length === 0 ? (
           <p className="text-ink-muted">{o.none}</p>
         ) : (

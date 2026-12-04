@@ -135,12 +135,13 @@ async function FieldHealthContent({
   }
   // RLS decides who can read the field: the farmer, staff who manage them,
   // and pilots with a job on it.
-  const [field, search, cropMonitoring] = await Promise.all([
+  const [field, search, cropMonitoring, droneSpraying] = await Promise.all([
     getField(context, fieldId.data, locale),
     searchParams.then((value) => searchSchema.parse(value)),
     // Without crop monitoring switched on (ADR 0035) the page shows the
     // field's details only: no boundary prompt, scans or readings.
     hasFeature(context, "crop_monitoring"),
+    hasFeature(context, "drone_spraying"),
   ]);
   if (!field) {
     notFound();
@@ -186,12 +187,13 @@ async function FieldHealthContent({
   const drawHref = withLocale(locale, `/dashboard/fields/${field.id}/boundary`);
   // Book spraying from the field: the farmer's Bookings tab, or the farmer's
   // page for staff who book on their behalf. Pilots do not book.
-  const bookHref =
-    context.role === "farmer"
-      ? withLocale(locale, "/dashboard/my-bookings#book")
+  const bookHref = droneSpraying
+    ? context.role === "farmer"
+      ? withLocale(locale, "/dashboard/my-bookings#book-spray")
       : canWork
-        ? withLocale(locale, `/dashboard/farmers/${field.farmerId}#book`)
-        : null;
+        ? withLocale(locale, `/dashboard/farmers/${field.farmerId}#book-spray`)
+        : null
+    : null;
   const showWeather = context.role !== "pilot";
   const pin = { latitude: field.latitude, longitude: field.longitude };
   const now = new Date();

@@ -23,7 +23,9 @@ and conflict prevention.
   another open drone-scan booking for the same field. Spray and scan bookings
   may remain distinct open requests for the same field.
 - Show separate "Book a spray" and "Book a drone scan" actions on the farmer
-  homepage when `crop_monitoring` is enabled. The booking page uses the same
+  homepage only when `drone_spraying` or `drone_scan` is enabled for that
+  organization, respectively. These switches are independent of
+  `crop_monitoring`, which controls satellite health presentation. The booking page uses the same
   date, slot, field, notes, and retry behavior for both services.
 - Authorized Mitras and staff receive the same scan booking form on their
   farmer workflow. The pilot and regional-admin assignment workflow remains
@@ -43,7 +45,9 @@ and conflict prevention.
 ## Consequences
 
 - One migration adds the enum and column and replaces the create RPC while
-  preserving an explicit spray wrapper.
+  preserving an explicit spray wrapper. A second migration adds
+  `drone_spraying` and `drone_scan` organization feature rows with `false`
+  as the default.
 - Existing spray slot capacity is shared between spray and scan requests.
   Separate operational capacity is a later configuration decision.
 - This ADR does not add survey storage or farmer-visible stored scan reports.
