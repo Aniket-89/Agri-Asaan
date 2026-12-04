@@ -75,6 +75,9 @@ CI (`.github/workflows/ci.yml`) runs all of these, plus a generated-type drift c
 `npm run db:reset` creates local users for every role. See `docs/database/local-development.md` for the logins and local organization domain.
 
 The Smart Crop Doctor farmer experience is available at `/en/farmer`.
+On supported browsers, open the farmer page over HTTPS or localhost and choose the browser's
+install option to add it to your device. Its service worker caches static application assets and an
+offline notice only; farm information and changes still require a network connection.
 
 ## Database commands
 

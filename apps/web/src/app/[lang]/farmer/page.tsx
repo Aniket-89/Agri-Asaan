@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
@@ -8,11 +8,19 @@ import { DemoExperience } from "@/modules/smart-crop-doctor-demo/components/demo
 
 export const instant = false;
 
+export const viewport: Viewport = {
+  themeColor: "#414d3e",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   await getDictionary();
   return {
     title: { absolute: "Smart Crop Doctor" },
     description: "Manage your farms, crop scans and field services.",
+    manifest: "/smart-crop-doctor.webmanifest",
+    icons: {
+      apple: "/smart-crop-doctor-icon-192.png",
+    },
   };
 }
 

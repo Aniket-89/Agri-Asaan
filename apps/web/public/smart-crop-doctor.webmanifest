@@ -1,0 +1,32 @@
+{
+  "id": "/en/farmer",
+  "name": "Smart Crop Doctor",
+  "short_name": "Crop Doctor",
+  "description": "Manage your farms, crop scans and field services.",
+  "lang": "en",
+  "start_url": "/en/farmer",
+  "scope": "/en/farmer",
+  "display": "standalone",
+  "background_color": "#f5f5f1",
+  "theme_color": "#414d3e",
+  "icons": [
+    {
+      "src": "/smart-crop-doctor-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/smart-crop-doctor-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/smart-crop-doctor-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

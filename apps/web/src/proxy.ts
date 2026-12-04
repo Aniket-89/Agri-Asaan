@@ -46,6 +46,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // vendor/ and content/ hold static files that should not get a locale prefix.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|vendor/|content/|demo/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|vendor/|content/|demo/|smart-crop-doctor\\.webmanifest|smart-crop-doctor-sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

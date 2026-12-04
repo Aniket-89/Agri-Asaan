@@ -377,6 +377,22 @@ export function DemoExperience() {
   const splashStartedAt = useRef(0);
 
   useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" ||
+      !window.isSecureContext ||
+      !("serviceWorker" in navigator)
+    ) {
+      return;
+    }
+
+    navigator.serviceWorker
+      .register("/smart-crop-doctor-sw.js", { scope: "/en/farmer" })
+      .catch((reason: unknown) => {
+        console.error("Smart Crop Doctor service worker registration failed.", reason);
+      });
+  }, []);
+
+  useEffect(() => {
     splashStartedAt.current = performance.now();
     let active = true;
     fetch(DEMO_STORAGE_URL)
