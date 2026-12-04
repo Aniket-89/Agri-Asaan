@@ -17,18 +17,12 @@ const PUBLIC_TILES =
 // tiles instead of showing Esri's "no imagery" placeholder.
 export const SATELLITE_MAX_ZOOM = 18;
 
-export function satelliteTileUrl(
-  apiKey: string | undefined,
-  isDevelopment: boolean
-): string | null {
+export function satelliteTileUrl(apiKey: string | undefined): string {
   const key = apiKey?.trim();
   if (key) {
     return `${KEYED_TILES}?token=${encodeURIComponent(key)}`;
   }
-  return isDevelopment ? PUBLIC_TILES : null;
+  return PUBLIC_TILES;
 }
 
-export const SATELLITE_TILE_URL = satelliteTileUrl(
-  process.env.NEXT_PUBLIC_ARCGIS_API_KEY,
-  process.env.NODE_ENV === "development"
-);
+export const SATELLITE_TILE_URL = satelliteTileUrl(process.env.NEXT_PUBLIC_ARCGIS_API_KEY);

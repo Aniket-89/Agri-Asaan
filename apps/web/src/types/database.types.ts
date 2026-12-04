@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"bookings": {
                   Row: {
-                    "actual_total_acres": number | null,"amount_due": number | null,"completed_at": string | null,"completion_notes": string | null,"created_at": string,"farmer_id": string,"id": string,"notes": string | null,"paid_at": string | null,"paid_recorded_by": string | null,"preferred_date": string,"rate_per_acre": number | null,"region_id": string,"requested_by": string | null,"slot_id": string | null,"started_at": string | null,"status": Database["public"]['Enums']["booking_status"],"tenant_id": string,"total_acres": number,"updated_at": string,"verified_at": string | null,"verified_by": string | null,"village_id": string | null
+                    "actual_total_acres": number | null,"amount_due": number | null,"completed_at": string | null,"completion_notes": string | null,"created_at": string,"farmer_id": string,"id": string,"notes": string | null,"paid_at": string | null,"paid_recorded_by": string | null,"preferred_date": string,"rate_per_acre": number | null,"region_id": string,"requested_by": string | null,"service_type": Database["public"]['Enums']["booking_service_type"],"slot_id": string | null,"started_at": string | null,"status": Database["public"]['Enums']["booking_status"],"tenant_id": string,"total_acres": number,"updated_at": string,"verified_at": string | null,"verified_by": string | null,"village_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_total_acres"?: number | null,"amount_due"?: number | null,"completed_at"?: string | null,"completion_notes"?: string | null,"created_at"?: string,"farmer_id": string,"id": string,"notes"?: string | null,"paid_at"?: string | null,"paid_recorded_by"?: string | null,"preferred_date": string,"rate_per_acre"?: number | null,"region_id": string,"requested_by"?: string | null,"slot_id"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"tenant_id": string,"total_acres": number,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"village_id"?: string | null
+                    "actual_total_acres"?: number | null,"amount_due"?: number | null,"completed_at"?: string | null,"completion_notes"?: string | null,"created_at"?: string,"farmer_id": string,"id": string,"notes"?: string | null,"paid_at"?: string | null,"paid_recorded_by"?: string | null,"preferred_date": string,"rate_per_acre"?: number | null,"region_id": string,"requested_by"?: string | null,"service_type"?: Database["public"]['Enums']["booking_service_type"],"slot_id"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"tenant_id": string,"total_acres": number,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"village_id"?: string | null
                   }
                   Update: {
-                    "actual_total_acres"?: number | null,"amount_due"?: number | null,"completed_at"?: string | null,"completion_notes"?: string | null,"created_at"?: string,"farmer_id"?: string,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paid_recorded_by"?: string | null,"preferred_date"?: string,"rate_per_acre"?: number | null,"region_id"?: string,"requested_by"?: string | null,"slot_id"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"tenant_id"?: string,"total_acres"?: number,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"village_id"?: string | null
+                    "actual_total_acres"?: number | null,"amount_due"?: number | null,"completed_at"?: string | null,"completion_notes"?: string | null,"created_at"?: string,"farmer_id"?: string,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paid_recorded_by"?: string | null,"preferred_date"?: string,"rate_per_acre"?: number | null,"region_id"?: string,"requested_by"?: string | null,"service_type"?: Database["public"]['Enums']["booking_service_type"],"slot_id"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"tenant_id"?: string,"total_acres"?: number,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"village_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -974,7 +974,7 @@ isOneToOne: false
 { Args: { "p_acres": (number)[],"p_booking_id": string,"p_field_ids": (string)[],"p_notes"?: string }; Returns: undefined
                            },
 "create_booking":
-{ Args: { "p_booking_id": string,"p_farmer_id": string,"p_field_ids": (string)[],"p_notes"?: string,"p_preferred_date": string,"p_slot_id": string }; Returns: string
+{ Args: { "p_booking_id": string,"p_farmer_id": string,"p_field_ids": (string)[],"p_notes"?: string,"p_preferred_date": string,"p_service_type": Database["public"]['Enums']["booking_service_type"],"p_slot_id": string }; Returns: string
                            },
 "delete_orphaned_pilot_invite":
 { Args: { "p_not_before": string,"p_user_id": string }; Returns: boolean
@@ -1131,7 +1131,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "booking_status": "requested"|"confirmed"|"rejected"|"cancelled"|"assigned"|"in_progress"|"completed"|"verified","drone_status": "active"|"maintenance"|"retired","organization_role": "super_admin"|"admin"|"mitra"|"farmer"|"pilot"|"organization_admin"|"regional_admin","organization_type": "customer"|"agriasaan","pilot_invite_status": "claimed"|"provisioned"|"email_in_use"|"rate_limited"|"failed"|"expired","platform_role": "platform_owner"|"system_admin"|"developer"|"support","platform_staff_status": "active"|"suspended"
+            "booking_service_type": "spray"|"drone_scan","booking_status": "requested"|"confirmed"|"rejected"|"cancelled"|"assigned"|"in_progress"|"completed"|"verified","drone_status": "active"|"maintenance"|"retired","organization_role": "super_admin"|"admin"|"mitra"|"farmer"|"pilot"|"organization_admin"|"regional_admin","organization_type": "customer"|"agriasaan","pilot_invite_status": "claimed"|"provisioned"|"email_in_use"|"rate_limited"|"failed"|"expired","platform_role": "platform_owner"|"system_admin"|"developer"|"support","platform_staff_status": "active"|"suspended"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1247,7 +1247,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "booking_status": ["requested", "confirmed", "rejected", "cancelled", "assigned", "in_progress", "completed", "verified"],"drone_status": ["active", "maintenance", "retired"],"organization_role": ["super_admin", "admin", "mitra", "farmer", "pilot", "organization_admin", "regional_admin"],"organization_type": ["customer", "agriasaan"],"pilot_invite_status": ["claimed", "provisioned", "email_in_use", "rate_limited", "failed", "expired"],"platform_role": ["platform_owner", "system_admin", "developer", "support"],"platform_staff_status": ["active", "suspended"]
+            "booking_service_type": ["spray", "drone_scan"],"booking_status": ["requested", "confirmed", "rejected", "cancelled", "assigned", "in_progress", "completed", "verified"],"drone_status": ["active", "maintenance", "retired"],"organization_role": ["super_admin", "admin", "mitra", "farmer", "pilot", "organization_admin", "regional_admin"],"organization_type": ["customer", "agriasaan"],"pilot_invite_status": ["claimed", "provisioned", "email_in_use", "rate_limited", "failed", "expired"],"platform_role": ["platform_owner", "system_admin", "developer", "support"],"platform_staff_status": ["active", "suspended"]
           }
         }
 } as const

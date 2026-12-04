@@ -134,7 +134,8 @@ async function FarmerDetailContent({
     crops,
     search,
     bookings,
-    bookedFieldIds,
+    sprayBookedFieldIds,
+    scanBookedFieldIds,
     placementVillages,
     canWork,
     cropMonitoring,
@@ -143,7 +144,8 @@ async function FarmerDetailContent({
     listCropOptions(context, locale),
     searchParams.then((value) => searchSchema.parse(value)),
     listFarmerBookings(context, farmer.id),
-    listOpenBookedFieldIds(context, farmer.id),
+    listOpenBookedFieldIds(context, farmer.id, "spray"),
+    listOpenBookedFieldIds(context, farmer.id, "drone_scan"),
     listPlacementVillages(context, farmer),
     // Field and booking forms only for staff who may use them (ADR 0032).
     canWorkOnFarmer(context, farmer.id),
@@ -312,7 +314,8 @@ async function FarmerDetailContent({
               name: field.name,
               cropName: field.cropName,
               areaAcres: field.areaAcres,
-              alreadyBooked: bookedFieldIds.has(field.id),
+              boundaryPresent: field.boundary !== null,
+              alreadyBooked: sprayBookedFieldIds.has(field.id),
             }))}
           dateWindow={dateWindow}
           selectedDate={selectedDate}
@@ -321,6 +324,30 @@ async function FarmerDetailContent({
           action={createBookingAction}
           locale={locale}
           t={t.bookings}
+          serviceType="spray"
+        />
+      ) : null}
+      {farmer.isActive && canWork && cropMonitoring ? (
+        <BookingForm
+          farmerId={farmer.id}
+          fields={fields
+            .filter((field) => field.isActive)
+            .map((field) => ({
+              id: field.id,
+              name: field.name,
+              cropName: field.cropName,
+              areaAcres: field.areaAcres,
+              boundaryPresent: field.boundary !== null,
+              alreadyBooked: scanBookedFieldIds.has(field.id),
+            }))}
+          dateWindow={dateWindow}
+          selectedDate={selectedDate}
+          slots={slots}
+          returnTo="farmer"
+          action={createBookingAction}
+          locale={locale}
+          t={t.bookings}
+          serviceType="drone_scan"
         />
       ) : null}
 

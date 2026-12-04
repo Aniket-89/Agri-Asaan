@@ -5,9 +5,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 
-import { INDIA_VIEW, MAP_STYLE_URL, parseCoordinate } from "@/lib/maps/geo";
+import { INDIA_VIEW, SATELLITE_MAP_STYLE, parseCoordinate } from "@/lib/maps/geo";
 
-import { addBasemapToggle, type BasemapLabels } from "./basemap-toggle";
+import { addSatelliteBasemap } from "./basemap-toggle";
 import { loadMapLibre } from "./load-maplibre";
 
 type Props = {
@@ -18,7 +18,13 @@ type Props = {
   // Where to start when no pin is set yet, e.g. the farmer's village.
   center?: { latitude: number; longitude: number } | null;
   label: string;
-  labels: { hint: string; loading: string; failed: string } & BasemapLabels;
+  labels: {
+    hint: string;
+    loading: string;
+    failed: string;
+    satellite: string;
+    streets: string;
+  };
 };
 
 const PIN_ZOOM = 16;
@@ -38,7 +44,6 @@ export function PinPicker({ latitudeName, longitudeName, center, label, labels }
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const centerLatitude = center?.latitude;
   const centerLongitude = center?.longitude;
-  const { satellite, streets } = labels;
 
   useEffect(() => {
     const element = container.current;
@@ -82,7 +87,7 @@ export function PinPicker({ latitudeName, longitudeName, center, label, labels }
             : null);
         map = new maplibre.Map({
           container: element,
-          style: MAP_STYLE_URL,
+          style: SATELLITE_MAP_STYLE,
           center: start
             ? [start.longitude, start.latitude]
             : [INDIA_VIEW.longitude, INDIA_VIEW.latitude],
@@ -91,7 +96,7 @@ export function PinPicker({ latitudeName, longitudeName, center, label, labels }
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-        addBasemapToggle(map, "satellite", { satellite, streets });
+        addSatelliteBasemap(map);
         const loadedMap = map;
         loadedMap.on("error", () => {
           if (!loadedMap.loaded()) {
@@ -151,7 +156,7 @@ export function PinPicker({ latitudeName, longitudeName, center, label, labels }
       form.removeEventListener("input", onInput);
       map?.remove();
     };
-  }, [latitudeName, longitudeName, centerLatitude, centerLongitude, satellite, streets]);
+  }, [latitudeName, longitudeName, centerLatitude, centerLongitude]);
 
   return (
     <div className="space-y-1">

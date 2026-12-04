@@ -5,9 +5,15 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-import { MAP_STYLE_URL, pinBounds, widenBounds, type MapPin, type PinTone } from "@/lib/maps/geo";
+import {
+  SATELLITE_MAP_STYLE,
+  pinBounds,
+  widenBounds,
+  type MapPin,
+  type PinTone,
+} from "@/lib/maps/geo";
 
-import { addBasemapToggle, type BasemapLabels } from "./basemap-toggle";
+import { addSatelliteBasemap } from "./basemap-toggle";
 import { loadMapLibre } from "./load-maplibre";
 
 // Terra status colours (globals.css: --color-sky, --color-sun,
@@ -22,7 +28,7 @@ type Props = {
   pins: MapPin[];
   // Accessible name for the map region, e.g. "Map of Ramesh's fields".
   label: string;
-  labels: { loading: string; failed: string } & BasemapLabels;
+  labels: { loading: string; failed: string };
   heightClass?: string;
 };
 
@@ -31,7 +37,6 @@ type Props = {
 // which keeps list pages light on low-end phones. Coordinates stay visible
 // as text elsewhere on each page, so the map is never the only source.
 export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
-  const { satellite, streets } = labels;
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"waiting" | "loading" | "ready" | "failed">("waiting");
   // Re-create the map only when the pins actually change.
@@ -58,7 +63,7 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
         }
         map = new maplibre.Map({
           container: element,
-          style: MAP_STYLE_URL,
+          style: SATELLITE_MAP_STYLE,
           bounds,
           fitBoundsOptions: { padding: 24, maxZoom: 16 },
           attributionControl: false,
@@ -66,7 +71,7 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-        addBasemapToggle(map, "streets", { satellite, streets });
+        addSatelliteBasemap(map);
         const loadedMap = map;
         loadedMap.on("error", () => {
           if (!loadedMap.loaded()) {
@@ -132,7 +137,7 @@ export function FieldMap({ pins, label, labels, heightClass = "h-64" }: Props) {
       observer.disconnect();
       map?.remove();
     };
-  }, [pinsKey, satellite, streets]);
+  }, [pinsKey]);
 
   if (pins.length === 0) {
     return null;

@@ -5,7 +5,7 @@ alter table public.organizations disable trigger organizations_seed_standard_cro
 
 create extension if not exists pgtap;
 
-select plan(40);
+select plan(41);
 
 -- Fixtures (fake data only).
 -- Tenant A: org admin, regional admins for North and South, a mitra (village
@@ -136,7 +136,12 @@ select throws_ok(
 select throws_ok(
   $$select public.create_booking(gen_random_uuid(), 'abf10000-0000-4000-8000-000000000001',
       array['abfa0000-0000-4000-8000-000000000001']::uuid[], (select soon from bk_dates), 'abd00000-0000-4000-8000-000000000001')$$,
-  '23514', 'a field already has an open booking', 'a field cannot have two open bookings'
+  '23514', 'a field already has an open booking for this service', 'a field cannot have two open bookings of the same service'
+);
+select throws_ok(
+  $$select public.create_booking(gen_random_uuid(), 'abf10000-0000-4000-8000-000000000001',
+      array['abfa0000-0000-4000-8000-000000000004']::uuid[], (select soon from bk_dates), 'abd00000-0000-4000-8000-000000000001', 'drone_scan'::public.booking_service_type)$$,
+  '23514', 'drone scans require field boundaries', 'a drone scan requires a drawn field boundary'
 );
 select throws_ok(
   $$select public.create_booking(gen_random_uuid(), 'abf20000-0000-4000-8000-000000000002',

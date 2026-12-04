@@ -138,6 +138,7 @@ export const hi: Dictionary = {
       sprayed: "छिड़काव हुआ",
     },
     bookSpray: "छिड़काव बुक करें",
+    bookDroneScan: "ड्रोन स्कैन बुक करें",
     hints: {
       bookings: "देखें, पुष्टि करें और सौंपें",
       myFarm: "आपके खेत और फसल की सेहत",
@@ -175,6 +176,7 @@ export const hi: Dictionary = {
   },
   bookings: {
     title: "बुकिंग",
+    serviceTypes: { spray: "छिड़काव", drone_scan: "ड्रोन स्कैन" },
     backToDashboard: "डैशबोर्ड पर वापस जाएँ",
     backToBookings: "बुकिंग सूची पर वापस जाएँ",
     filterLabel: "दिखाएँ",
@@ -204,6 +206,12 @@ export const hi: Dictionary = {
     noBookableFields: "बुक करने के लिए कोई खेत उपलब्ध नहीं है। खेत जोड़ें, या खुली बुकिंग पूरी होने का इंतज़ार करें।",
     notes: "टीम के लिए नोट (वैकल्पिक)",
     submitBooking: "छिड़काव का अनुरोध करें",
+    droneScanBookHeading: "ड्रोन स्कैन बुक करें",
+    droneScanChooseFields: "स्कैन करने के लिए खेत",
+    droneScanNoBookableFields:
+      "स्कैन करने के लिए कोई खेत उपलब्ध नहीं है। खेत की सीमा बनाएँ, या खुली स्कैन बुकिंग पूरी होने का इंतज़ार करें।",
+    droneScanBoundaryRequired: "स्कैन बुक करने से पहले खेत की सीमा बनाएँ",
+    droneScanSubmitBooking: "ड्रोन स्कैन का अनुरोध करें",
     booked: "छिड़काव का अनुरोध भेज दिया गया।",
     farmerBookings: "बुकिंग",
     detailTitle: "बुकिंग",
@@ -252,7 +260,8 @@ export const hi: Dictionary = {
       farmer_inactive: "यह किसान निष्क्रिय है और बुकिंग नहीं कर सकता।",
       invalid_fields: "इस किसान के 1 से 20 सक्रिय खेत चुनें।",
       date_out_of_range: "आज से 60 दिनों के भीतर की तारीख चुनें।",
-      field_already_booked: "इनमें से एक खेत की बुकिंग पहले से खुली है।",
+      field_already_booked: "इस सेवा के लिए इनमें से एक खेत की बुकिंग पहले से खुली है।",
+      field_boundary_required: "ड्रोन स्कैन बुक करने से पहले खेत की सीमा जरूरी है।",
       invalid_notes: "नोट अधिकतम 500 अक्षरों का हो सकता है।",
       invalid_transition: "इस बुकिंग को अब इस तरह नहीं बदला जा सकता।",
       reason_required: "कृपया कारण बताएँ।",

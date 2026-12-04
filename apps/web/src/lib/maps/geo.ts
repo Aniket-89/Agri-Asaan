@@ -1,9 +1,18 @@
+import type { StyleSpecification } from "maplibre-gl";
 import { z } from "zod";
 
 // Hosted OpenStreetMap vector tiles (ADR 0016). NEXT_PUBLIC_ so the browser
 // bundle can read it; override to point at a self-hosted style later.
 export const DEFAULT_MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 export const MAP_STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_MAP_STYLE_URL;
+
+// Satellite-only base: the shared helper overlays Esri imagery and there are
+// no street names or labels behind it.
+export const SATELLITE_MAP_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {},
+  layers: [],
+};
 
 // Whole-of-India view used when there is nothing to centre on yet.
 export const INDIA_VIEW = { longitude: 79, latitude: 22.5, zoom: 4 } as const;

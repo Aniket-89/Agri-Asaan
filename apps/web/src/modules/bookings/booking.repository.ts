@@ -24,6 +24,7 @@ export async function callCreateBooking(supabase: Client, input: CreateBookingIn
     p_field_ids: input.fieldIds,
     p_preferred_date: input.preferredDate,
     p_slot_id: input.slotId,
+    p_service_type: input.serviceType,
     p_notes: input.notes,
   });
 }
@@ -37,7 +38,7 @@ export async function callSetBookingStatus(supabase: Client, input: BookingStatu
 }
 
 const LIST_COLUMNS =
-  "id, status, preferred_date, total_acres, created_at, farmer:farmers!bookings_farmer_same_tenant(full_name, locality, pincode), village:villages!bookings_village_same_tenant(name)";
+  "id, status, service_type, preferred_date, total_acres, created_at, farmer:farmers!bookings_farmer_same_tenant(full_name, locality, pincode), village:villages!bookings_village_same_tenant(name)";
 
 export async function listBookings(supabase: Client, tenantId: string, status?: BookingStatus) {
   let request = supabase
@@ -63,12 +64,20 @@ export async function listFarmerBookings(supabase: Client, tenantId: string, far
     .limit(BOOKING_LIST_LIMIT);
 }
 
-export async function listOpenBookedFieldIds(supabase: Client, tenantId: string, farmerId: string) {
+export async function listOpenBookedFieldIds(
+  supabase: Client,
+  tenantId: string,
+  farmerId: string,
+  serviceType: "spray" | "drone_scan"
+) {
   return supabase
     .from("booking_fields")
-    .select("field_id, booking:bookings!booking_fields_booking_same_farmer!inner(status)")
+    .select(
+      "field_id, booking:bookings!booking_fields_booking_same_farmer!inner(status, service_type)"
+    )
     .eq("tenant_id", tenantId)
     .eq("farmer_id", farmerId)
+    .eq("booking.service_type", serviceType)
     .in("booking.status", [...OPEN_BOOKING_STATUSES]);
 }
 
@@ -76,7 +85,7 @@ export async function getBooking(supabase: Client, tenantId: string, bookingId: 
   return supabase
     .from("bookings")
     .select(
-      "id, status, preferred_date, notes, total_acres, region_id, requested_by, created_at, started_at, completed_at, actual_total_acres, completion_notes, verified_at, farmer:farmers!bookings_farmer_same_tenant(id, full_name, phone, profile_id, locality, pincode), village:villages!bookings_village_same_tenant(name), slot:spray_slots!bookings_slot_same_tenant(name_en, name_hi, start_time, end_time)"
+      "id, status, service_type, preferred_date, notes, total_acres, region_id, requested_by, created_at, started_at, completed_at, actual_total_acres, completion_notes, verified_at, farmer:farmers!bookings_farmer_same_tenant(id, full_name, phone, profile_id, locality, pincode), village:villages!bookings_village_same_tenant(name), slot:spray_slots!bookings_slot_same_tenant(name_en, name_hi, start_time, end_time)"
     )
     .eq("tenant_id", tenantId)
     .eq("id", bookingId)

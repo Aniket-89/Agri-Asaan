@@ -323,13 +323,24 @@ async function DashboardContent() {
         summaryLabel={t.dashboard.summary}
         action={
           active.role === "farmer" ? (
-            <Link
-              href={withLocale(locale, "/dashboard/my-bookings#book")}
-              className={`${buttonClass({ variant: "primary" })} w-full sm:w-auto`}
-            >
-              <PlusIcon weight="bold" className="size-5" aria-hidden />
-              {t.dashboard.bookSpray}
-            </Link>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <Link
+                href={withLocale(locale, "/dashboard/my-bookings#book-spray")}
+                className={`${buttonClass({ variant: "primary" })} w-full sm:w-auto`}
+              >
+                <PlusIcon weight="bold" className="size-5" aria-hidden />
+                {t.dashboard.bookSpray}
+              </Link>
+              {cropMonitoring ? (
+                <Link
+                  href={withLocale(locale, "/dashboard/my-bookings#book-drone-scan")}
+                  className={`${buttonClass({ variant: "secondary" })} w-full sm:w-auto`}
+                >
+                  <DroneIcon weight="bold" className="size-5" aria-hidden />
+                  {t.dashboard.bookDroneScan}
+                </Link>
+              ) : null}
+            </div>
           ) : null
         }
       />

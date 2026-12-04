@@ -5,9 +5,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-import { addBasemapToggle, type BasemapLabels } from "@/components/maps/basemap-toggle";
+import { addSatelliteBasemap } from "@/components/maps/basemap-toggle";
 import { loadMapLibre } from "@/components/maps/load-maplibre";
-import { MAP_STYLE_URL, pinBounds, widenBounds, type GeoPolygon } from "@/lib/maps/geo";
+import { SATELLITE_MAP_STYLE, pinBounds, widenBounds, type GeoPolygon } from "@/lib/maps/geo";
 
 export type ColoredCell = { ring: [number, number][]; color: string };
 
@@ -22,7 +22,6 @@ export function CropHealthMap({
   cells,
   pin,
   label,
-  basemapLabels,
   fallback,
   overlay,
 }: {
@@ -30,14 +29,12 @@ export function CropHealthMap({
   cells: ColoredCell[];
   pin: { latitude: number; longitude: number };
   label: string;
-  basemapLabels: BasemapLabels;
   fallback: ReactNode;
   overlay?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const dataKey = JSON.stringify({ boundary, cells, pin });
-  const { satellite, streets } = basemapLabels;
 
   useEffect(() => {
     const element = container.current;
@@ -68,14 +65,14 @@ export function CropHealthMap({
         }
         map = new maplibre.Map({
           container: element,
-          style: MAP_STYLE_URL,
+          style: SATELLITE_MAP_STYLE,
           bounds,
           fitBoundsOptions: { padding: 16, maxZoom: 18 },
           attributionControl: false,
           cooperativeGestures: true,
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "bottom-right");
-        addBasemapToggle(map, "satellite", { satellite, streets }, "bottom-left");
+        addSatelliteBasemap(map);
         const loadedMap = map;
         loadedMap.on("load", () => {
           loadedMap.addSource("index-cells", {
@@ -122,7 +119,7 @@ export function CropHealthMap({
       cancelled = true;
       map?.remove();
     };
-  }, [dataKey, satellite, streets]);
+  }, [dataKey]);
 
   return (
     <div className="relative overflow-hidden rounded-[14px] border-4 border-surface bg-field shadow-soft">

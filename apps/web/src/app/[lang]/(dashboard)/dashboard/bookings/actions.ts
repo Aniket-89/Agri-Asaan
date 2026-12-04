@@ -39,6 +39,7 @@ export async function createBookingAction(formData: FormData) {
     fieldIds: formData.getAll("fieldIds"),
     preferredDate: formData.get("preferredDate"),
     slotId: formData.get("slotId"),
+    serviceType: formData.get("serviceType") ?? "spray",
     notes: formData.get("notes") ?? undefined,
   });
   if (!parsed.success) {

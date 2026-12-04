@@ -14,11 +14,13 @@ export {
 } from "./booking.rules";
 export {
   assignBookingSchema,
+  BOOKING_SERVICE_TYPES,
   bookingListFilterSchema,
   bookingStatusChangeSchema,
   completeJobSchema,
   createBookingSchema,
   startJobSchema,
+  type BookingServiceType,
 } from "./booking.schema";
 export {
   assignBooking,

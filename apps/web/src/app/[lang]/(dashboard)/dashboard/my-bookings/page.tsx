@@ -21,7 +21,7 @@ import {
 } from "@/modules/bookings";
 import { BookingForm, BookingList } from "@/modules/bookings/components/booking-ui";
 import { listFarmerFields } from "@/modules/fields";
-import { getActiveMembershipContext } from "@/modules/organizations";
+import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
 import { createBookingAction } from "../bookings/actions";
 
@@ -65,12 +65,15 @@ async function MyBookingsContent({
   }
 
   const farmerId = ownFarmer.id;
-  const [fields, bookings, bookedFieldIds, search] = await Promise.all([
-    listFarmerFields(context, farmerId, locale),
-    listFarmerBookings(context, farmerId),
-    listOpenBookedFieldIds(context, farmerId),
-    searchParams.then((value) => searchSchema.parse(value)),
-  ]);
+  const [fields, bookings, sprayBookedFieldIds, scanBookedFieldIds, cropMonitoring, search] =
+    await Promise.all([
+      listFarmerFields(context, farmerId, locale),
+      listFarmerBookings(context, farmerId),
+      listOpenBookedFieldIds(context, farmerId, "spray"),
+      listOpenBookedFieldIds(context, farmerId, "drone_scan"),
+      hasFeature(context, "crop_monitoring"),
+      searchParams.then((value) => searchSchema.parse(value)),
+    ]);
   const dateWindow = bookingDateWindow(new Date());
   const selectedDate =
     search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
@@ -98,7 +101,8 @@ async function MyBookingsContent({
             name: field.name,
             cropName: field.cropName,
             areaAcres: field.areaAcres,
-            alreadyBooked: bookedFieldIds.has(field.id),
+            boundaryPresent: field.boundary !== null,
+            alreadyBooked: sprayBookedFieldIds.has(field.id),
           }))}
         dateWindow={dateWindow}
         selectedDate={selectedDate}
@@ -107,7 +111,32 @@ async function MyBookingsContent({
         action={createBookingAction}
         locale={locale}
         t={t.bookings}
+        serviceType="spray"
       />
+
+      {cropMonitoring ? (
+        <BookingForm
+          farmerId={farmerId}
+          fields={fields
+            .filter((field) => field.isActive)
+            .map((field) => ({
+              id: field.id,
+              name: field.name,
+              cropName: field.cropName,
+              areaAcres: field.areaAcres,
+              boundaryPresent: field.boundary !== null,
+              alreadyBooked: scanBookedFieldIds.has(field.id),
+            }))}
+          dateWindow={dateWindow}
+          selectedDate={selectedDate}
+          slots={slots}
+          returnTo="my-bookings"
+          action={createBookingAction}
+          locale={locale}
+          t={t.bookings}
+          serviceType="drone_scan"
+        />
+      ) : null}
 
       {bookings.length > 0 ? (
         <section className="space-y-3" aria-labelledby="my-bookings-heading">

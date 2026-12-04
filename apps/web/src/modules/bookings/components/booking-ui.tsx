@@ -226,6 +226,9 @@ export function BookingList({
                 <Fact icon={<PlantIcon className="size-4" />}>
                   {formatAcres(booking.totalAcres, locale, t)}
                 </Fact>
+                <Fact icon={<DroneIcon className="size-4" />}>
+                  {t.serviceTypes[booking.serviceType]}
+                </Fact>
               </span>
             </span>
             <CaretRightIcon className="size-5 shrink-0 text-ink-faint" aria-hidden />
@@ -241,6 +244,7 @@ export type BookableField = {
   name: string;
   cropName: string;
   areaAcres: number;
+  boundaryPresent?: boolean;
   alreadyBooked: boolean;
 };
 
@@ -254,6 +258,7 @@ export function BookingForm({
   action,
   locale,
   t,
+  serviceType = "spray",
 }: {
   farmerId: string;
   fields: BookableField[];
@@ -265,8 +270,12 @@ export function BookingForm({
   action: FormAction;
   locale: Locale;
   t: Dictionary["bookings"];
+  serviceType?: "spray" | "drone_scan";
 }) {
-  const bookable = fields.filter((field) => !field.alreadyBooked);
+  const scan = serviceType === "drone_scan";
+  const bookable = fields.filter(
+    (field) => !field.alreadyBooked && (!scan || field.boundaryPresent)
+  );
   const openSlots = slots.filter((slot) => slot.available > 0);
 
   // Selectable rows: a filled tile that lifts and tints when chosen, no outlines.
@@ -276,17 +285,20 @@ export function BookingForm({
 
   return (
     <section
-      id="book"
+      id={scan ? "book-drone-scan" : "book-spray"}
       className="scroll-mt-20 space-y-5 rounded-[14px] bg-surface p-4 shadow-soft sm:p-6"
-      aria-labelledby="book-heading"
+      aria-labelledby={scan ? "book-drone-scan-heading" : "book-spray-heading"}
     >
-      <h2 id="book-heading" className="flex items-center gap-2 text-xl font-bold text-ink">
+      <h2
+        id={scan ? "book-drone-scan-heading" : "book-spray-heading"}
+        className="flex items-center gap-2 text-xl font-bold text-ink"
+      >
         <CalendarBlankIcon className="size-6 text-brand" aria-hidden />
-        {t.bookHeading}
+        {scan ? t.droneScanBookHeading : t.bookHeading}
       </h2>
       {bookable.length === 0 ? (
         <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">
-          {t.noBookableFields}
+          {scan ? t.droneScanNoBookableFields : t.noBookableFields}
         </p>
       ) : (
         <>
@@ -313,6 +325,7 @@ export function BookingForm({
             <input type="hidden" name="farmerId" value={farmerId} />
             <input type="hidden" name="returnTo" value={returnTo} />
             <input type="hidden" name="preferredDate" value={selectedDate} />
+            <input type="hidden" name="serviceType" value={serviceType} />
 
             <fieldset className="space-y-2">
               <legend className="mb-2 text-sm font-semibold text-ink">
@@ -349,15 +362,21 @@ export function BookingForm({
             </fieldset>
 
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm font-semibold text-ink">{t.chooseFields}</legend>
+              <legend className="mb-2 text-sm font-semibold text-ink">
+                {scan ? t.droneScanChooseFields : t.chooseFields}
+              </legend>
               {fields.map((field) => (
                 <label key={field.id} className={choice}>
                   <input
                     type="checkbox"
                     name="fieldIds"
                     value={field.id}
-                    disabled={field.alreadyBooked}
-                    defaultChecked={bookable.length === 1 && !field.alreadyBooked}
+                    disabled={field.alreadyBooked || (scan && !field.boundaryPresent)}
+                    defaultChecked={
+                      bookable.length === 1 &&
+                      !field.alreadyBooked &&
+                      (!scan || field.boundaryPresent)
+                    }
                     className={tick}
                   />
                   <PlantIcon className="size-5 shrink-0 text-brand" aria-hidden />
@@ -370,6 +389,10 @@ export function BookingForm({
                       <span className="block text-xs font-semibold text-sun-ink">
                         {t.alreadyBooked}
                       </span>
+                    ) : scan && !field.boundaryPresent ? (
+                      <span className="block text-xs font-semibold text-sun-ink">
+                        {t.droneScanBoundaryRequired}
+                      </span>
                     ) : null}
                   </span>
                 </label>
@@ -380,7 +403,7 @@ export function BookingForm({
               <textarea name="notes" maxLength={500} rows={3} className={controlClass} />
             </Field>
             <Button block disabled={openSlots.length === 0}>
-              {t.submitBooking}
+              {scan ? t.droneScanSubmitBooking : t.submitBooking}
             </Button>
           </form>
         </>

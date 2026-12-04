@@ -7,7 +7,10 @@ slots with availability-aware booking (ADR 0013), and pilot and drone
 assignment (ADR 0014), and job execution and verification (ADR 0015).
 Crop monitoring (ADR 0025, 0026) adds drawn field boundaries, the
 append-only `field_observations` time series written by the Sentinel-2
-worker, and per-field scan status.
+worker, and per-field scan status. ADR 0037 adds `service_type` to bookings:
+`spray` retains the existing workflow, while `drone_scan` reuses the same
+slots, status history, assignments, and pilot job flow but requires a drawn
+field boundary.
 
 > **Known gap (ADR 0007):** tenant admins can add existing accounts to their
 > tenant without the person's consent. Fake data only until this is fixed.
