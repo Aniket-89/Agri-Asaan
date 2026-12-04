@@ -53,133 +53,89 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "id": "report-chilli",
       "farmId": "farm-chilli",
       "scanDate": "2026-12-02",
-      "scanTypes": ["Crop Health Scan", "Pest & Disease Scan"],
-      "healthScore": 74,
-      "healthLabel": "Needs attention",
-      "headline": "Most of your chilli crop is healthy, but leaf curl has started in two small patches and should be dealt with this week.",
+      "scanTypes": ["Crop Health Scan"],
+      "visualizationImage": "/content/smart-crop-doctor/chilli-field-index-map.png",
+      "healthScore": 72,
+      "healthScoreLabel": "Higher-vigour area estimate",
+      "healthScoreUnit": "%",
+      "areaEstimateOnly": true,
+      "healthLabel": "Visual zone estimate",
+      "headline": "Most of the mapped area appears greener, with a broad lower-vigour zone along the left and lower part of the image.",
       "breakdown": [
-        { "label": "Healthy", "percent": 72, "acres": 1.8 },
-        { "label": "Needs a look", "percent": 20, "acres": 0.5 },
-        { "label": "Stressed", "percent": 8, "acres": 0.2 }
+        { "label": "Higher relative vigour", "percent": 72, "acres": 1.8 },
+        { "label": "Intermediate relative vigour", "percent": 18, "acres": 0.45 },
+        { "label": "Lower relative vigour", "percent": 10, "acres": 0.25 }
       ],
       "findings": [
         {
-          "id": "chilli-leaf-curl",
-          "title": "Possible leaf curl virus",
-          "severity": "Act now",
-          "where": "North-east corner",
-          "areaAcres": 0.2,
-          "meaning": "Tight clusters of small, low-vigour plants are visible in this patch. This pattern can be associated with leaf curl spread by whiteflies.",
-          "confirm": "Look for curled, puckered leaves and whiteflies under the leaves.",
-          "action": "Check the patch this week. Remove confirmed infected plants and ask a local agriculture officer about early whitefly control.",
-          "risk": "Leaf curl can spread quickly at flowering and may reduce fruit production if it is left unchecked.",
-          "sprayRelevant": true
-        },
-        {
-          "id": "chilli-thrips-mites",
-          "title": "Possible thrips or mite stress",
+          "id": "chilli-low-vigour-zone",
+          "title": "Lower relative vigour zone visible",
           "severity": "Keep watching",
-          "where": "Along the east edge",
-          "areaAcres": 0.3,
-          "meaning": "Chlorophyll is lower along one edge than in the rest of the field.",
-          "confirm": "Check the undersides of leaves for upward curling or a bronze tinge.",
-          "action": "Inspect a few plants at the edge and compare them with healthy plants inside the field.",
-          "risk": "A small stressed area may grow if the cause is not identified.",
-          "sprayRelevant": true
-        },
-        {
-          "id": "chilli-wet-patch",
-          "title": "Wilting in a wet patch",
-          "severity": "Act now",
-          "where": "South-west low spot",
-          "areaAcres": 0.15,
-          "meaning": "Smaller, paler plants appear where water may collect.",
-          "confirm": "Check whether soil stays waterlogged and inspect the base of affected plants.",
-          "action": "Improve drainage and avoid over-irrigating this area. Seek local advice if plants continue to wilt.",
-          "risk": "Waterlogging can encourage root and collar rot.",
-          "sprayRelevant": false
-        },
-        {
-          "id": "chilli-missing-plants",
-          "title": "Some plants may be missing",
-          "severity": "Information only",
-          "where": "Across the field",
-          "areaAcres": 0.1,
-          "meaning": "About 4% of the crop appears to have gaps.",
-          "confirm": "Walk the rows and check whether plants are actually absent.",
-          "action": "At flowering, note these gaps for next season rather than filling them now.",
-          "risk": "No immediate action is recommended at this crop stage.",
-          "sprayRelevant": false
-        },
-        {
-          "id": "chilli-nitrogen",
-          "title": "Nitrogen status",
-          "severity": "Information only",
-          "where": "Whole field",
-          "areaAcres": 2.5,
-          "meaning": "The crop's chlorophyll reading is within the expected range for flowering.",
-          "confirm": "Compare leaf colour across the field during your regular crop check.",
-          "action": "No extra nitrogen is suggested from this reading alone.",
-          "risk": "Applying extra nitrogen without checking can waste input.",
+          "where": "Left and lower part of the image",
+          "areaAcres": 0.25,
+          "meaning": "Orange and red colours mark a lower relative vegetation-index zone than the surrounding green area. This image alone does not identify the cause.",
+          "confirm": "Visit the corresponding area in the field and compare plants with nearby greener rows.",
+          "action": "Use the zone to guide a field check. Do not select a treatment from the image alone.",
+          "risk": "The colour contrast may reflect crop, soil, water, lighting, or processing differences; field conditions are unconfirmed.",
           "sprayRelevant": false
         }
       ],
       "metrics": [
         {
           "name": "NDVI",
-          "plain": "How green and dense the crop is.",
-          "value": "0.68",
-          "normal": "0.62–0.78 at flowering",
-          "meaning": "Most of the field has healthy green cover; the lower-value patches need a closer look."
+          "plain": "Relative vegetation pattern represented by the map colours.",
+          "value": "Visual zones only",
+          "normal": "Numeric NDVI not available",
+          "meaning": "The supplied image does not include calibrated per-pixel NDVI values or a numeric legend."
         },
         {
           "name": "NDRE",
           "plain": "A reading related to leaf chlorophyll that can change before yellowing is easy to see.",
-          "value": "0.31",
-          "normal": "0.28–0.38 at flowering",
-          "meaning": "The whole-field reading is in range, with a few local variations."
+          "value": "Not shown",
+          "normal": "Not available from this image",
+          "meaning": "An NDRE layer or source-band measurements were not supplied."
         },
         {
           "name": "GNDVI",
           "plain": "A green-light reading that helps compare leaf chlorophyll in dense crops.",
-          "value": "0.57",
-          "normal": "0.50–0.68 at flowering",
-          "meaning": "The crop is generally within the expected range."
+          "value": "Not shown",
+          "normal": "Not available from this image",
+          "meaning": "A GNDVI layer or source-band measurements were not supplied."
         },
         {
           "name": "Canopy cover",
           "plain": "The share of ground covered by crop leaves.",
-          "value": "81%",
-          "normal": "70–90% at flowering",
-          "meaning": "Leaf cover is well established across most of the field."
+          "value": "Not measured",
+          "normal": "Requires vegetation/background classification",
+          "meaning": "The rendered index image alone is not enough to calculate canopy cover."
         },
         {
           "name": "Plant count",
           "plain": "An estimate of plants visible in the crop.",
-          "value": "About 4% gaps",
-          "normal": "Fewer than 5% gaps",
-          "meaning": "Walk the rows to confirm the estimated gaps."
+          "value": "Not measured",
+          "normal": "Requires source imagery and crop-specific analysis",
+          "meaning": "Plant counts or gaps cannot be established from this rendered image."
         },
         {
-          "name": "Crop zones",
-          "plain": "Areas grouped by relative crop vigour.",
-          "value": "High 72% · Medium 20% · Low 8%",
-          "normal": "No fixed range",
-          "meaning": "Use zones to guide field checks; they are not a chemical prescription."
+          "name": "Visible colour zones",
+          "plain": "Approximate share of the outlined image area by relative colour class.",
+          "value": "Higher ~72% · Mid ~18% · Lower ~10%",
+          "normal": "Visual estimate only",
+          "meaning": "The shares are approximate visual classes from this rendered image, not measured acres or calibrated index thresholds."
         }
       ],
-      "stageAdvice": "Over the next 2–3 weeks, watch for flower drop, fruit rot after rain, and whitefly build-up.",
+      "stageAdvice": "Use the lower-colour zone to guide a field visit. Compare the plants there with nearby greener areas before deciding whether any action is needed.",
       "nextScanDate": "2026-12-14",
       "scanDetails": {
         "time": "11:20 AM",
-        "drone": "AgriScan X2",
+        "drone": "P10 pro",
         "sensor": "Multispectral camera",
         "height": "40 m",
-        "resolution": "8 cm per pixel",
+        "resolution": "2 cm per pixel",
         "images": 186,
         "pilot": "Anil Kumar"
       },
-      "disclaimer": "Findings are based on drone imagery and should be checked in the field. Consult a local agriculture officer before applying any crop treatment."
+      "disclaimer": "This report is a visual interpretation of the supplied index image. Zone shares are approximate; numeric index values, crop symptoms, and their causes cannot be confirmed from this image alone."
     },
     {
       "id": "report-paddy",
@@ -187,6 +143,9 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "scanDate": "2026-12-01",
       "scanTypes": ["Crop Health Scan", "Nutrient Scan"],
       "healthScore": 68,
+      "healthScoreLabel": "Health score",
+      "healthScoreUnit": "/100",
+      "areaEstimateOnly": false,
       "healthLabel": "Needs attention",
       "headline": "Tillering is good across most of the field, but one area is short of nitrogen and there are early signs of possible leaf blight near the water inlet.",
       "breakdown": [
@@ -304,10 +263,10 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "nextScanDate": "2026-12-20",
       "scanDetails": {
         "time": "11:05 AM",
-        "drone": "AgriScan X2",
+        "drone": "P10 pro",
         "sensor": "Multispectral camera",
         "height": "40 m",
-        "resolution": "8 cm per pixel",
+        "resolution": "2 cm per pixel",
         "images": 214,
         "pilot": "Anil Kumar"
       },
@@ -373,7 +332,7 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "areaAcres": 2.5,
       "price": 1250,
       "product": "",
-      "note": "Check the east side for leaf curling.",
+      "note": "Compare the lower-vigour zone with nearby greener rows.",
       "pilot": "",
       "timeline": [{ "status": "booked", "at": "2026-12-04 10:00" }]
     },
@@ -420,19 +379,19 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "alert-chilli-leaf",
       "farmId": "farm-chilli",
-      "title": "Possible leaf curl — check this week",
-      "body": "A small patch of about 0.2 acres needs a field check.",
+      "title": "Lower-vigour zone visible",
+      "body": "A lower-colour zone appears along the left and lower part of the map; check it in the field.",
       "action": "report",
-      "findingId": "chilli-leaf-curl",
+      "findingId": "chilli-low-vigour-zone",
       "active": true
     },
     {
       "id": "alert-chilli-wet",
       "farmId": "farm-chilli",
-      "title": "Wilting in a wet patch",
-      "body": "Check drainage in the south-west low spot.",
+      "title": "Field check suggested",
+      "body": "Compare the lower-vigour zone with nearby greener rows. The image does not show the cause.",
       "action": "report",
-      "findingId": "chilli-wet-patch",
+      "findingId": "chilli-low-vigour-zone",
       "active": true
     },
     {
@@ -477,7 +436,7 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "id": "notice-1",
       "farmId": "farm-chilli",
       "title": "Your chilli scan report is ready",
-      "body": "Your crop health and pest scan has been added.",
+      "body": "A visual crop-health map is ready. Its colour zones are approximate and do not confirm a crop issue.",
       "bookingId": "SCD-2418",
       "read": false,
       "date": "2026-12-02"
@@ -512,8 +471,8 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "notice-5",
       "farmId": "farm-chilli",
-      "title": "Crop check reminder",
-      "body": "Check the leaf-curl patch this week.",
+      "title": "Visual zone field check",
+      "body": "Compare the lower-colour area with nearby greener rows. The image does not identify a cause.",
       "bookingId": "SCD-2418",
       "read": false,
       "date": "2026-12-04"
@@ -548,8 +507,8 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "notice-9",
       "farmId": "farm-chilli",
-      "title": "Leaf curl field check reminder",
-      "body": "Check the north-east patch and mark the finding as checked.",
+      "title": "Lower-vigour zone check reminder",
+      "body": "Visit the area shown in orange/red and compare plants with nearby greener rows.",
       "bookingId": "SCD-2418",
       "read": true,
       "date": "2026-12-04"

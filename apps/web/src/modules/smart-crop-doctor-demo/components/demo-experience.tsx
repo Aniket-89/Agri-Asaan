@@ -1565,7 +1565,8 @@ function HomeScreen({
                     </span>
                     {report ? (
                       <span className="rounded-full bg-sun-soft px-3 py-1 text-xs font-bold text-sun-ink">
-                        Health {report.healthScore}/100
+                        {report.healthScoreLabel} {report.healthScore}
+                        {report.healthScoreUnit}
                       </span>
                     ) : (
                       <span className="rounded-full bg-field px-3 py-1 text-xs font-bold text-ink-muted">
@@ -2490,8 +2491,13 @@ function ReportScreen({
             </p>
           </div>
           <div className="flex size-24 flex-col items-center justify-center rounded-full border-4 border-white/40 bg-white/10">
-            <span className="text-3xl font-bold">{report.healthScore}</span>
-            <span className="text-[10px] font-bold uppercase">Health score</span>
+            <span className="text-3xl font-bold">
+              {report.healthScore}
+              {report.healthScoreUnit}
+            </span>
+            <span className="text-center text-[10px] font-bold uppercase">
+              {report.healthScoreLabel}
+            </span>
           </div>
         </div>
         <p className="mt-5 text-lg font-semibold leading-7">{report.headline}</p>
@@ -2500,6 +2506,23 @@ function ReportScreen({
         </span>
       </section>
 
+      {report.visualizationImage ? (
+        <figure className="overflow-hidden rounded-2xl bg-surface shadow-soft">
+          <Image
+            src={report.visualizationImage}
+            alt="False-colour vegetation-index image of the chilli field. Green covers most of the outlined area, with yellow, orange and red zones mainly along the left side."
+            width={894}
+            height={618}
+            sizes="(max-width: 896px) 100vw, 896px"
+            className="h-auto w-full"
+          />
+          <figcaption className="px-4 py-3 text-sm text-ink-muted">
+            Visual field map. Colour zones are approximate and do not provide calibrated index
+            values or confirm crop symptoms or their causes.
+          </figcaption>
+        </figure>
+      ) : null}
+
       <Panel title="Crop health breakdown" icon={<PlantIcon className="size-5" aria-hidden />}>
         <div className="space-y-4">
           {report.breakdown.map((part) => (
@@ -2507,12 +2530,14 @@ function ReportScreen({
               <div className="mb-1 flex justify-between gap-2 text-sm">
                 <span className="font-semibold">{part.label}</span>
                 <span>
-                  {part.percent}% · {part.acres} acres
+                  {report.areaEstimateOnly ? "~" : ""}
+                  {part.percent}% · {report.areaEstimateOnly ? "~" : ""}
+                  {part.acres} acres
                 </span>
               </div>
               <div className="h-3 overflow-hidden rounded-full bg-field">
                 <div
-                  className={`h-full rounded-full ${part.label === "Healthy" ? "bg-leaf" : part.label === "Stressed" ? "bg-clay" : "bg-sun"}`}
+                  className={`h-full rounded-full ${part.label.includes("Higher") ? "bg-leaf" : part.label.includes("Lower") ? "bg-clay" : "bg-sun"}`}
                   style={{ width: `${part.percent}%` }}
                 />
               </div>
@@ -2520,9 +2545,35 @@ function ReportScreen({
           ))}
         </div>
         <p className="mt-4 text-xs text-ink-muted">
-          Percentages total 100% and acres total{" "}
-          {report.breakdown.reduce((sum, item) => sum + item.acres, 0)} acres. These estimates are
-          for field planning and are not a diagnosis.
+          {report.areaEstimateOnly
+            ? "Zone shares are visual estimates for field checking, not measured acres or a diagnosis."
+            : `Percentages total 100% and acres total ${report.breakdown.reduce(
+                (sum, item) => sum + item.acres,
+                0
+              )} acres. These estimates are for field planning and are not a diagnosis.`}
+        </p>
+      </Panel>
+
+      <Panel title="Crop measurements" icon={<PlantIcon className="size-5" aria-hidden />}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {report.metrics.map((metric) => (
+            <article key={metric.name} className="rounded-xl bg-canvas p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-bold">{metric.name}</h3>
+                <span className="text-lg font-bold text-brand">{metric.value}</span>
+              </div>
+              <p className="mt-1 text-sm text-ink-muted">{metric.plain}</p>
+              <p className="mt-3 text-xs">
+                <span className="font-bold">Typical range: </span>
+                {metric.normal}
+              </p>
+              <p className="mt-2 text-sm">{metric.meaning}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-ink-muted">
+          Readings are estimates for field planning and should be checked in the field. They are not
+          a diagnosis.
         </p>
       </Panel>
 
@@ -2543,6 +2594,7 @@ function ReportScreen({
                     <h3 className="mt-2 text-lg font-bold">{finding.title}</h3>
                   </div>
                   <span className="rounded-lg bg-canvas px-3 py-2 text-sm font-semibold">
+                    {report.areaEstimateOnly ? "~" : ""}
                     {finding.areaAcres} acres · {finding.where}
                   </span>
                 </div>

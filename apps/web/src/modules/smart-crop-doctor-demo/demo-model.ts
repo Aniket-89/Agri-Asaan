@@ -36,7 +36,11 @@ const reportSchema = z.object({
   farmId: z.string().min(1),
   scanDate: z.string().min(1),
   scanTypes: z.array(z.string()),
+  visualizationImage: z.string().min(1).optional(),
   healthScore: z.number().int().min(0).max(100),
+  healthScoreLabel: z.string().min(1),
+  healthScoreUnit: z.string().min(1),
+  areaEstimateOnly: z.boolean(),
   healthLabel: z.string().min(1),
   headline: z.string().min(1),
   breakdown: z.array(

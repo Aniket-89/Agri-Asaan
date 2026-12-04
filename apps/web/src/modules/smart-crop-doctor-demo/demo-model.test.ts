@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -34,6 +34,9 @@ const seed: DemoSeed = {
       scanDate: "2026-12-01",
       scanTypes: ["Crop Health Scan"],
       healthScore: 70,
+      healthScoreLabel: "Health score",
+      healthScoreUnit: "/100",
+      areaEstimateOnly: false,
       healthLabel: "Needs attention",
       headline: "Crop vigour is steady.",
       breakdown: [
@@ -47,10 +50,10 @@ const seed: DemoSeed = {
       nextScanDate: "2026-12-10",
       scanDetails: {
         time: "11:00 AM",
-        drone: "AgriScan X2",
+        drone: "P10 pro",
         sensor: "Multispectral camera",
         height: "40 m",
-        resolution: "8 cm per pixel",
+        resolution: "2 cm per pixel",
         images: 10,
         pilot: "Anil Kumar",
       },
@@ -96,6 +99,65 @@ describe("Smart Crop Doctor data model", () => {
       location: "Kallur, Khammam, Telangana",
     });
     expect(parsed.reports.map((report) => report.farmId)).toEqual(["farm-chilli", "farm-paddy"]);
+    expect(parsed.reports.map((report) => report.scanDetails.drone)).toEqual([
+      "P10 pro",
+      "P10 pro",
+    ]);
+    expect(parsed.reports.map((report) => report.scanDetails.resolution)).toEqual([
+      "2 cm per pixel",
+      "2 cm per pixel",
+    ]);
+    expect(parsed.reports.map((report) => report.metrics.map((metric) => metric.name))).toEqual([
+      ["NDVI", "NDRE", "GNDVI", "Canopy cover", "Plant count", "Visible colour zones"],
+      ["NDVI", "NDRE", "GNDVI", "Canopy cover", "Hill count", "Fertiliser zones"],
+    ]);
+    const chilliReport = parsed.reports.find((report) => report.id === "report-chilli");
+    expect(chilliReport).toMatchObject({
+      healthScore: 72,
+      healthScoreLabel: "Higher-vigour area estimate",
+      healthScoreUnit: "%",
+      areaEstimateOnly: true,
+      visualizationImage: "/content/smart-crop-doctor/chilli-field-index-map.png",
+      breakdown: [
+        { label: "Higher relative vigour", percent: 72, acres: 1.8 },
+        { label: "Intermediate relative vigour", percent: 18, acres: 0.45 },
+        { label: "Lower relative vigour", percent: 10, acres: 0.25 },
+      ],
+      findings: [
+        expect.objectContaining({
+          id: "chilli-low-vigour-zone",
+          title: "Lower relative vigour zone visible",
+        }),
+      ],
+    });
+    const visualizationImage = chilliReport?.visualizationImage;
+    expect(visualizationImage).toBeDefined();
+    if (visualizationImage) {
+      expect(existsSync(resolve(process.cwd(), "public", visualizationImage.slice(1)))).toBe(true);
+    }
+    expect(chilliReport?.metrics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "NDVI", value: "Visual zones only" }),
+        expect.objectContaining({ name: "NDRE", value: "Not shown" }),
+        expect.objectContaining({ name: "GNDVI", value: "Not shown" }),
+        expect.objectContaining({ name: "Canopy cover", value: "Not measured" }),
+        expect.objectContaining({ name: "Plant count", value: "Not measured" }),
+      ])
+    );
+    expect(chilliReport?.findings.map((finding) => finding.title).join(" ")).not.toMatch(
+      /leaf curl|thrips|mite|wilting|nitrogen|missing plants/i
+    );
+    expect(parsed.alerts.filter((alert) => alert.farmId === "farm-chilli")).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ title: expect.stringMatching(/leaf curl|wet patch/i) }),
+      ])
+    );
+    expect(
+      parsed.notifications
+        .filter((notification) => notification.farmId === "farm-chilli")
+        .map((notification) => `${notification.title} ${notification.body}`)
+        .join(" ")
+    ).not.toMatch(/leaf curl|thrips|mite|wilting|wet patch|nitrogen/i);
     expect(parsed.bookings).toContainEqual(
       expect.objectContaining({
         id: "SCD-2432",
