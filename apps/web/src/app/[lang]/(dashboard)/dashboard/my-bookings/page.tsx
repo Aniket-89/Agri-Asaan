@@ -65,15 +65,23 @@ async function MyBookingsContent({
   }
 
   const farmerId = ownFarmer.id;
-  const [fields, bookings, sprayBookedFieldIds, scanBookedFieldIds, cropMonitoring, search] =
-    await Promise.all([
-      listFarmerFields(context, farmerId, locale),
-      listFarmerBookings(context, farmerId),
-      listOpenBookedFieldIds(context, farmerId, "spray"),
-      listOpenBookedFieldIds(context, farmerId, "drone_scan"),
-      hasFeature(context, "crop_monitoring"),
-      searchParams.then((value) => searchSchema.parse(value)),
-    ]);
+  const [
+    fields,
+    bookings,
+    sprayBookedFieldIds,
+    scanBookedFieldIds,
+    droneSpraying,
+    droneScan,
+    search,
+  ] = await Promise.all([
+    listFarmerFields(context, farmerId, locale),
+    listFarmerBookings(context, farmerId),
+    listOpenBookedFieldIds(context, farmerId, "spray"),
+    listOpenBookedFieldIds(context, farmerId, "drone_scan"),
+    hasFeature(context, "drone_spraying"),
+    hasFeature(context, "drone_scan"),
+    searchParams.then((value) => searchSchema.parse(value)),
+  ]);
   const dateWindow = bookingDateWindow(new Date());
   const selectedDate =
     search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
@@ -92,29 +100,31 @@ async function MyBookingsContent({
         </p>
       )}
 
-      <BookingForm
-        farmerId={farmerId}
-        fields={fields
-          .filter((field) => field.isActive)
-          .map((field) => ({
-            id: field.id,
-            name: field.name,
-            cropName: field.cropName,
-            areaAcres: field.areaAcres,
-            boundaryPresent: field.boundary !== null,
-            alreadyBooked: sprayBookedFieldIds.has(field.id),
-          }))}
-        dateWindow={dateWindow}
-        selectedDate={selectedDate}
-        slots={slots}
-        returnTo="my-bookings"
-        action={createBookingAction}
-        locale={locale}
-        t={t.bookings}
-        serviceType="spray"
-      />
+      {droneSpraying ? (
+        <BookingForm
+          farmerId={farmerId}
+          fields={fields
+            .filter((field) => field.isActive)
+            .map((field) => ({
+              id: field.id,
+              name: field.name,
+              cropName: field.cropName,
+              areaAcres: field.areaAcres,
+              boundaryPresent: field.boundary !== null,
+              alreadyBooked: sprayBookedFieldIds.has(field.id),
+            }))}
+          dateWindow={dateWindow}
+          selectedDate={selectedDate}
+          slots={slots}
+          returnTo="my-bookings"
+          action={createBookingAction}
+          locale={locale}
+          t={t.bookings}
+          serviceType="spray"
+        />
+      ) : null}
 
-      {cropMonitoring ? (
+      {droneScan ? (
         <BookingForm
           farmerId={farmerId}
           fields={fields

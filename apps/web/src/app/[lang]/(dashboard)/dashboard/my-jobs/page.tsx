@@ -310,7 +310,7 @@ async function MyJobsContent({
   }
   const [jobs, droneSurvey] = await Promise.all([
     listMyJobs(context, locale),
-    hasFeature(context, "crop_monitoring"),
+    hasFeature(context, "drone_scan"),
   ]);
   if (!jobs) {
     notFound();

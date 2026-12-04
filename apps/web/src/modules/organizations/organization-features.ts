@@ -5,7 +5,8 @@ import type { ActiveMembershipContext } from "./organization.service";
 // Product modules an organization can have switched on (organization
 // configuration, AGENTS.md 6.3). They decide what is shown, never who may
 // read what: RLS protects the data either way.
-export type OrganizationFeature = "crop_monitoring" | "drone_spraying" | "farmer_self_registration";
+export type OrganizationFeature =
+  "crop_monitoring" | "drone_spraying" | "drone_scan" | "farmer_self_registration";
 
 // The organization's switched-on features, read once per request. A feature
 // with no row is off.

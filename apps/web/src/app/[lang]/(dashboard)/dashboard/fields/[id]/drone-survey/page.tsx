@@ -35,7 +35,7 @@ async function DroneSurveyContent({
   }
   // Pilots only (ADR 0028). The field comes from the pilot's own jobs
   // (list_my_jobs), so a pilot can only open fields they are booked to spray.
-  if (context.role !== "pilot" || !(await hasFeature(context, "crop_monitoring"))) {
+  if (context.role !== "pilot" || !(await hasFeature(context, "drone_scan"))) {
     notFound();
   }
   const fieldId = z.uuid().safeParse((await params).id);

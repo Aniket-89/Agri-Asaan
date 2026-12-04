@@ -717,6 +717,7 @@ export const hi: Dictionary = {
     features: {
       crop_monitoring: "फ़सल निगरानी",
       drone_spraying: "ड्रोन छिड़काव",
+      drone_scan: "ड्रोन स्कैन",
       farmer_self_registration: "किसान स्वयं पंजीकरण",
     },
     overview: {
@@ -773,6 +774,9 @@ export const hi: Dictionary = {
       timezone: "समय क्षेत्र",
       notSet: "तय नहीं",
       modules: "चालू मॉड्यूल",
+      saveModules: "मॉड्यूल सहेजें",
+      featuresUpdated: "संगठन के मॉड्यूल अपडेट हो गए।",
+      featuresFailed: "संगठन के मॉड्यूल अपडेट नहीं हो सके।",
       none: "कोई नहीं",
       notFound: "यह संगठन नहीं मिला, या आप इसे नहीं खोल सकते।",
     },

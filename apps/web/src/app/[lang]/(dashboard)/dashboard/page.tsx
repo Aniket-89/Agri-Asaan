@@ -295,9 +295,11 @@ async function DashboardContent() {
     userId: context.user.id,
     role: active.role,
   };
-  const [stats, cropMonitoring] = await Promise.all([
+  const [stats, cropMonitoring, droneSpraying, droneScan] = await Promise.all([
     loadStats(membershipContext, locale, t),
     hasFeature(membershipContext, "crop_monitoring"),
+    hasFeature(membershipContext, "drone_spraying"),
+    hasFeature(membershipContext, "drone_scan"),
   ]);
   const shortcuts = navItemsForRole(active.role).filter(
     (item): item is typeof item & { label: ShortcutLabel } =>
@@ -324,14 +326,16 @@ async function DashboardContent() {
         action={
           active.role === "farmer" ? (
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-              <Link
-                href={withLocale(locale, "/dashboard/my-bookings#book-spray")}
-                className={`${buttonClass({ variant: "primary" })} w-full sm:w-auto`}
-              >
-                <PlusIcon weight="bold" className="size-5" aria-hidden />
-                {t.dashboard.bookSpray}
-              </Link>
-              {cropMonitoring ? (
+              {droneSpraying ? (
+                <Link
+                  href={withLocale(locale, "/dashboard/my-bookings#book-spray")}
+                  className={`${buttonClass({ variant: "primary" })} w-full sm:w-auto`}
+                >
+                  <PlusIcon weight="bold" className="size-5" aria-hidden />
+                  {t.dashboard.bookSpray}
+                </Link>
+              ) : null}
+              {droneScan ? (
                 <Link
                   href={withLocale(locale, "/dashboard/my-bookings#book-drone-scan")}
                   className={`${buttonClass({ variant: "secondary" })} w-full sm:w-auto`}

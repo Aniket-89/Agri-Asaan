@@ -102,15 +102,24 @@ async function NewOrganization({
         </Field>
         <fieldset className="sm:col-span-2">
           <legend className="mb-2 text-[13px] font-semibold text-ink">{n.modules}</legend>
-          <label className="flex min-h-12 items-center gap-3 rounded-[10px] bg-field px-4 shadow-inset">
-            <input
-              type="checkbox"
-              name="enabledFeatures"
-              value="crop_monitoring"
-              className="size-5 accent-brand"
-            />
-            <span className="font-medium text-ink">{p.features.crop_monitoring}</span>
-          </label>
+          {["crop_monitoring", "drone_spraying", "drone_scan", "farmer_self_registration"].map(
+            (featureKey) => (
+              <label
+                key={featureKey}
+                className="flex min-h-12 items-center gap-3 rounded-[10px] bg-field px-4 shadow-inset"
+              >
+                <input
+                  type="checkbox"
+                  name="enabledFeatures"
+                  value={featureKey}
+                  className="size-5 accent-brand"
+                />
+                <span className="font-medium text-ink">
+                  {p.features[featureKey as keyof typeof p.features]}
+                </span>
+              </label>
+            )
+          )}
         </fieldset>
         <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
           <Link
