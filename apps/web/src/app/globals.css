@@ -89,6 +89,36 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+.farmer-splash {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  opacity: 0;
+  animation: farmer-splash-enter 420ms ease-out forwards;
+}
+
+.farmer-splash.is-exiting {
+  opacity: 0;
+  transform: scale(0.99);
+  animation: none;
+  pointer-events: none;
+  transition:
+    opacity 450ms ease,
+    transform 450ms ease;
+}
+
+@keyframes farmer-splash-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Devanagari reads small at Latin sizes: one step up for Hindi. */
 html[lang="hi"] body {
   font-size: 0.9375rem;

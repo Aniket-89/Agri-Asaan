@@ -44,10 +44,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // vendor/ holds static third-party files (the MapLibre worker) and demo/
-  // static demo files (the sample drone GeoTIFF); neither gets a locale
-  // prefix.
+  // vendor/ and content/ hold static files that should not get a locale prefix.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|vendor/|demo/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|vendor/|content/|demo/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

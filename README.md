@@ -70,9 +70,11 @@ npm run start
 
 CI (`.github/workflows/ci.yml`) runs all of these, plus a generated-type drift check, on every pull request.
 
-## Demo data
+## Local data
 
-`npm run db:reset` seeds fake users for every role. See `docs/database/local-development.md` for the logins and the white-label demo domain.
+`npm run db:reset` creates local users for every role. See `docs/database/local-development.md` for the logins and local organization domain.
+
+The Smart Crop Doctor farmer experience is available at `/en/farmer`.
 
 ## Database commands
 

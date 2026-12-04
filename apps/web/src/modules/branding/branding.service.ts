@@ -17,6 +17,16 @@ export async function getPublicBranding(hostHeader: string | null): Promise<Bran
     return PLATFORM_DEFAULT_BRANDING;
   }
 
+  const isLocalHostname =
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    /^192\.168\./.test(hostname) ||
+    /^10\./.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(hostname);
+  if (isLocalHostname) {
+    return PLATFORM_DEFAULT_BRANDING;
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_public_branding", {
     p_hostname: hostname,
