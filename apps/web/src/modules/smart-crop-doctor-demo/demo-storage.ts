@@ -41,6 +41,16 @@ function mergeById<T extends { id: string }>(saved: T[], seed: T[]): T[] {
   return mergeByKey(saved, seed, (item) => item.id);
 }
 
+function mergeSeededReports(saved: DemoState["reports"], seed: DemoSeed["reports"]) {
+  const savedById = new Map(saved.map((report) => [report.id, report]));
+  const seedIds = new Set(seed.map((report) => report.id));
+
+  return [
+    ...seed.map((report) => ({ ...savedById.get(report.id), ...report })),
+    ...saved.filter((report) => !seedIds.has(report.id)),
+  ];
+}
+
 function mergeSeedRecords(saved: DemoState, seed: DemoSeed): DemoState {
   const accounts = mergeById(saved.accounts, seed.accounts).map((account) => {
     const seedAccount = seed.accounts.find((item) => item.id === account.id);
@@ -56,7 +66,7 @@ function mergeSeedRecords(saved: DemoState, seed: DemoSeed): DemoState {
     ...saved,
     accounts,
     farms: mergeById(saved.farms, seed.farms),
-    reports: mergeById(saved.reports, seed.reports),
+    reports: mergeSeededReports(saved.reports, seed.reports),
     bookings: mergeById(saved.bookings, seed.bookings),
     alerts: mergeById(saved.alerts, seed.alerts),
     notifications: mergeById(saved.notifications, seed.notifications),

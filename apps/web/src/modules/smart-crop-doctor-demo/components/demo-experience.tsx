@@ -2510,9 +2510,9 @@ function ReportScreen({
         <figure className="overflow-hidden rounded-2xl bg-surface shadow-soft">
           <Image
             src={report.visualizationImage}
-            alt="False-colour vegetation-index image of the chilli field. Green covers most of the outlined area, with yellow, orange and red zones mainly along the left side."
-            width={894}
-            height={618}
+            alt={`False-colour vegetation-index map inside the outlined ${farm.crop} field, showing areas of different relative vegetation colour.`}
+            width={report.visualizationWidth ?? 894}
+            height={report.visualizationHeight ?? 618}
             sizes="(max-width: 896px) 100vw, 896px"
             className="h-auto w-full"
           />
@@ -2578,7 +2578,10 @@ function ReportScreen({
       </Panel>
 
       <section>
-        <SectionTitle eyebrow="Field observations" title="What we found" />
+        <SectionTitle
+          eyebrow={report.areaEstimateOnly ? "To verify in the field" : "Field observations"}
+          title={report.areaEstimateOnly ? "Field checks to consider" : "What we found"}
+        />
         <div className="space-y-4">
           {report.findings.map((finding) => {
             const checked = checkedFindingIds.includes(finding.id);
@@ -2594,8 +2597,9 @@ function ReportScreen({
                     <h3 className="mt-2 text-lg font-bold">{finding.title}</h3>
                   </div>
                   <span className="rounded-lg bg-canvas px-3 py-2 text-sm font-semibold">
-                    {report.areaEstimateOnly ? "~" : ""}
-                    {finding.areaAcres} acres · {finding.where}
+                    {report.areaEstimateOnly && finding.areaAcres === 0
+                      ? `Area not assessed · ${finding.where}`
+                      : `${report.areaEstimateOnly ? "~" : ""}${finding.areaAcres} acres · ${finding.where}`}
                   </span>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">

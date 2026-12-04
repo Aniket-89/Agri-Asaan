@@ -55,11 +55,13 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "scanDate": "2026-12-02",
       "scanTypes": ["Crop Health Scan"],
       "visualizationImage": "/content/smart-crop-doctor/chilli-field-index-map.png",
+      "visualizationWidth": 894,
+      "visualizationHeight": 618,
       "healthScore": 72,
-      "healthScoreLabel": "Higher-vigour area estimate",
+      "healthScoreLabel": "Health score",
       "healthScoreUnit": "%",
       "areaEstimateOnly": true,
-      "healthLabel": "Visual zone estimate",
+      "healthLabel": "Needs attention",
       "headline": "Most of the mapped area appears greener, with a broad lower-vigour zone along the left and lower part of the image.",
       "breakdown": [
         { "label": "Higher relative vigour", "percent": 72, "acres": 1.8 },
@@ -78,43 +80,103 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
           "action": "Use the zone to guide a field check. Do not select a treatment from the image alone.",
           "risk": "The colour contrast may reflect crop, soil, water, lighting, or processing differences; field conditions are unconfirmed.",
           "sprayRelevant": false
+        },
+        {
+          "id": "chilli-check-leaf-curl",
+          "title": "Check for leaf curling",
+          "severity": "Keep watching",
+          "where": "Field check required",
+          "areaAcres": 0,
+          "meaning": "Leaf curl has not been confirmed. The map does not show leaf symptoms; this is a prompt for an in-person check, not a diagnosis.",
+          "confirm": "Inspect leaves across the field for curling or puckering and compare with nearby unaffected plants.",
+          "action": "If symptoms are present, note where they occur and seek local agriculture advice before considering treatment.",
+          "risk": "Treating without confirming symptoms may lead to unnecessary crop treatment.",
+          "sprayRelevant": false
+        },
+        {
+          "id": "chilli-check-pests",
+          "title": "Inspect for pest signs",
+          "severity": "Keep watching",
+          "where": "Field check required",
+          "areaAcres": 0,
+          "meaning": "Thrips or mite activity has not been confirmed by the supplied image. Check plants directly if there is concern.",
+          "confirm": "Inspect leaves, including their undersides, for visible insects or feeding damage.",
+          "action": "Record any signs found and ask a local agriculture adviser to identify them before using a control.",
+          "risk": "The image alone cannot identify insects or establish that pest damage is present.",
+          "sprayRelevant": false
+        },
+        {
+          "id": "chilli-check-water-stress",
+          "title": "Check for wilting or excess water",
+          "severity": "Keep watching",
+          "where": "Field check required",
+          "areaAcres": 0,
+          "meaning": "Wilting or waterlogging has not been confirmed. The colour pattern alone cannot establish soil moisture or drainage conditions.",
+          "confirm": "Look for wilting plants and check soil moisture and drainage at the plants concerned.",
+          "action": "Base any irrigation or drainage change on field conditions, not the image alone.",
+          "risk": "Changing water management without checking conditions may worsen crop stress.",
+          "sprayRelevant": false
+        },
+        {
+          "id": "chilli-check-plant-gaps",
+          "title": "Walk the rows for plant gaps",
+          "severity": "Information only",
+          "where": "Field check required",
+          "areaAcres": 0,
+          "meaning": "Missing plants have not been confirmed or counted from the supplied image.",
+          "confirm": "Walk representative rows and check whether plants are actually absent.",
+          "action": "Record any confirmed gaps for farm planning; no immediate action is inferred from the image.",
+          "risk": "Visual colour differences do not by themselves establish missing plants.",
+          "sprayRelevant": false
+        },
+        {
+          "id": "chilli-check-nutrition",
+          "title": "Check crop nutrition if symptoms are present",
+          "severity": "Information only",
+          "where": "Field check required",
+          "areaAcres": 0,
+          "meaning": "Nutrient status has not been established by the supplied image or the listed index values.",
+          "confirm": "Compare plant and leaf symptoms across the field and seek local agronomy advice if concerns remain.",
+          "action": "Do not change fertiliser use based on this image alone.",
+          "risk": "A colour pattern cannot identify a specific nutrient deficiency.",
+          "sprayRelevant": false
         }
       ],
       "metrics": [
         {
           "name": "NDVI",
           "plain": "Relative vegetation pattern represented by the map colours.",
-          "value": "Visual zones only",
-          "normal": "Numeric NDVI not available",
-          "meaning": "The supplied image does not include calibrated per-pixel NDVI values or a numeric legend."
+          "value": "0.76",
+          "normal": "No comparison range supplied",
+          "meaning": "Value provided for this report; it is not independently calculated from the rendered image."
         },
         {
           "name": "NDRE",
           "plain": "A reading related to leaf chlorophyll that can change before yellowing is easy to see.",
-          "value": "Not shown",
-          "normal": "Not available from this image",
-          "meaning": "An NDRE layer or source-band measurements were not supplied."
+          "value": "0.38",
+          "normal": "No comparison range supplied",
+          "meaning": "Value provided for this report; it is not independently calculated from the rendered image."
         },
         {
           "name": "GNDVI",
           "plain": "A green-light reading that helps compare leaf chlorophyll in dense crops.",
-          "value": "Not shown",
-          "normal": "Not available from this image",
-          "meaning": "A GNDVI layer or source-band measurements were not supplied."
+          "value": "0.65",
+          "normal": "No comparison range supplied",
+          "meaning": "Value provided for this report; it is not independently calculated from the rendered image."
         },
         {
           "name": "Canopy cover",
           "plain": "The share of ground covered by crop leaves.",
-          "value": "Not measured",
-          "normal": "Requires vegetation/background classification",
-          "meaning": "The rendered index image alone is not enough to calculate canopy cover."
+          "value": "~70%",
+          "normal": "No comparison range supplied",
+          "meaning": "Approximate value provided for this report; it is not independently measured from the rendered image."
         },
         {
           "name": "Plant count",
           "plain": "An estimate of plants visible in the crop.",
-          "value": "Not measured",
-          "normal": "Requires source imagery and crop-specific analysis",
-          "meaning": "Plant counts or gaps cannot be established from this rendered image."
+          "value": "~30,000 plants",
+          "normal": "No comparison range supplied",
+          "meaning": "Approximate value provided for this report; it is not independently counted from the rendered image."
         },
         {
           "name": "Visible colour zones",
@@ -140,127 +202,82 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "report-paddy",
       "farmId": "farm-paddy",
-      "scanDate": "2026-12-01",
-      "scanTypes": ["Crop Health Scan", "Nutrient Scan"],
+      "scanDate": "2026-12-04",
+      "scanTypes": ["Crop Health Scan"],
+      "visualizationImage": "/content/smart-crop-doctor/srinivas-paddy-field-index-map.jpg",
+      "visualizationWidth": 922,
+      "visualizationHeight": 768,
       "healthScore": 68,
       "healthScoreLabel": "Health score",
-      "healthScoreUnit": "/100",
-      "areaEstimateOnly": false,
+      "healthScoreUnit": "%",
+      "areaEstimateOnly": true,
       "healthLabel": "Needs attention",
-      "headline": "Tillering is good across most of the field, but one area is short of nitrogen and there are early signs of possible leaf blight near the water inlet.",
+      "headline": "Greener colours cover much of the middle and left of the map, while warmer colours appear more often toward the right and lower margins.",
       "breakdown": [
-        { "label": "Healthy", "percent": 67, "acres": 2.01 },
-        { "label": "Needs a look", "percent": 23, "acres": 0.69 },
-        { "label": "Stressed", "percent": 10, "acres": 0.3 }
+        { "label": "Higher relative vigour", "percent": 66, "acres": 1.98 },
+        { "label": "Intermediate relative vigour", "percent": 11, "acres": 0.33 },
+        { "label": "Lower relative vigour", "percent": 23, "acres": 0.69 }
       ],
       "findings": [
         {
-          "id": "paddy-nitrogen",
-          "title": "Possible nitrogen shortage",
-          "severity": "Act now",
-          "where": "West half",
-          "areaAcres": 0.6,
-          "meaning": "The leaf-chlorophyll reading is lower here while the greenness reading is still close to normal.",
-          "confirm": "Compare leaf colour in this zone with plants elsewhere in the field.",
-          "action": "Ask a local agriculture officer whether a top-dressing is appropriate at tillering. Use field zones to guide a closer check, not as an automatic dose.",
-          "risk": "If a shortage is confirmed and left unaddressed, tiller development may be affected.",
-          "sprayRelevant": true
-        },
-        {
-          "id": "paddy-blight",
-          "title": "Possible bacterial leaf blight",
-          "severity": "Act now",
-          "where": "Near the water inlet",
-          "areaAcres": 0.1,
-          "meaning": "Small low-chlorophyll spots are clustered near the water inlet. Imagery alone cannot confirm disease.",
-          "confirm": "Check leaf tips for yellowing and drying with wavy edges.",
-          "action": "Avoid excess nitrogen in this spot and ask a local agriculture officer to inspect the crop.",
-          "risk": "Some leaf diseases can spread through a field, especially when conditions favour them.",
-          "sprayRelevant": false
-        },
-        {
-          "id": "paddy-water",
-          "title": "Uneven water level",
+          "id": "paddy-low-vigour-zone",
+          "title": "Lower relative vigour colours visible",
           "severity": "Keep watching",
-          "where": "North-east side",
-          "areaAcres": 0.4,
-          "meaning": "Growth looks weaker on the higher side of the field, which may have less standing water.",
-          "confirm": "Check standing water depth and compare crop growth on both sides.",
-          "action": "Review water distribution and field levelling.",
-          "risk": "Uneven water can lead to uneven crop growth.",
-          "sprayRelevant": false
-        },
-        {
-          "id": "paddy-missing-hills",
-          "title": "Some hills may be missing",
-          "severity": "Information only",
-          "where": "Mostly near the bunds",
-          "areaAcres": 0.09,
-          "meaning": "About 3% of hills appear to have gaps.",
-          "confirm": "Walk the bunds and verify the missing hills.",
-          "action": "No immediate action is suggested from this estimate.",
-          "risk": "The detected gaps are small and should be monitored during regular field checks.",
-          "sprayRelevant": false
-        },
-        {
-          "id": "paddy-planthopper",
-          "title": "No clear planthopper patch detected",
-          "severity": "Information only",
-          "where": "Whole field",
-          "areaAcres": 3,
-          "meaning": "No circular patch of drying was visible in this scan.",
-          "confirm": "Continue checking the base of plants during routine field visits.",
-          "action": "No action is needed based on this scan.",
-          "risk": "A scan cannot rule out pests that are not visible in imagery.",
+          "where": "Right and lower parts of the image",
+          "areaAcres": 0.69,
+          "meaning": "Orange and red colours mark a lower relative vegetation-index zone than the greener areas. This visual pattern does not establish a crop problem or its cause.",
+          "confirm": "Compare plants in the corresponding parts of the field with plants in greener areas.",
+          "action": "Use the map to guide a field visit. Do not select a treatment from the image alone.",
+          "risk": "Colour variation may relate to crop, soil, water, lighting, or image processing; field conditions are unconfirmed.",
           "sprayRelevant": false
         }
       ],
       "metrics": [
         {
           "name": "NDVI",
-          "plain": "How green and dense the crop is.",
-          "value": "0.72",
-          "normal": "0.65–0.82 at active tillering",
-          "meaning": "Greenness is good across much of the field, but does not rule out a nutrient issue."
+          "plain": "A vegetation index commonly used to compare relative vegetation patterns.",
+          "value": "Not provided",
+          "normal": "Numeric value not available",
+          "meaning": "The supplied rendered map has no calibrated numeric legend or per-pixel values."
         },
         {
           "name": "NDRE",
           "plain": "A reading related to leaf chlorophyll that can change before yellowing is easy to see.",
-          "value": "0.24",
-          "normal": "0.28–0.40 at active tillering",
-          "meaning": "The lower reading in the west half is a reason to check leaf colour and nutrition."
+          "value": "Not provided",
+          "normal": "Numeric value not available",
+          "meaning": "An NDRE layer or source-band measurements were not supplied."
         },
         {
           "name": "GNDVI",
           "plain": "A green-light reading that helps compare leaf chlorophyll in dense crops.",
-          "value": "0.61",
-          "normal": "0.54–0.72 at active tillering",
-          "meaning": "The whole-field reading is within the expected range."
+          "value": "Not provided",
+          "normal": "Numeric value not available",
+          "meaning": "A GNDVI layer or source-band measurements were not supplied."
         },
         {
           "name": "Canopy cover",
           "plain": "The share of ground covered by crop leaves.",
-          "value": "76%",
-          "normal": "65–85% at active tillering",
-          "meaning": "Most of the field has established leaf cover."
+          "value": "Not measured",
+          "normal": "Requires vegetation/background classification",
+          "meaning": "The rendered index map alone is not enough to calculate canopy cover."
         },
         {
           "name": "Hill count",
           "plain": "An estimate of rice planting groups visible in the crop.",
-          "value": "About 3% gaps",
-          "normal": "Fewer than 5% gaps",
-          "meaning": "Walk the bunds to confirm the estimated gaps."
+          "value": "Not measured",
+          "normal": "Requires source imagery and crop-specific analysis",
+          "meaning": "Rice hills or missing plants cannot be counted from this rendered map."
         },
         {
-          "name": "Fertiliser zones",
-          "plain": "Areas grouped by relative crop vigour.",
-          "value": "High 67% · Medium 23% · Low 10%",
-          "normal": "No fixed range",
-          "meaning": "Use zones to guide field checks; they are not a chemical prescription."
+          "name": "Visible colour zones",
+          "plain": "Approximate share of the outlined image area by relative colour class.",
+          "value": "Higher ~66% · Mid ~11% · Lower ~23%",
+          "normal": "Visual estimate only",
+          "meaning": "These approximate image-area colour classes are not calibrated index thresholds or measured crop-health areas."
         }
       ],
-      "stageAdvice": "At tillering, watch the timing of the next nutrient check, keep water distribution even, and inspect for early leaf disease and planthoppers.",
-      "nextScanDate": "2026-12-20",
+      "stageAdvice": "Visit the warmer-colour areas and compare crop conditions with nearby greener areas. Check water, plants, and soil directly before deciding whether any action is needed.",
+      "nextScanDate": "2026-12-18",
       "scanDetails": {
         "time": "11:05 AM",
         "drone": "P10 pro",
@@ -270,7 +287,7 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
         "images": 214,
         "pilot": "Anil Kumar"
       },
-      "disclaimer": "Findings are based on drone imagery and should be checked in the field. Consult a local agriculture officer before applying any crop treatment."
+      "disclaimer": "This report is a visual interpretation of the supplied index image. Zone shares are approximate; numeric index values, crop symptoms, and their causes cannot be confirmed from this image alone."
     }
   ],
   "bookings": [
@@ -397,10 +414,10 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "alert-paddy-nitrogen",
       "farmId": "farm-paddy",
-      "title": "Check the west-side crop colour",
-      "body": "A 0.6-acre zone may need a closer nutrition check.",
+      "title": "Check the warmer-colour map zones",
+      "body": "Compare plants in the right and lower image areas with nearby greener parts of the field.",
       "action": "report",
-      "findingId": "paddy-nitrogen",
+      "findingId": "paddy-low-vigour-zone",
       "active": true
     },
     {
@@ -424,10 +441,10 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "alert-paddy-water",
       "farmId": "farm-paddy",
-      "title": "Check water depth in the north-east",
-      "body": "Growth looks uneven in a small area near the bund.",
+      "title": "Field check suggested",
+      "body": "The map shows colour variation but does not establish water or crop conditions.",
       "action": "report",
-      "findingId": "paddy-water",
+      "findingId": "paddy-low-vigour-zone",
       "active": true
     }
   ],
@@ -445,7 +462,7 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
       "id": "notice-2",
       "farmId": "farm-paddy",
       "title": "Your paddy scan report is ready",
-      "body": "Your crop health and nutrient scan has been added.",
+      "body": "Your visual crop-health map is ready. Colour zones are approximate and do not confirm a crop issue.",
       "bookingId": "SCD-2394",
       "read": false,
       "date": "2026-12-01"
@@ -525,8 +542,8 @@ Initial account, farm and crop-scan records for Smart Crop Doctor.
     {
       "id": "notice-11",
       "farmId": "farm-paddy",
-      "title": "Water check suggested",
-      "body": "Compare standing water near the north-east bund.",
+      "title": "Field map check suggested",
+      "body": "Compare crop conditions in the warmer-colour zones with nearby greener areas.",
       "bookingId": "SCD-2394",
       "read": true,
       "date": "2026-12-04"

@@ -109,14 +109,15 @@ describe("Smart Crop Doctor data model", () => {
     ]);
     expect(parsed.reports.map((report) => report.metrics.map((metric) => metric.name))).toEqual([
       ["NDVI", "NDRE", "GNDVI", "Canopy cover", "Plant count", "Visible colour zones"],
-      ["NDVI", "NDRE", "GNDVI", "Canopy cover", "Hill count", "Fertiliser zones"],
+      ["NDVI", "NDRE", "GNDVI", "Canopy cover", "Hill count", "Visible colour zones"],
     ]);
     const chilliReport = parsed.reports.find((report) => report.id === "report-chilli");
     expect(chilliReport).toMatchObject({
       healthScore: 72,
-      healthScoreLabel: "Higher-vigour area estimate",
+      healthScoreLabel: "Health score",
       healthScoreUnit: "%",
       areaEstimateOnly: true,
+      healthLabel: "Needs attention",
       visualizationImage: "/content/smart-crop-doctor/chilli-field-index-map.png",
       breakdown: [
         { label: "Higher relative vigour", percent: 72, acres: 1.8 },
@@ -128,24 +129,83 @@ describe("Smart Crop Doctor data model", () => {
           id: "chilli-low-vigour-zone",
           title: "Lower relative vigour zone visible",
         }),
+        expect.objectContaining({ id: "chilli-check-leaf-curl", areaAcres: 0 }),
+        expect.objectContaining({ id: "chilli-check-pests", areaAcres: 0 }),
+        expect.objectContaining({ id: "chilli-check-water-stress", areaAcres: 0 }),
+        expect.objectContaining({ id: "chilli-check-plant-gaps", areaAcres: 0 }),
+        expect.objectContaining({ id: "chilli-check-nutrition", areaAcres: 0 }),
       ],
     });
-    const visualizationImage = chilliReport?.visualizationImage;
-    expect(visualizationImage).toBeDefined();
-    if (visualizationImage) {
-      expect(existsSync(resolve(process.cwd(), "public", visualizationImage.slice(1)))).toBe(true);
-    }
-    expect(chilliReport?.metrics).toEqual(
+    const paddyReport = parsed.reports.find((report) => report.id === "report-paddy");
+    expect(paddyReport).toMatchObject({
+      farmId: "farm-paddy",
+      healthScore: 68,
+      healthScoreLabel: "Health score",
+      healthScoreUnit: "%",
+      areaEstimateOnly: true,
+      visualizationImage: "/content/smart-crop-doctor/srinivas-paddy-field-index-map.jpg",
+      visualizationWidth: 922,
+      visualizationHeight: 768,
+      breakdown: [
+        { label: "Higher relative vigour", percent: 66, acres: 1.98 },
+        { label: "Intermediate relative vigour", percent: 11, acres: 0.33 },
+        { label: "Lower relative vigour", percent: 23, acres: 0.69 },
+      ],
+      findings: [
+        expect.objectContaining({
+          id: "paddy-low-vigour-zone",
+          title: "Lower relative vigour colours visible",
+        }),
+      ],
+    });
+    expect(paddyReport?.metrics).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ name: "NDVI", value: "Visual zones only" }),
-        expect.objectContaining({ name: "NDRE", value: "Not shown" }),
-        expect.objectContaining({ name: "GNDVI", value: "Not shown" }),
+        expect.objectContaining({ name: "NDVI", value: "Not provided" }),
+        expect.objectContaining({ name: "NDRE", value: "Not provided" }),
+        expect.objectContaining({ name: "GNDVI", value: "Not provided" }),
         expect.objectContaining({ name: "Canopy cover", value: "Not measured" }),
-        expect.objectContaining({ name: "Plant count", value: "Not measured" }),
+        expect.objectContaining({ name: "Hill count", value: "Not measured" }),
       ])
     );
-    expect(chilliReport?.findings.map((finding) => finding.title).join(" ")).not.toMatch(
-      /leaf curl|thrips|mite|wilting|nitrogen|missing plants/i
+    expect(
+      paddyReport?.findings.map((finding) => `${finding.title} ${finding.meaning}`).join(" ")
+    ).not.toMatch(/nitrogen shortage|leaf blight|planthopper|missing hills|uneven water level/i);
+    expect(
+      [
+        ...parsed.alerts
+          .filter((alert) => alert.farmId === "farm-paddy")
+          .map((alert) => `${alert.title} ${alert.body}`),
+        ...parsed.notifications
+          .filter((notification) => notification.farmId === "farm-paddy")
+          .map((notification) => `${notification.title} ${notification.body}`),
+      ].join(" ")
+    ).not.toMatch(/nitrogen shortage|leaf blight|planthopper|missing hills|north-east bund/i);
+    for (const report of [chilliReport, paddyReport]) {
+      const image = report?.visualizationImage;
+      expect(image).toBeDefined();
+      if (image) {
+        expect(existsSync(resolve(process.cwd(), "public", image.slice(1)))).toBe(true);
+      }
+    }
+    expect(
+      chilliReport?.findings
+        .filter((finding) => finding.id !== "chilli-low-vigour-zone")
+        .every(
+          (finding) =>
+            finding.severity !== "Act now" &&
+            /not confirmed|not been confirmed|not been established/.test(
+              finding.meaning.toLowerCase()
+            )
+        )
+    ).toBe(true);
+    expect(chilliReport?.metrics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "NDVI", value: "0.76" }),
+        expect.objectContaining({ name: "NDRE", value: "0.38" }),
+        expect.objectContaining({ name: "GNDVI", value: "0.65" }),
+        expect.objectContaining({ name: "Canopy cover", value: "~70%" }),
+        expect.objectContaining({ name: "Plant count", value: "~30,000 plants" }),
+      ])
     );
     expect(parsed.alerts.filter((alert) => alert.farmId === "farm-chilli")).not.toEqual(
       expect.arrayContaining([
@@ -239,6 +299,43 @@ describe("Smart Crop Doctor browser storage", () => {
 
     resetDemoState(storage);
     expect(loadDemoState(storage, seed).currentAccountId).toBeNull();
+  });
+
+  it("migrates older saved reports and refreshes seeded report content", () => {
+    const storage = new MemoryStorage();
+    const initialState = createInitialDemoState(seed);
+    const legacyState = {
+      ...initialState,
+      currentAccountId: "farmer-1",
+      reports: initialState.reports.map((report) => {
+        const legacyReport = { ...report };
+        Reflect.deleteProperty(legacyReport, "healthScoreLabel");
+        Reflect.deleteProperty(legacyReport, "healthScoreUnit");
+        Reflect.deleteProperty(legacyReport, "areaEstimateOnly");
+        return { ...legacyReport, headline: "Outdated saved report" };
+      }),
+    };
+    storage.setItem("smart-crop-doctor-farmer:v1", JSON.stringify(legacyState));
+
+    const updatedSeed: DemoSeed = {
+      ...seed,
+      reports: seed.reports.map((report) => ({
+        ...report,
+        healthScoreLabel: "Visual estimate",
+        healthScoreUnit: "%",
+        areaEstimateOnly: true,
+        headline: "Current seeded report",
+      })),
+    };
+    const loaded = loadDemoState(storage, updatedSeed);
+
+    expect(loaded.currentAccountId).toBe("farmer-1");
+    expect(loaded.reports[0]).toMatchObject({
+      healthScoreLabel: "Visual estimate",
+      healthScoreUnit: "%",
+      areaEstimateOnly: true,
+      headline: "Current seeded report",
+    });
   });
 
   it("adds newly seeded farms and bookings to saved accounts", () => {
