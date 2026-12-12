@@ -52,7 +52,7 @@ async function SetPasswordForm({
     <form action={setPasswordAction} className="space-y-4">
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-[14px] bg-field text-brand shadow-inset"
+        className="flex size-14 items-center justify-center rounded-card bg-olive-100 text-olive-700 "
       >
         <KeyIcon className="size-8" />
       </span>

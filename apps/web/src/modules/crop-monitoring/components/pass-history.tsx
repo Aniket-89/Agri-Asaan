@@ -88,7 +88,7 @@ export function PassHistory({
           </>
         );
         const base =
-          "flex w-28 shrink-0 flex-col gap-1 rounded-[10px] p-2.5 text-left transition-shadow";
+          "flex w-28 shrink-0 flex-col gap-1 rounded-control p-2.5 text-left transition-shadow";
         return (
           <li key={pass.id} className="flex">
             {pass.value !== null && !selected ? (

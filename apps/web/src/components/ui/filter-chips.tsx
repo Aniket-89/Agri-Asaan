@@ -14,15 +14,17 @@ export function FilterChips({
       aria-label={label}
       className="-mx-4 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:pr-6 sm:pl-0 [&::-webkit-scrollbar]:hidden"
     >
-      <ul className="flex w-max gap-1 rounded-xl bg-field p-1 shadow-inset">
+      <ul className="flex w-max gap-1 rounded-control bg-olive-100 p-1">
         {items.map((item) => (
           <li key={item.key}>
             <Link
               href={item.href}
               scroll={false}
               aria-current={item.active ? "page" : undefined}
-              className={`flex min-h-10 items-center rounded-[10px] px-4 text-[13px] font-semibold whitespace-nowrap transition ${
-                item.active ? "bg-surface text-brand shadow-soft" : "text-ink-muted hover:text-ink"
+              className={`flex min-h-9 items-center rounded-[9px] px-3.5 text-[13px] font-semibold whitespace-nowrap transition ${
+                item.active
+                  ? "bg-white text-olive-900 shadow-lift"
+                  : "text-olive-800/70 hover:text-olive-950"
               }`}
             >
               {item.label}

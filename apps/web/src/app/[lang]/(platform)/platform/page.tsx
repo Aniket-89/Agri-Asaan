@@ -67,7 +67,7 @@ async function Overview() {
         {tiles.map(({ icon: Icon, label, value, note, href }) => {
           const body = (
             <>
-              <span className="flex size-10 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">
+              <span className="flex size-10 items-center justify-center rounded-control bg-olive-100 text-olive-700 ">
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="mt-3 block text-[13px] font-semibold text-ink-muted">{label}</span>
@@ -83,7 +83,7 @@ async function Overview() {
               ) : null}
             </>
           );
-          const className = "block rounded-[14px] bg-surface p-4 shadow-soft sm:p-5";
+          const className = "block rounded-card bg-surface p-4 shadow-soft sm:p-5";
           return href ? (
             <Link
               key={label}

@@ -69,7 +69,7 @@ async function PilotDetailContent({
         <div className="flex items-start gap-4">
           <span
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-field text-xl font-semibold text-brand shadow-inset"
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-olive-100 text-xl font-semibold text-olive-700"
           >
             {pilot.name.trim().charAt(0).toUpperCase()}
           </span>

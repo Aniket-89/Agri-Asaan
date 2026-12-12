@@ -44,7 +44,7 @@ export function WeatherStrip({
   return (
     <dl
       aria-label={`${t.heading}: ${t.now}`}
-      className="flex items-center gap-2.5 rounded-[10px] bg-surface/95 px-3 py-2 text-[13px] text-ink shadow-float backdrop-blur"
+      className="flex items-center gap-2.5 rounded-control bg-surface/95 px-3 py-2 text-[13px] text-ink shadow-float backdrop-blur"
     >
       <Item
         icon={<ThermometerIcon />}

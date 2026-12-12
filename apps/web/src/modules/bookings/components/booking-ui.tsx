@@ -190,7 +190,7 @@ export function BookingList({
   showFarmer?: boolean;
 }) {
   return (
-    <ul className="space-y-1 rounded-[14px] bg-surface p-1.5 shadow-soft">
+    <ul className="space-y-1 rounded-card bg-surface p-1.5 shadow-soft">
       {bookings.map((booking) => (
         <li key={booking.id}>
           <Link
@@ -200,7 +200,7 @@ export function BookingList({
             {showFarmer ? (
               <span
                 aria-hidden="true"
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-brand"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-olive-100 text-olive-700"
               >
                 <UserIcon className="size-5" />
               </span>
@@ -286,7 +286,7 @@ export function BookingForm({
   return (
     <section
       id={scan ? "book-drone-scan" : "book-spray"}
-      className="scroll-mt-20 space-y-5 rounded-[14px] bg-surface p-4 shadow-soft sm:p-6"
+      className="scroll-mt-20 space-y-5 rounded-card bg-surface p-4 shadow-soft sm:p-6"
       aria-labelledby={scan ? "book-drone-scan-heading" : "book-spray-heading"}
     >
       <h2

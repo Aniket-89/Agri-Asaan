@@ -50,14 +50,14 @@ async function Organizations() {
           text={p.organizations.empty}
         />
       ) : (
-        <ul className="space-y-1 rounded-[14px] bg-surface p-1.5 shadow-soft">
+        <ul className="space-y-1 rounded-card bg-surface p-1.5 shadow-soft">
           {organizations.map((organization) => (
             <li key={organization.id}>
               <Link
                 href={withLocale(locale, `/platform/organizations/${organization.id}`)}
-                className="flex items-center gap-3 rounded-[10px] px-3 py-3 transition hover:bg-canvas"
+                className="flex items-center gap-3 rounded-control px-3 py-3 transition hover:bg-canvas"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-olive-100 text-olive-700 ">
                   <BuildingsIcon className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">

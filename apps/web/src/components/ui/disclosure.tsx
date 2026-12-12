@@ -18,7 +18,7 @@ export function Disclosure({
 }) {
   return (
     <details
-      className={`group ${card ? "rounded-[14px] bg-surface shadow-soft" : "rounded-xl bg-canvas"}`}
+      className={`group ${card ? "rounded-card bg-surface shadow-soft" : "rounded-xl bg-canvas"}`}
       open={open}
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-brand [&::-webkit-details-marker]:hidden">

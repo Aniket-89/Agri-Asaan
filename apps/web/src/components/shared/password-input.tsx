@@ -39,7 +39,7 @@ export function PasswordInput({ label, hint, toggleLabels, ...inputProps }: Pass
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? toggleLabels.hide : toggleLabels.show}
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-[10px] text-ink-muted transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:outline-none"
+          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-control text-ink-muted transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:outline-none"
         >
           <Icon className="size-5" aria-hidden />
         </button>

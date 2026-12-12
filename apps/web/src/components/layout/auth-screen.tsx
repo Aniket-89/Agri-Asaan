@@ -37,7 +37,7 @@ export async function AuthScreen({ children }: { children: ReactNode }) {
           names={{ en: t.language.enShort, hi: t.language.hiShort }}
         />
       </header>
-      <main className="mx-auto mt-4 w-full max-w-md space-y-5 rounded-[14px] bg-surface p-6 shadow-soft sm:mt-10 sm:p-8">
+      <main className="mx-auto mt-4 w-full max-w-md space-y-5 rounded-card bg-surface p-6 shadow-soft sm:mt-10 sm:p-8">
         {children}
       </main>
     </div>

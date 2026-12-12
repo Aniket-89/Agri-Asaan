@@ -73,7 +73,7 @@ async function RegistrationForm({
       {search.error ? <StatusBanner kind="error" text={f.errors[search.error]} /> : null}
       <form
         action={registerFarmerAction}
-        className="space-y-4 rounded-[14px] bg-surface p-4 shadow-soft sm:p-5"
+        className="space-y-4 rounded-card bg-surface p-4 shadow-soft sm:p-5"
       >
         {/* Fresh id per rendered form: resubmitting the same form cannot create a duplicate. */}
         <input type="hidden" name="id" value={crypto.randomUUID()} />
@@ -115,7 +115,7 @@ async function RegistrationForm({
           </select>
         </Field>
         <FarmerAddressFields places={places} t={t.register} />
-        <fieldset className="rounded-[10px] bg-field p-4">
+        <fieldset className="rounded-control bg-field p-4">
           <legend className="sr-only">{f.consentHeading}</legend>
           <p aria-hidden="true" className="mb-2 text-sm font-semibold text-ink">
             {f.consentHeading}

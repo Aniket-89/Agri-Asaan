@@ -37,7 +37,7 @@ export function FleetJobStats({
   return (
     <dl className="grid grid-cols-2 gap-3">
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-[14px] bg-surface p-4 shadow-soft">
+        <div key={stat.label} className="rounded-card bg-surface p-4 shadow-soft">
           <dt className="text-[13px] text-ink-muted">{stat.label}</dt>
           <dd className="mt-1 text-2xl font-semibold text-ink tabular-nums">{stat.value}</dd>
         </div>
@@ -122,7 +122,7 @@ function JobRow({
   return (
     <Link
       href={withLocale(locale, `/dashboard/bookings/${job.bookingId}`)}
-      className="flex items-center gap-3 rounded-[14px] bg-surface p-4 shadow-soft transition-shadow hover:shadow-raised focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:outline-none"
+      className="flex items-center gap-3 rounded-card bg-surface p-4 shadow-soft transition-shadow hover:shadow-raised focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:outline-none"
     >
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="font-semibold text-ink">

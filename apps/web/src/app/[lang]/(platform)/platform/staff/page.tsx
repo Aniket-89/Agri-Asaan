@@ -103,10 +103,10 @@ async function Staff({
       ) : (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-ink">{s.listHeading}</h2>
-          <ul className="space-y-1 rounded-[14px] bg-surface p-1.5 shadow-soft">
+          <ul className="space-y-1 rounded-card bg-surface p-1.5 shadow-soft">
             {members.map((member) => (
-              <li key={member.id} className="flex items-center gap-3 rounded-[10px] px-3 py-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">
+              <li key={member.id} className="flex items-center gap-3 rounded-control px-3 py-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-olive-100 text-olive-700 ">
                   <UserGearIcon className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">

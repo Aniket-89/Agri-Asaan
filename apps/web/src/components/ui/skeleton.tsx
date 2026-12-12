@@ -19,7 +19,7 @@ export function SkeletonCard({
   return (
     <div
       aria-hidden
-      className={`space-y-3 rounded-[14px] bg-surface p-4 shadow-soft sm:p-5 ${className}`}
+      className={`space-y-3 rounded-card bg-surface p-4 shadow-soft sm:p-5 ${className}`}
     >
       <Skeleton className="h-5 w-2/5" />
       {Array.from({ length: lines }, (_, index) => (
@@ -33,7 +33,7 @@ export function SkeletonCard({
 // lines of text.
 export function SkeletonList({ rows = 3 }: { rows?: number }) {
   return (
-    <div aria-hidden className="divide-y divide-line rounded-[14px] bg-surface shadow-soft">
+    <div aria-hidden className="divide-y divide-line rounded-card bg-surface shadow-soft">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex min-h-16 items-center gap-3 px-4 py-3">
           <Skeleton className="size-12 shrink-0 rounded-lg" />

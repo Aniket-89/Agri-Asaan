@@ -11,7 +11,7 @@ export function DropAlert({ drop, text }: { drop: VigourDrop | null; text: strin
   return (
     <p
       role="status"
-      className="flex items-start gap-2 rounded-[10px] bg-sun-soft px-3 py-2 text-sm text-sun-ink"
+      className="flex items-start gap-2 rounded-control bg-sun-soft px-3 py-2 text-sm text-sun-ink"
     >
       <WarningIcon weight="bold" className="mt-0.5 size-4 shrink-0" aria-hidden />
       {text}
@@ -38,7 +38,7 @@ export function CropStageNote({
     return null;
   }
   return (
-    <div className="flex items-start gap-3 rounded-[10px] bg-field px-3 py-2.5">
+    <div className="flex items-start gap-3 rounded-control bg-field px-3 py-2.5">
       <PlantIcon className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
       <div className="min-w-0 text-sm">
         <p className="font-semibold text-ink">{title}</p>

@@ -101,7 +101,7 @@ async function MyBookingsContent({
         <StatusBanner kind="error" text={t.bookings.errors[search.bookingError]} />
       ) : null}
       {ownFarmer.inServiceArea ? null : (
-        <p className="rounded-[10px] bg-sun-soft px-4 py-3 text-sun-ink">
+        <p className="rounded-control bg-sun-soft px-4 py-3 text-sun-ink">
           {t.bookings.outsideServiceArea}
         </p>
       )}

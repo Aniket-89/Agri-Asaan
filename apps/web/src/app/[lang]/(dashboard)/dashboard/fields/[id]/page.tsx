@@ -288,7 +288,7 @@ async function FieldHealthContent({
       {!cropMonitoring ? null : !field.boundary ? (
         <Panel>
           <div className="flex flex-col items-start gap-3">
-            <span className="flex size-12 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">
+            <span className="flex size-12 items-center justify-center rounded-control bg-olive-100 text-olive-700 ">
               <PolygonIcon className="size-7" aria-hidden />
             </span>
             <h2 className="text-lg font-semibold text-ink">{c.addBoundaryTitle}</h2>
@@ -724,7 +724,7 @@ function FieldMap({
   return (
     <section aria-label={mapLabel} className="space-y-3">
       {selected.id !== latest.id ? (
-        <p className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-sky-soft px-3 py-2 text-sm text-sky">
+        <p className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-sky-soft px-3 py-2 text-sm text-sky">
           {format(c.showingPass, { date: formatPassDate(selected.observedAt, locale) })}
           <Link
             href={latestHref}
@@ -771,7 +771,7 @@ function FieldMap({
           </p>
         </>
       ) : (
-        <p className="rounded-[10px] bg-field px-3 py-2 text-sm text-ink-muted">
+        <p className="rounded-control bg-field px-3 py-2 text-sm text-ink-muted">
           {pixels && !available ? c.notInPass : c.pixelsUnavailable}
         </p>
       )}
@@ -844,7 +844,7 @@ function HealthSummary({
   const notes = (
     <>
       {isLatest && newest && newest.id !== latest.id ? (
-        <p className="rounded-[10px] bg-field px-3 py-2 text-sm text-ink">
+        <p className="rounded-control bg-field px-3 py-2 text-sm text-ink">
           {format(c.latestCloudy, {
             date: formatPassDate(newest.observedAt, locale),
             clearDate: formatPassDate(latest.observedAt, locale),
@@ -852,7 +852,7 @@ function HealthSummary({
         </p>
       ) : null}
       {isLatest && age > STALE_AFTER_DAYS ? (
-        <p className="rounded-[10px] bg-sun-soft px-3 py-2 text-sm text-sun-ink">
+        <p className="rounded-control bg-sun-soft px-3 py-2 text-sm text-sun-ink">
           {format(c.stale, { days: String(age) })}
         </p>
       ) : null}
@@ -910,7 +910,7 @@ function HealthSummary({
       <Panel>
         <div className="space-y-4">
           {heading(c.indices[layer], c.indexHints[layer])}
-          <p className="rounded-[10px] bg-field px-3 py-2 text-sm text-ink-muted">{c.notInPass}</p>
+          <p className="rounded-control bg-field px-3 py-2 text-sm text-ink-muted">{c.notInPass}</p>
           {notes}
         </div>
       </Panel>
@@ -1121,7 +1121,7 @@ function FieldSkeleton() {
       </div>
       <Skeleton className="h-12 rounded-xl" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Skeleton className="h-[60vh] max-h-[560px] min-h-80 rounded-[14px] lg:h-[560px]" />
+        <Skeleton className="h-[60vh] max-h-[560px] min-h-80 rounded-card lg:h-[560px]" />
         <div className="space-y-6">
           <SkeletonCard lines={3} />
           <SkeletonCard lines={2} />
