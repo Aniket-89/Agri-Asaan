@@ -742,7 +742,10 @@ observation date, cloud/quality limitations, and data freshness, and
 never word readings as diagnoses. By the owner's choice (2026-12-02)
 the field page carries no source line or estimate disclaimer. By the
 owner's choice (2026-12-03) the app names no third-party data or map
-source anywhere, including map and weather credits (ADR 0034).
+source anywhere, including map and weather credits (ADR 0034). By the
+owner's choice (2026-12-12) the further free Sentinel-2 readings in
+ADR 0038 (more indices, true-colour photo, weak patches, drop alert, crop
+stage) are in scope now.
 • Working end-to-end demo with fake or anonymised data.
 
 Explicitly out of scope for MVP

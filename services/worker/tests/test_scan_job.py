@@ -17,7 +17,7 @@ from jobs.scan_fields import (
     scan_all,
 )
 from satellite.ingestion.stac import BandAsset, Scene
-from satellite.processing.field_pass import Bands, ToLngLat
+from satellite.processing.field_pass import INDEX_NAMES, Bands, ToLngLat
 
 NOW = datetime(2026, 11, 27, 12, 0, tzinfo=UTC)
 TENANT = "d7a00000-0000-4000-8000-00000000000a"
@@ -89,11 +89,15 @@ def fake_read(cloudy_days: set[int]) -> ReadBands:
         shape = (20, 20)
         scl_value = 9 if item.observed_at.day in cloudy_days else 4
         bands = Bands(
+            blue=np.full(shape, 0.04),
+            green=np.full(shape, 0.08),
             red=np.full(shape, 0.05),
             nir=np.full(shape, 0.45),
             rededge=np.full(shape, 0.2),
+            rededge3=np.full(shape, 0.4),
             nir08=np.full(shape, 0.45),
             swir=np.full(shape, 0.25),
+            swir2=np.full(shape, 0.15),
             scl=np.full(shape, scl_value, dtype=np.uint8),
             transform=(10.0, 0.0, 0.0, 0.0, -10.0, 200.0),
         )
@@ -140,16 +144,19 @@ def test_backfills_new_field_and_uploads_pixels() -> None:
     qualities = [observation.quality for observation in repository.observations]
     assert qualities == ["good", "cloudy", "good"]
     cloudy = repository.observations[1]
-    assert cloudy.ndvi is None and cloudy.raster_path is None
+    assert cloudy.means == {} and cloudy.raster_path is None
     clear = repository.observations[0]
-    assert clear.ndvi == 0.8
+    assert clear.means["ndvi"] == 0.8 and clear.means["nbr"] == 0.5
     assert clear.raster_path == pixel_path(field(), scene(10).observed_at)
     assert clear.raster_path == (
-        f"{TENANT}/{FIELD_ID}/20261110T053000Z-b20261101T090000Z-s2c1-l2a-v3.json"
+        f"{TENANT}/{FIELD_ID}/20261110T053000Z-b20261101T090000Z-s2c1-l2a-v4.json"
     )
     assert all(observation.boundary_at == BOUNDARY_AT for observation in repository.observations)
     pixels = json.loads(store.files[clear.raster_path])
-    assert pixels["version"] == 1 and len(pixels["cells"]) > 50
+    assert pixels["version"] == 2 and len(pixels["cells"]) > 50
+    first = pixels["cells"][0]
+    assert set(first) == {"ring", "rgb", *INDEX_NAMES}
+    assert first["evi2"] == 0.637 and len(first["rgb"]) == 3
     lng, lat = pixels["cells"][0]["ring"][0]
     assert 77.59 < lng < 77.61 and 27.49 < lat < 27.51
     assert repository.checks == [(FIELD_ID, None)]

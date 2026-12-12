@@ -38,8 +38,8 @@ export function IndexHeatmap({
           <path
             key={index}
             d={svgPath(cell.ring.slice(0, -1), project)}
-            fill={indexColor(kind, cell.value)}
-            stroke={indexColor(kind, cell.value)}
+            fill={cell.color ?? indexColor(kind, cell.value)}
+            stroke={cell.color ?? indexColor(kind, cell.value)}
             strokeWidth={0.6}
           />
         ))}

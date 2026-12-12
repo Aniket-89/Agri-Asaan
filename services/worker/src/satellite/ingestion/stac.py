@@ -16,13 +16,17 @@ log = logging.getLogger(__name__)
 # removed while its metadata still says to subtract it, which applied the
 # offset twice and inflated every index (ADR 0026).
 COLLECTION = "sentinel-2-c1-l2a"
-# Asset keys: B04, B08 (10 m); B05, B8A, B11, SCL (20 m).
+# Asset keys: B02, B03, B04, B08 (10 m); B05, B07, B8A, B11, B12, SCL (20 m).
 BAND_ASSETS = {
+    "blue": "blue",
+    "green": "green",
     "red": "red",
     "nir": "nir",
     "rededge": "rededge1",
+    "rededge3": "rededge3",
     "nir08": "nir08",
     "swir": "swir16",
+    "swir2": "swir22",
     "scl": "scl",
 }
 # Tile-level prefilter only; the field's own cloud share decides quality.

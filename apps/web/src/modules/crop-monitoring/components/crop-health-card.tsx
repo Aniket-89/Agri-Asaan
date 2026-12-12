@@ -7,8 +7,10 @@ import type { GeoPolygon } from "@/lib/maps/geo";
 
 import type { FieldHealth } from "../crop-health.service";
 import { ageInDays, healthStatus, type HealthStatus } from "../indices";
+import { vigourDrop } from "../pass-summary";
 import { cellsFor, type PixelCell } from "../pixel-file";
 import { IndexHeatmap } from "./index-heatmap";
+import { DropAlert } from "./season-notes";
 import { TrendLine } from "./trend-line";
 
 type Labels = Dictionary["cropHealth"];
@@ -99,6 +101,7 @@ export function CropHealthCard({
 
   const latest = health?.latestClear ?? null;
   const ndvi = latest?.values.ndvi ?? null;
+  const drop = health ? vigourDrop(health.observations) : null;
 
   return (
     <article className="flex h-full flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-soft">
@@ -142,6 +145,17 @@ export function CropHealthCard({
           )}
         </div>
       </div>
+      <DropAlert
+        drop={drop}
+        text={
+          drop
+            ? format(t.dropAlert, {
+                amount: formatIndex(drop.drop, locale),
+                date: formatPassDate(drop.since.observedAt, locale),
+              })
+            : ""
+        }
+      />
       {health && health.observations.length > 1 ? (
         <TrendLine
           kind="ndvi"

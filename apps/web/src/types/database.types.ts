@@ -223,14 +223,14 @@ isOneToOne: false
                   ]
                 },"field_observations": {
                   Row: {
-                    "boundary_at": string | null,"cloud_cover_pct": number,"created_at": string,"field_id": string,"id": string,"ndmi_mean": number | null,"ndre_mean": number | null,"ndvi_mean": number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path": string | null,"source": string,"tenant_id": string
+                    "boundary_at": string | null,"cire_mean": number | null,"cloud_cover_pct": number,"created_at": string,"evi2_mean": number | null,"field_id": string,"gndvi_mean": number | null,"id": string,"msavi2_mean": number | null,"nbr_mean": number | null,"ndmi_mean": number | null,"ndre_mean": number | null,"ndvi_mean": number | null,"ndwi_mean": number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path": string | null,"source": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "boundary_at"?: string | null,"cloud_cover_pct": number,"created_at"?: string,"field_id": string,"id"?: string,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path"?: string | null,"source": string,"tenant_id": string
+                    "boundary_at"?: string | null,"cire_mean"?: number | null,"cloud_cover_pct": number,"created_at"?: string,"evi2_mean"?: number | null,"field_id": string,"gndvi_mean"?: number | null,"id"?: string,"msavi2_mean"?: number | null,"nbr_mean"?: number | null,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"ndwi_mean"?: number | null,"observed_at": string,"processing_version": string,"quality": string,"raster_path"?: string | null,"source": string,"tenant_id": string
                   }
                   Update: {
-                    "boundary_at"?: string | null,"cloud_cover_pct"?: number,"created_at"?: string,"field_id"?: string,"id"?: string,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"observed_at"?: string,"processing_version"?: string,"quality"?: string,"raster_path"?: string | null,"source"?: string,"tenant_id"?: string
+                    "boundary_at"?: string | null,"cire_mean"?: number | null,"cloud_cover_pct"?: number,"created_at"?: string,"evi2_mean"?: number | null,"field_id"?: string,"gndvi_mean"?: number | null,"id"?: string,"msavi2_mean"?: number | null,"nbr_mean"?: number | null,"ndmi_mean"?: number | null,"ndre_mean"?: number | null,"ndvi_mean"?: number | null,"ndwi_mean"?: number | null,"observed_at"?: string,"processing_version"?: string,"quality"?: string,"raster_path"?: string | null,"source"?: string,"tenant_id"?: string
                   }
                   Relationships: [
                     {

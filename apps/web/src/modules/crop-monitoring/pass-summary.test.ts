@@ -3,7 +3,16 @@ import { describe, expect, it } from "vitest";
 import type { LngLat } from "@/lib/maps/boundary";
 
 import type { Observation } from "./crop-health.service";
-import { passChanges, zoneShares } from "./pass-summary";
+import type { PixelCell } from "./pixel-file";
+import {
+  cropStage,
+  DROP_ALERT,
+  passChanges,
+  vigourDrop,
+  WEAK_COLOR,
+  weakPatches,
+  zoneShares,
+} from "./pass-summary";
 
 // A 10 m square near Delhi, `offset` squares east of the first.
 function square(offset: number, size = 0.00009): LngLat[] {
@@ -17,15 +26,25 @@ function square(offset: number, size = 0.00009): LngLat[] {
   ];
 }
 
-function pass(id: string, ndvi: number | null): Observation {
+function pass(id: string, ndvi: number | null, observedAt = "2026-11-01T05:30:00Z"): Observation {
   return {
     id,
-    observedAt: "2026-11-01T05:30:00Z",
+    observedAt,
     source: "sentinel-2-l2a",
     processingVersion: "s2c1-l2a-v3",
     cloudCoverPct: ndvi === null ? 90 : 5,
     quality: ndvi === null ? "cloudy" : "good",
-    values: { ndvi, ndre: null, ndmi: null },
+    values: {
+      ndvi,
+      ndre: null,
+      ndmi: null,
+      evi2: null,
+      msavi2: null,
+      gndvi: null,
+      cire: null,
+      ndwi: null,
+      nbr: null,
+    },
     rasterPath: null,
   };
 }
@@ -71,5 +90,117 @@ describe("passChanges", () => {
     expect(changes.has("c")).toBe(false);
     expect(changes.get("d")?.change).toBeCloseTo(0.2, 9);
     expect(changes.get("d")?.since?.id).toBe("b");
+  });
+});
+
+function pixel(offset: number, ndvi: number | null): PixelCell {
+  return {
+    ring: square(offset),
+    ndvi,
+    ndre: null,
+    ndmi: null,
+    evi2: null,
+    msavi2: null,
+    gndvi: null,
+    cire: null,
+    ndwi: null,
+    nbr: null,
+    rgb: null,
+  };
+}
+
+describe("weakPatches", () => {
+  it("marks pixels clearly below the field's own median", () => {
+    const result = weakPatches([
+      pixel(0, 0.7),
+      pixel(1, 0.72),
+      pixel(2, 0.68),
+      pixel(3, 0.5), // more than 0.1 under the median (0.69)
+      pixel(4, null),
+    ]);
+    expect(result).not.toBeNull();
+    expect(result!.share).toBeCloseTo(0.25, 2);
+    expect(result!.cells[3].color).toBe(WEAK_COLOR);
+    expect(result!.cells[0].color).not.toBe(WEAK_COLOR);
+    // A hidden pixel keeps no colour, so the map draws it as cloud.
+    expect(result!.cells[4]).toEqual({ ring: square(4), value: null });
+  });
+
+  it("finds nothing in an even field, whatever its level", () => {
+    const result = weakPatches([pixel(0, 0.3), pixel(1, 0.31), pixel(2, 0.29), pixel(3, 0.3)]);
+    expect(result!.share).toBe(0);
+  });
+
+  it("needs a few visible pixels", () => {
+    expect(weakPatches([pixel(0, 0.7), pixel(1, 0.4), pixel(2, null)])).toBeNull();
+  });
+});
+
+describe("vigourDrop", () => {
+  it("flags a sharp fall since the previous clear pass", () => {
+    const drop = vigourDrop([
+      pass("new", 0.5, "2026-11-20T05:30:00Z"),
+      pass("cloudy", null, "2026-11-15T05:30:00Z"),
+      pass("old", 0.62, "2026-11-10T05:30:00Z"),
+    ]);
+    expect(drop?.since.id).toBe("old");
+    expect(drop?.drop).toBeCloseTo(0.12, 5);
+  });
+
+  it("ignores small falls, rises and long gaps", () => {
+    expect(
+      vigourDrop([
+        pass("new", 0.6 - DROP_ALERT / 2, "2026-11-20T05:30:00Z"),
+        pass("old", 0.6, "2026-11-10T05:30:00Z"),
+      ])
+    ).toBeNull();
+    expect(
+      vigourDrop([
+        pass("new", 0.7, "2026-11-20T05:30:00Z"),
+        pass("old", 0.6, "2026-11-10T05:30:00Z"),
+      ])
+    ).toBeNull();
+    expect(
+      vigourDrop([
+        pass("new", 0.3, "2026-11-20T05:30:00Z"),
+        pass("old", 0.6, "2026-09-01T05:30:00Z"),
+      ])
+    ).toBeNull();
+    expect(vigourDrop([pass("only", 0.3)])).toBeNull();
+  });
+});
+
+describe("cropStage", () => {
+  const now = new Date("2026-12-12T06:30:00Z");
+
+  it("counts days since sowing in India and reads the NDVI trend", () => {
+    const stage = cropStage(
+      [
+        pass("new", 0.6, "2026-12-10T05:30:00Z"),
+        pass("recent", 0.58, "2026-12-05T05:30:00Z"),
+        pass("older", 0.45, "2026-11-30T05:30:00Z"),
+      ],
+      "2026-11-01",
+      now
+    );
+    // Compared with the pass at least 8 days older (30 Nov), not 5 Dec.
+    expect(stage).toEqual({ daysSinceSowing: 41, trend: "rising" });
+  });
+
+  it("reads steady and falling crops", () => {
+    const passes = (latest: number) => [
+      pass("new", latest, "2026-12-10T05:30:00Z"),
+      pass("old", 0.6, "2026-11-30T05:30:00Z"),
+    ];
+    expect(cropStage(passes(0.61), null, now).trend).toBe("steady");
+    expect(cropStage(passes(0.4), null, now).trend).toBe("falling");
+  });
+
+  it("leaves out an old sowing, a future one, and a trend it cannot read", () => {
+    expect(cropStage([pass("new", 0.6)], "2025-12-01", now)).toEqual({
+      daysSinceSowing: null,
+      trend: null,
+    });
+    expect(cropStage([], "2026-12-20", now).daysSinceSowing).toBeNull();
   });
 });

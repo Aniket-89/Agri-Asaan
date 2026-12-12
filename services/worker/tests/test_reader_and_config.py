@@ -49,11 +49,15 @@ def make_scene(tmp_path: Path) -> Scene:
         id="local",
         observed_at=datetime(2026, 11, 20, 5, 30, tzinfo=UTC),
         bands={
+            "blue": asset("blue", ten, 10),
+            "green": asset("green", ten, 10),
             "red": asset("red", ten, 10),
             "nir": asset("nir", nir, 10),
             "rededge": asset("rededge", twenty, 20),
+            "rededge3": asset("rededge3", nir08, 20),
             "nir08": asset("nir08", nir08, 20),
             "swir": asset("swir", twenty, 20),
+            "swir2": asset("swir2", twenty, 20),
             "scl": asset("scl", scl, 20),
         },
     )
@@ -77,6 +81,8 @@ def test_reads_the_field_window_on_the_10m_grid(tmp_path: Path) -> None:
     assert bands.rededge[0, 0] == pytest.approx(0.20)
     assert bands.nir08[0, 0] == pytest.approx(0.50)
     assert bands.nir08.shape == bands.red.shape
+    assert bands.green[0, 0] == pytest.approx(0.05) and bands.blue.shape == bands.red.shape
+    assert bands.rededge3[0, 0] == pytest.approx(0.50) and bands.swir2.shape == bands.red.shape
     assert bands.transform[0] == 10.0 and bands.transform[4] == -10.0
     assert boundary.area == pytest.approx(10000, rel=0.02)
     lngs, lats = back(np.array([ORIGIN_X + 300]), np.array([ORIGIN_Y - 300]))

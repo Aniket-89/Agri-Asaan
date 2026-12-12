@@ -4,7 +4,7 @@ import type { GeoPolygon } from "@/lib/maps/geo";
 
 import { isCurrentBoundary } from "./crop-health.service";
 import { ageInDays, CLOUD_COLOR, healthStatus, indexColor } from "./indices";
-import { cellsFor, parsePixelFile } from "./pixel-file";
+import { cellsFor, parsePixelFile, photoCells } from "./pixel-file";
 import { svgPath, svgProjector } from "./svg-projection";
 
 const field: GeoPolygon = {
@@ -124,8 +124,52 @@ describe("parsePixelFile and cellsFor", () => {
     ]);
   });
 
+  it("reads version 2 files with the newer indices and a colour", () => {
+    const cells = parsePixelFile({
+      ...file,
+      version: 2,
+      cells: [
+        {
+          ...file.cells[0],
+          evi2: 0.5,
+          msavi2: 0.48,
+          gndvi: 0.6,
+          cire: 2.4,
+          ndwi: -0.5,
+          nbr: 0.4,
+          rgb: [90, 120, 80],
+        },
+        {
+          ...file.cells[1],
+          evi2: null,
+          msavi2: null,
+          gndvi: null,
+          cire: null,
+          ndwi: null,
+          nbr: null,
+          rgb: [250, 250, 250],
+        },
+      ],
+    });
+    expect(cellsFor("cire", cells!).map((cell) => cell.value)).toEqual([2.4, null]);
+    // The photo keeps clouded pixels: the cloud is what the satellite saw.
+    expect(photoCells(cells!).map((cell) => cell.color)).toEqual([
+      "rgb(90 120 80)",
+      "rgb(250 250 250)",
+    ]);
+  });
+
+  it("fills in the newer indices as missing for version 1 files", () => {
+    const cells = parsePixelFile(file)!;
+    expect(cellsFor("evi2", cells).every((cell) => cell.value === null)).toBe(true);
+    expect(cells[0].rgb).toBeNull();
+  });
+
   it("rejects files of another version or with out-of-range values", () => {
-    expect(parsePixelFile({ ...file, version: 2 })).toBeNull();
+    expect(parsePixelFile({ ...file, version: 3 })).toBeNull();
+    expect(
+      parsePixelFile({ ...file, version: 2, cells: [{ ...file.cells[0], rgb: [300, 0, 0] }] })
+    ).toBeNull();
     expect(parsePixelFile({ ...file, cells: [{ ...file.cells[0], ndvi: 3 }] })).toBeNull();
     expect(parsePixelFile("not json")).toBeNull();
   });
