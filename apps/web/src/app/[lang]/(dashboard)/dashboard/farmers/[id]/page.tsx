@@ -32,6 +32,7 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import {
   BOOKING_ERROR_CODES,
   bookingDateWindow,
+  firstOpenSlotDate,
   getSlotAvailability,
   listFarmerBookings,
   listOpenBookedFieldIds,
@@ -156,14 +157,18 @@ async function FarmerDetailContent({
     hasFeature(context, "drone_scan"),
   ]);
   const dateWindow = bookingDateWindow(new Date());
-  const selectedDate =
+  const chosenDate =
     search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
       ? search.slotDate
-      : dateWindow.min;
-  const slots =
-    farmer.isActive && canWork
-      ? await getSlotAvailability(context, farmer.id, selectedDate, locale)
-      : [];
+      : null;
+  const { date: selectedDate, slots } = !(farmer.isActive && canWork)
+    ? { date: chosenDate ?? dateWindow.min, slots: [] }
+    : chosenDate
+      ? {
+          date: chosenDate,
+          slots: await getSlotAvailability(context, farmer.id, chosenDate, locale),
+        }
+      : await firstOpenSlotDate(context, farmer.id, dateWindow, locale);
   const dateFormat = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
     dateStyle: "medium",
   });

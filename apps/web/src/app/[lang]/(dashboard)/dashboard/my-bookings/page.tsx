@@ -15,6 +15,7 @@ import {
   BOOKING_ERROR_CODES,
   bookingDateWindow,
   getOwnFarmer,
+  firstOpenSlotDate,
   getSlotAvailability,
   listFarmerBookings,
   listOpenBookedFieldIds,
@@ -83,11 +84,16 @@ async function MyBookingsContent({
     searchParams.then((value) => searchSchema.parse(value)),
   ]);
   const dateWindow = bookingDateWindow(new Date());
-  const selectedDate =
+  const chosenDate =
     search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
       ? search.slotDate
-      : dateWindow.min;
-  const slots = await getSlotAvailability(context, farmerId, selectedDate, locale);
+      : null;
+  const { date: selectedDate, slots } = chosenDate
+    ? {
+        date: chosenDate,
+        slots: await getSlotAvailability(context, farmerId, chosenDate, locale),
+      }
+    : await firstOpenSlotDate(context, farmerId, dateWindow, locale);
 
   return (
     <>

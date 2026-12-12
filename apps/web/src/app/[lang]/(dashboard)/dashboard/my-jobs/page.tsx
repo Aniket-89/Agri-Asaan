@@ -236,7 +236,7 @@ function JobCard({
           {job.fields.map((field) => (
             <li
               key={field.fieldId}
-              className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3"
+              className="flex flex-col gap-2 rounded-xl bg-canvas px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
               <span className="min-w-0">
                 <span className="block font-semibold text-ink">{field.fieldName}</span>
@@ -244,7 +244,7 @@ function JobCard({
                   {field.cropName}, {formatAcres(field.areaAcres, locale, t.bookings)}
                 </span>
               </span>
-              <span className="flex shrink-0 flex-wrap justify-end gap-1">
+              <span className="-ml-3 flex flex-wrap gap-1 sm:ml-0 sm:shrink-0 sm:justify-end">
                 {droneSurvey ? (
                   <Link
                     className={buttonClass({ variant: "quiet", size: "sm" })}

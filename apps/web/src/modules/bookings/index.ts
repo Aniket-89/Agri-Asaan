@@ -32,6 +32,7 @@ export {
   formatSlotLabel,
   getAssignmentOptions,
   getBookingDetail,
+  firstOpenSlotDate,
   getSlotAvailability,
   getOwnFarmer,
   getOwnFarmerId,

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/dictionaries/en";
 
 import {
+  addDays,
   availableBookingActions,
   bookingDateWindow,
   canAssignBooking,
@@ -55,6 +56,14 @@ describe("availableBookingActions (mirrors set_booking_status)", () => {
     expect(availableBookingActions("cancelled", { ...nobody, isRegionManager: true })).toEqual([]);
     expect(availableBookingActions("rejected", { ...nobody, isRegionManager: true })).toEqual([]);
     expect(availableBookingActions("requested", nobody)).toEqual([]);
+  });
+});
+
+describe("addDays", () => {
+  it("moves across month and year ends", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2027-02-28", 1)).toBe("2027-03-01");
+    expect(addDays("2026-12-12", 0)).toBe("2026-12-12");
   });
 });
 
