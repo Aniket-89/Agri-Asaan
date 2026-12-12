@@ -38,7 +38,7 @@ export function PlatformNav({
             key={key}
             href={`/${locale}${path}`}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-2 text-center text-[13px] font-semibold transition ${
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-control px-2 text-center text-[13px] font-semibold transition ${
               active ? "bg-surface text-brand shadow-soft" : "text-ink-muted hover:text-ink"
             }`}
           >

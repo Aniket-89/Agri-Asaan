@@ -62,7 +62,7 @@ async function ProfileContent({ t, locale }: { t: Dictionary; locale: Locale }) 
         />
       </Panel>
 
-      <div className="rounded-[14px] bg-surface p-2 shadow-soft">
+      <div className="rounded-card bg-surface p-2 shadow-soft">
         <SignOutButton label={t.shell.signOut} />
       </div>
     </>

@@ -58,7 +58,7 @@ export function WeatherPanel({
   if (!forecast) {
     return (
       <Panel title={t.heading} icon={icon}>
-        <p className="rounded-[10px] bg-field px-3 py-2 text-sm text-ink-muted">{t.unavailable}</p>
+        <p className="rounded-control bg-field px-3 py-2 text-sm text-ink-muted">{t.unavailable}</p>
       </Panel>
     );
   }
@@ -125,7 +125,7 @@ export function WeatherPanel({
             {notes.map((note) => (
               <li
                 key={`${note.kind}-${note.date}`}
-                className="flex items-start gap-2 rounded-[10px] bg-sun-soft px-3 py-2 text-sm text-sun-ink"
+                className="flex items-start gap-2 rounded-control bg-sun-soft px-3 py-2 text-sm text-sun-ink"
               >
                 <WarningIcon weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {noteText(note, dayLabel(note.date), whole, tenth, t)}
@@ -139,7 +139,7 @@ export function WeatherPanel({
             <h3 className="text-sm font-semibold text-ink">{t.nextHours}</h3>
             {/* Scrolls sideways inside itself on small screens. */}
             <div
-              className="overflow-x-auto rounded-[10px] bg-field"
+              className="overflow-x-auto rounded-control bg-field"
               tabIndex={0}
               role="region"
               aria-label={t.nextHours}
@@ -261,7 +261,7 @@ function noteText(
 
 function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-[10px] bg-field px-3 py-2 shadow-inset">
+    <div className="rounded-control bg-olive-50 px-3 py-2">
       <dt className="flex items-center gap-1.5 text-xs text-ink-muted">
         <span className="size-3.5 [&>svg]:size-3.5" aria-hidden>
           {icon}

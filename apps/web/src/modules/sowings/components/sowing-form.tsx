@@ -27,7 +27,7 @@ export function SowingForm({
 }) {
   const s = t.sowings;
   return (
-    <form action={action} className="grid gap-4 rounded-[14px] bg-field p-4 sm:grid-cols-2">
+    <form action={action} className="grid gap-4 rounded-card bg-field p-4 sm:grid-cols-2">
       <Field label={s.crop} hint={s.cropHint} className="sm:col-span-2">
         <select name="cropId" required defaultValue={currentCropId} className={controlOnTintClass}>
           {crops.map((group) => (

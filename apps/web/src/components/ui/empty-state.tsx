@@ -11,8 +11,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[14px] bg-surface px-6 py-10 text-center shadow-soft">
-      <span className="flex size-14 items-center justify-center rounded-full bg-field text-leaf shadow-inset">
+    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-10 text-center shadow-soft">
+      <span className="flex size-14 items-center justify-center rounded-full bg-olive-100 text-olive-700 ">
         {icon}
       </span>
       <p className="max-w-sm text-ink-muted">{text}</p>

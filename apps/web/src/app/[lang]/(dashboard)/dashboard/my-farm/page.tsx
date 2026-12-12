@@ -88,11 +88,11 @@ async function MyFarmContent({
             {fields.map((field) => (
               <li
                 key={field.id}
-                className="flex items-center gap-3 rounded-[10px] bg-canvas px-4 py-3"
+                className="flex items-center gap-3 rounded-control bg-canvas px-4 py-3"
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-control bg-olive-100 text-olive-700 "
                 >
                   <PlantIcon className="size-5" />
                 </span>

@@ -44,7 +44,7 @@ export function SowingsPanel({
     <section
       id="sowing"
       aria-labelledby="sowing-heading"
-      className="scroll-mt-4 rounded-[14px] bg-surface p-4 shadow-soft sm:p-5"
+      className="scroll-mt-4 rounded-card bg-surface p-4 shadow-soft sm:p-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="sowing-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
@@ -69,7 +69,7 @@ export function SowingsPanel({
         {form}
 
         {!latest ? (
-          <p className="rounded-[10px] bg-field px-3 py-2 text-sm text-ink-muted">{t.none}</p>
+          <p className="rounded-control bg-field px-3 py-2 text-sm text-ink-muted">{t.none}</p>
         ) : (
           <>
             <div className="space-y-3">
@@ -87,7 +87,7 @@ export function SowingsPanel({
               <div className="space-y-2">
                 <h3 className="text-sm font-bold text-ink">{t.earlier}</h3>
                 {earlier.map((sowing) => (
-                  <details key={sowing.id} className="group rounded-[10px] bg-canvas">
+                  <details key={sowing.id} className="group rounded-control bg-canvas">
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
                       {format(t.seasons[sowing.season.season], { years: sowing.season.years })}
                       <span className="text-sm font-normal text-ink-muted">{sowing.cropName}</span>
@@ -145,7 +145,7 @@ function SowingDetails({
       ) : (
         <dl className="grid gap-2 sm:grid-cols-2">
           {inputs.map((kind) => (
-            <div key={kind} className="rounded-[10px] bg-field px-3 py-2">
+            <div key={kind} className="rounded-control bg-field px-3 py-2">
               <dt className="text-xs text-ink-muted">{t.inputs[kind]}</dt>
               <dd className="text-sm text-ink">{sowing.inputs[kind]}</dd>
             </div>
@@ -161,7 +161,7 @@ function SowingDetails({
             <TrashIcon weight="bold" className="size-4" aria-hidden />
             {t.delete}
           </summary>
-          <form action={deleteAction} className="mt-2 space-y-2 rounded-[10px] bg-clay-soft p-3">
+          <form action={deleteAction} className="mt-2 space-y-2 rounded-control bg-clay-soft p-3">
             <p className="text-sm text-clay">{t.deleteConfirm}</p>
             <Button variant="danger" size="sm">
               {t.deleteConfirmButton}

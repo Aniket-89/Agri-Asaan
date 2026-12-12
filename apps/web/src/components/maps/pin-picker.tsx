@@ -36,7 +36,7 @@ const PIN_ZOOM = 16;
 // The organization's brand colour (white-label), read from the page because
 // MapLibre markers take a colour value, not a CSS variable.
 function brandColor(element: HTMLElement): string {
-  return getComputedStyle(element).getPropertyValue("--brand").trim() || "#414d3e";
+  return getComputedStyle(element).getPropertyValue("--brand").trim() || "#4f5b31";
 }
 
 export function PinPicker({ latitudeName, longitudeName, center, label, labels }: Props) {

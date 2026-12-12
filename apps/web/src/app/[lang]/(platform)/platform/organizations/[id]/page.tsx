@@ -161,7 +161,7 @@ async function OrganizationDetails({
               (featureKey) => (
                 <label
                   key={featureKey}
-                  className="flex min-h-12 items-center gap-3 rounded-[10px] bg-field px-4 shadow-inset"
+                  className="flex min-h-12 items-center gap-3 rounded-control bg-olive-50 px-4"
                 >
                   <input
                     type="checkbox"

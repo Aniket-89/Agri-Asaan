@@ -69,11 +69,11 @@ export function CropHealthCard({
 }) {
   if (!field.boundary) {
     return (
-      <article className="flex h-full flex-col gap-3 rounded-[14px] border-2 border-dashed border-sage bg-surface/60 p-4">
+      <article className="flex h-full flex-col gap-3 rounded-card border-2 border-dashed border-sage bg-surface/60 p-4">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset"
+            className="flex size-11 shrink-0 items-center justify-center rounded-control bg-olive-100 text-olive-700 "
           >
             <PolygonIcon className="size-6" />
           </span>
@@ -104,7 +104,7 @@ export function CropHealthCard({
   const drop = health ? vigourDrop(health.observations) : null;
 
   return (
-    <article className="flex h-full flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-soft">
+    <article className="flex h-full flex-col gap-3 rounded-card bg-surface p-4 shadow-soft">
       <div className="flex gap-3">
         <div className="w-24 shrink-0 sm:w-28">
           {latest && pixels ? (

@@ -1,6 +1,6 @@
 import Link from "next/link";
-// Link-based tabs, so they work without JavaScript. The active tab is a raised
-// white chip on a pressed-in mineral track.
+// Link-based tabs, so they work without JavaScript. A compact olive-tinted
+// track; the active tab is a white chip on it.
 export function SegmentedTabs({
   label,
   items,
@@ -11,7 +11,7 @@ export function SegmentedTabs({
   return (
     <nav
       aria-label={label}
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-field p-1 shadow-inset"
+      className="inline-grid max-w-full auto-cols-fr grid-flow-col gap-1 rounded-control bg-olive-100 p-1"
     >
       {items.map((item) => (
         <Link
@@ -19,15 +19,17 @@ export function SegmentedTabs({
           href={item.href}
           scroll={false}
           aria-current={item.active ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-2 text-center text-[13px] font-semibold transition ${
-            item.active ? "bg-surface text-brand shadow-soft" : "text-ink-muted hover:text-ink"
+          className={`flex min-h-9 items-center justify-center gap-1.5 rounded-[9px] px-3.5 text-center text-[13px] font-semibold whitespace-nowrap transition ${
+            item.active
+              ? "bg-white text-olive-900 shadow-lift"
+              : "text-olive-800/70 hover:text-olive-950"
           }`}
         >
           {item.label}
           {item.count !== undefined ? (
             <span
               className={`min-w-6 rounded-full px-1.5 text-xs leading-5 ${
-                item.active ? "bg-brand text-white" : "bg-surface text-ink-muted"
+                item.active ? "bg-olive-600 text-white" : "bg-olive-200 text-olive-800"
               }`}
             >
               {item.count}

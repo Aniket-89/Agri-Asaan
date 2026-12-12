@@ -17,7 +17,7 @@ export function SowingSection({
   t: Dictionary["sowings"];
 }) {
   return (
-    <details className="group rounded-[10px] bg-surface shadow-soft">
+    <details className="group rounded-control bg-surface shadow-soft">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
         <PlantIcon className="size-5 text-brand" aria-hidden />
         {t.addSection}

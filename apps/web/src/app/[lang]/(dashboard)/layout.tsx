@@ -45,7 +45,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<div className="h-16 lg:hidden" />}>
         <Shell />
       </Suspense>
-      <div className="pb-24 lg:pb-10 lg:pl-64">{children}</div>
+      <div className="pb-24 lg:pb-10 lg:pl-60">{children}</div>
     </div>
   );
 }

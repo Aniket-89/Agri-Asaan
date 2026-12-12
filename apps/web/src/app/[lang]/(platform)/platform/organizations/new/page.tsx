@@ -57,7 +57,7 @@ async function NewOrganization({
       {error ? <StatusBanner kind="error" text={n.errors[error]} /> : null}
       <form
         action={provisionOrganizationAction}
-        className="grid gap-4 rounded-[14px] bg-surface p-4 shadow-soft sm:grid-cols-2 sm:p-6"
+        className="grid gap-4 rounded-card bg-surface p-4 shadow-soft sm:grid-cols-2 sm:p-6"
       >
         <Field label={n.name}>
           <input className={controlClass} name="name" required minLength={2} maxLength={120} />
@@ -106,7 +106,7 @@ async function NewOrganization({
             (featureKey) => (
               <label
                 key={featureKey}
-                className="flex min-h-12 items-center gap-3 rounded-[10px] bg-field px-4 shadow-inset"
+                className="flex min-h-12 items-center gap-3 rounded-control bg-olive-50 px-4"
               >
                 <input
                   type="checkbox"

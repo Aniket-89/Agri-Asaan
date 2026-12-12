@@ -21,8 +21,8 @@ export type TenantBrandOverrides = {
 export const PLATFORM_DEFAULT_BRANDING: Branding = {
   name: "AgriAsaan",
   tagline: "Drone · Crop Monitoring · Farm Services",
-  primaryColor: "#414d3e",
-  accentColor: "#7b826b",
+  primaryColor: "#4f5b31",
+  accentColor: "#8a9358",
   logoUrl: null,
   isPlatformDefault: true,
 };

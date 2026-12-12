@@ -177,7 +177,7 @@ async function CropHealthSection({
     <section aria-labelledby="crop-health-heading" className="space-y-3">
       <SectionHeading id="crop-health-heading" title={c.heading} description={c.intro} />
       {fields.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border-2 border-dashed border-sage p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border-2 border-dashed border-sage p-4">
           <p className="text-ink-muted">{c.noFields}</p>
           <Link
             href={withLocale(locale, "/dashboard/my-farm#my-fields")}
@@ -242,7 +242,7 @@ function Hero({
               <li key={stat.label}>
                 <Link
                   href={stat.href}
-                  className="block h-full rounded-[14px] bg-surface px-3 py-3 shadow-soft transition active:shadow-inset sm:px-4"
+                  className="block h-full rounded-card bg-surface px-3 py-3 shadow-soft transition active:shadow-inset sm:px-4"
                 >
                   <span className="block text-[28px] leading-none font-semibold text-brand tabular-nums">
                     {stat.value}
@@ -362,9 +362,9 @@ async function DashboardContent() {
               <li key={item.path}>
                 <Link
                   href={withLocale(locale, item.path)}
-                  className="flex h-full flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-soft transition hover:text-brand active:shadow-inset"
+                  className="flex h-full flex-col gap-3 rounded-card bg-surface p-4 shadow-soft transition hover:text-brand active:shadow-inset"
                 >
-                  <span className="flex size-11 items-center justify-center rounded-[10px] bg-field text-leaf shadow-inset">
+                  <span className="flex size-11 items-center justify-center rounded-control bg-olive-100 text-olive-700 ">
                     <Icon className="size-6" aria-hidden />
                   </span>
                   <span>

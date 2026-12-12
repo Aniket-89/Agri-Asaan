@@ -122,7 +122,7 @@ export function CropHealthMap({
   }, [dataKey]);
 
   return (
-    <div className="relative overflow-hidden rounded-[14px] border-4 border-surface bg-field shadow-soft">
+    <div className="relative overflow-hidden rounded-card border-4 border-surface bg-field shadow-soft">
       <div
         ref={container}
         role="region"

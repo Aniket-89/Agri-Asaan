@@ -82,7 +82,7 @@ async function DroneDetailContent({
         <div className="flex items-start gap-4">
           <span
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-field text-brand shadow-inset"
+            className="flex size-14 shrink-0 items-center justify-center rounded-card bg-olive-100 text-olive-700 "
           >
             <DroneIcon className="size-7" />
           </span>
