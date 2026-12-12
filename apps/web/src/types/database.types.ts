@@ -974,6 +974,8 @@ isOneToOne: false
 { Args: { "p_acres": (number)[],"p_booking_id": string,"p_field_ids": (string)[],"p_notes"?: string }; Returns: undefined
                            },
 "create_booking":
+{ Args: { "p_booking_id": string,"p_farmer_id": string,"p_field_ids": (string)[],"p_notes"?: string,"p_preferred_date": string,"p_slot_id": string }; Returns: string
+                           } |
 { Args: { "p_booking_id": string,"p_farmer_id": string,"p_field_ids": (string)[],"p_notes"?: string,"p_preferred_date": string,"p_service_type": Database["public"]['Enums']["booking_service_type"],"p_slot_id": string }; Returns: string
                            },
 "delete_orphaned_pilot_invite":

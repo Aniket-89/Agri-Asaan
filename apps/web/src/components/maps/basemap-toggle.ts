@@ -5,13 +5,15 @@ import { SATELLITE_MAX_ZOOM, SATELLITE_TILE_URL } from "@/lib/maps/basemap";
 const SOURCE_ID = "satellite";
 const LAYER_ID = "satellite";
 
-// The imagery sits under the street map's labels, so place and road names
-// stay readable on top of it, and under every layer the page adds itself.
+// The imagery is the base style's only content, so it goes under every
+// layer already on the map. Pages add their own layers (pixel cells, field
+// outlines) in "load" handlers, which MapLibre runs before this one-time
+// handler; added on top, the imagery would hide them.
 function addSatelliteLayer(map: MapLibreMap, url: string, visible: boolean) {
   if (map.getSource(SOURCE_ID)) {
     return;
   }
-  const firstLabel = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+  const bottomLayer = map.getStyle().layers[0]?.id;
   map.addSource(SOURCE_ID, {
     type: "raster",
     tiles: [url],
@@ -25,7 +27,7 @@ function addSatelliteLayer(map: MapLibreMap, url: string, visible: boolean) {
       source: SOURCE_ID,
       layout: { visibility: visible ? "visible" : "none" },
     },
-    firstLabel
+    bottomLayer
   );
 }
 
