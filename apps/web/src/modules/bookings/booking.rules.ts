@@ -92,6 +92,13 @@ export function bookingDateWindow(now: Date): { min: string; max: string } {
   return { min, max };
 }
 
+// A YYYY-MM-DD date moved by whole days (calendar arithmetic in UTC, so no
+// time zone or daylight-saving shift can change the day).
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
 // Mirrors start_job: the assigned pilot starts an assigned job on its day
 // (`today` is the organization's local date, YYYY-MM-DD).
 export function canStartJob(status: BookingStatus, jobDate: string, today: string): boolean {

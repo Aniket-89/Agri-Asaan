@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n";
 import { toDomainError, type DomainErrorCode } from "@/lib/utils/db-errors";
 import type { ActiveMembershipContext } from "@/modules/organizations";
 import {
+  addDays,
   availableBookingActions,
   bookingDateWindow,
   canAssignBooking,
@@ -410,6 +411,33 @@ export async function getSlotAvailability(
     label: formatSlotLabel(slot, locale),
     available: slot.available,
   }));
+}
+
+// How far ahead the booking form looks for a date with a free slot.
+const OPEN_SLOT_SEARCH_DAYS = 7;
+
+// The date the booking form opens on when nobody chose one: the first day
+// from today with a free slot, so the form is not stuck on a day whose slots
+// have started or filled. Falls back to today when the coming week is full.
+export async function firstOpenSlotDate(
+  context: ActiveMembershipContext,
+  farmerId: string,
+  window: { min: string; max: string },
+  locale: Locale
+): Promise<{ date: string; slots: SlotOption[] }> {
+  let first: { date: string; slots: SlotOption[] } | null = null;
+  for (let offset = 0; offset < OPEN_SLOT_SEARCH_DAYS; offset += 1) {
+    const date = addDays(window.min, offset);
+    if (date > window.max) {
+      break;
+    }
+    const slots = await getSlotAvailability(context, farmerId, date, locale);
+    first ??= { date, slots };
+    if (slots.some((slot) => slot.available > 0)) {
+      return { date, slots };
+    }
+  }
+  return first ?? { date: window.min, slots: [] };
 }
 
 export type AssignmentOption = {

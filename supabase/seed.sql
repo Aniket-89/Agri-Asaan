@@ -92,7 +92,7 @@ values
 
 insert into public.organization_features (tenant_id, feature_key, enabled)
 values
-  ('e0000000-0000-4000-8000-000000000001', 'drone_spraying', false),
+  ('e0000000-0000-4000-8000-000000000001', 'drone_spraying', true),
   ('e0000000-0000-4000-8000-000000000001', 'drone_scan', false),
   ('e0000000-0000-4000-8000-000000000001', 'crop_monitoring', true),
   ('e0000000-0000-4000-8000-000000000001', 'farmer_self_registration', true),
