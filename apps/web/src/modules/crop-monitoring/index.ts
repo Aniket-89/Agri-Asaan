@@ -9,14 +9,27 @@ export {
   type ObservationQuality,
   type ObservationSource,
 } from "./crop-health.service";
-export { cellsFor, parsePixelFile, type GridCell, type PixelCell } from "./pixel-file";
+export {
+  cellsFor,
+  hasIndex,
+  parsePixelFile,
+  photoCells,
+  type GridCell,
+  type PixelCell,
+} from "./pixel-file";
 export {
   ageInDays,
   healthStatus,
   indexColor,
   INDEX_KINDS,
   INDEX_SCALES,
+  isIndexKind,
+  LAYER_GROUPS,
+  layerGroup,
+  MAP_LAYERS,
   STALE_AFTER_DAYS,
   type HealthStatus,
   type IndexKind,
+  type LayerGroup,
+  type MapLayer,
 } from "./indices";

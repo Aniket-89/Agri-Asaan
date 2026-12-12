@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database.types";
 
-import type { IndexKind } from "./indices";
+import { INDEX_KINDS, type IndexKind } from "./indices";
 import * as repository from "./observation.repository";
 import { parsePixelFile, type PixelCell } from "./pixel-file";
 
@@ -21,7 +21,8 @@ export type Observation = {
   processingVersion: string;
   cloudCoverPct: number;
   quality: ObservationQuality;
-  // Null on cloudy passes.
+  // Null on cloudy passes, and for indices added after the pass was
+  // processed (ADR 0038).
   values: Record<IndexKind, number | null>;
   // Per-pixel file in Storage; null on cloudy passes.
   rasterPath: string | null;
@@ -69,6 +70,10 @@ export async function listFieldHealth(
   if (error) {
     throw new Error("Unable to load crop health.");
   }
+  // One row per pass and field: the newest processing version wins.
+  const rank = (version: string) =>
+    (repository.PROCESSING_VERSIONS as readonly string[]).indexOf(version);
+  const passes = new Map<string, (typeof data)[number]>();
   for (const row of data) {
     if (
       !QUALITIES.includes(row.quality as ObservationQuality) ||
@@ -77,10 +82,31 @@ export async function listFieldHealth(
     ) {
       continue;
     }
+    const key = `${row.field_id}|${new Date(row.observed_at).getTime()}`;
+    const kept = passes.get(key);
+    if (!kept || rank(row.processing_version) < rank(kept.processing_version)) {
+      passes.set(key, row);
+    }
+  }
+  const rows = [...passes.values()].sort(
+    (a, b) => Date.parse(b.observed_at) - Date.parse(a.observed_at)
+  );
+  for (const row of rows) {
     const entry = health.get(row.field_id) ?? { observations: [], latestClear: null };
     if (entry.observations.length >= repository.PASSES_PER_FIELD) {
       continue;
     }
+    const means: Record<IndexKind, number | null> = {
+      ndvi: row.ndvi_mean,
+      ndre: row.ndre_mean,
+      ndmi: row.ndmi_mean,
+      evi2: row.evi2_mean,
+      msavi2: row.msavi2_mean,
+      gndvi: row.gndvi_mean,
+      cire: row.cire_mean,
+      ndwi: row.ndwi_mean,
+      nbr: row.nbr_mean,
+    };
     const observation: Observation = {
       id: row.id,
       observedAt: row.observed_at,
@@ -88,11 +114,9 @@ export async function listFieldHealth(
       processingVersion: row.processing_version,
       cloudCoverPct: Number(row.cloud_cover_pct),
       quality: row.quality as ObservationQuality,
-      values: {
-        ndvi: toNumber(row.ndvi_mean),
-        ndre: toNumber(row.ndre_mean),
-        ndmi: toNumber(row.ndmi_mean),
-      },
+      values: Object.fromEntries(
+        INDEX_KINDS.map((kind) => [kind, toNumber(means[kind])])
+      ) as Record<IndexKind, number | null>,
       rasterPath: row.raster_path,
     };
     entry.observations.push(observation);

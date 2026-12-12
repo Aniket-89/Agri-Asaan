@@ -17,6 +17,8 @@ export type HistoryPass = {
   cloudText: string;
   // This pass's pixels for the thumbnail; null when unavailable.
   cells: GridCell[] | null;
+  // Shown instead of the value and change (the photo and weak-patch views).
+  label?: string;
   href: string;
 };
 
@@ -65,7 +67,9 @@ export function PassHistory({
               )}
             </div>
             <p className="text-xs text-ink-muted">{pass.date}</p>
-            {pass.value !== null ? (
+            {pass.value !== null && pass.label ? (
+              <p className="text-xs leading-tight text-ink">{pass.label}</p>
+            ) : pass.value !== null ? (
               <p className="leading-tight">
                 <span className="font-semibold text-ink tabular-nums">
                   {formatValue(pass.value)}

@@ -262,6 +262,12 @@ erDiagram
     numeric ndvi_mean "null when cloudy"
     numeric ndre_mean "null when cloudy"
     numeric ndmi_mean "null when cloudy"
+    numeric evi2_mean "v4; null when cloudy or older"
+    numeric msavi2_mean "v4"
+    numeric gndvi_mean "v4"
+    numeric cire_mean "v4; -1 to 10"
+    numeric ndwi_mean "v4"
+    numeric nbr_mean "v4"
     text raster_path "field-rasters file; null when cloudy"
     timestamptz boundary_at "boundary the reading was cut to"
   }
@@ -288,7 +294,11 @@ One row per field, acquisition, source, processing version and boundary
 field's current `boundary_updated_at`; the app shows only those, so a redrawn
 field is re-scanned and old readings (kept, append-only) are hidden.
 Pixel files hold each 10 m pixel clipped to the boundary, in lng/lat, with
-NDVI, NDRE and NDMI (null where masked).
+NDVI, NDRE and NDMI (null where masked). From processing version
+`s2c1-l2a-v4` (ADR 0038) rows also carry EVI2, MSAVI2, GNDVI, CIre, NDWI and
+NBR (all six or none), and pixel files (version 2) add those indices and a
+display colour per pixel. The app shows v4 and v3 rows, preferring v4 when a
+pass was stored under both.
 
 ## Soil tests (ADR 0029)
 

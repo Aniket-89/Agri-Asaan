@@ -7,6 +7,7 @@ from typing import Any
 import psycopg
 
 from jobs.scan_fields import PROCESSING_VERSION, SOURCE, FieldToScan, Observation
+from satellite.processing.field_pass import INDEX_NAMES
 
 # The role's RLS policy already limits rows to active fields with a
 # boundary. Fields checked longest ago go first, so a capped run still
@@ -25,12 +26,13 @@ order by status.last_checked_at nulls first
 limit %(limit)s
 """
 
-INSERT_SQL = """
+MEAN_COLUMNS = ", ".join(f"{name}_mean" for name in INDEX_NAMES)
+INSERT_SQL = f"""
 insert into public.field_observations (
   tenant_id, field_id, observed_at, source, processing_version,
-  cloud_cover_pct, quality, ndvi_mean, ndre_mean, ndmi_mean, raster_path, boundary_at
+  cloud_cover_pct, quality, {MEAN_COLUMNS}, raster_path, boundary_at
 )
-values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+values (%s, %s, %s, %s, %s, %s, %s, {", ".join("%s" for _ in INDEX_NAMES)}, %s, %s)
 on conflict on constraint field_observations_unique do nothing
 """
 
@@ -76,9 +78,7 @@ class PostgresRepository:
                     PROCESSING_VERSION,
                     observation.cloud_cover_pct,
                     observation.quality,
-                    observation.ndvi,
-                    observation.ndre,
-                    observation.ndmi,
+                    *(observation.means.get(name) for name in INDEX_NAMES),
                     observation.raster_path,
                     observation.boundary_at,
                 ),

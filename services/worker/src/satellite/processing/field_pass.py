@@ -13,7 +13,19 @@ import shapely
 from numpy.typing import NDArray
 from shapely.geometry.base import BaseGeometry
 
-from satellite.indices import FloatArray, ndmi, ndre, ndvi
+from satellite.indices import (
+    FloatArray,
+    cire,
+    evi2,
+    gndvi,
+    msavi2,
+    nbr,
+    ndmi,
+    ndre,
+    ndvi,
+    ndwi,
+    true_colour,
+)
 from satellite.masking import FieldSky, clear_mask, field_sky
 
 # The field's cloud share counts pixels at least half inside the boundary.
@@ -22,6 +34,8 @@ STATS_MIN_COVERAGE = 0.5
 # boundary, edge pixels included, as common Sentinel-2 crop apps report it
 # (ADR 0026): it matched one such app to within 0.01 NDVI on 12 passes.
 DECIMALS = 3
+# Every index stored per pass and per pixel, in a fixed order.
+INDEX_NAMES = ("ndvi", "ndre", "ndmi", "evi2", "msavi2", "gndvi", "cire", "ndwi", "nbr")
 
 # Affine (a, b, c, d, e, f): x = a*col + b*row + c, y = d*col + e*row + f.
 Transform = tuple[float, float, float, float, float, float]
@@ -34,11 +48,15 @@ ToLngLat = Callable[[FloatArray, FloatArray], tuple[FloatArray, FloatArray]]
 class Bands:
     """Surface reflectance on one 10 m grid (NaN = no data), plus SCL."""
 
+    blue: FloatArray  # B02
+    green: FloatArray  # B03
     red: FloatArray  # B04
     nir: FloatArray  # B08, 10 m
     rededge: FloatArray  # B05
+    rededge3: FloatArray  # B07
     nir08: FloatArray  # B8A, narrow NIR
     swir: FloatArray  # B11
+    swir2: FloatArray  # B12
     scl: NDArray[np.integer]
     transform: Transform
 
@@ -46,9 +64,10 @@ class Bands:
 @dataclass(frozen=True)
 class Cell:
     ring: list[tuple[float, float]]
-    ndvi: float | None
-    ndre: float | None
-    ndmi: float | None
+    # Index values by name (INDEX_NAMES); None where the pixel is hidden.
+    values: dict[str, float | None]
+    # Display colour (0-255), shown even under cloud; None if a band is missing.
+    rgb: tuple[int, int, int] | None
 
 
 @dataclass(frozen=True)
@@ -89,7 +108,14 @@ def process_pass(bands: Bands, boundary: BaseGeometry, to_lnglat: ToLngLat) -> P
         "ndvi": ndvi(bands.red, bands.nir),
         "ndre": ndre(bands.rededge, bands.nir08),
         "ndmi": ndmi(bands.nir08, bands.swir),
+        "evi2": evi2(bands.red, bands.nir),
+        "msavi2": msavi2(bands.red, bands.nir),
+        "gndvi": gndvi(bands.green, bands.nir),
+        "cire": cire(bands.rededge, bands.rededge3),
+        "ndwi": ndwi(bands.green, bands.nir),
+        "nbr": nbr(bands.nir08, bands.swir2),
     }
+    colours = true_colour(bands.red, bands.green, bands.blue)
 
     used = clear & (coverage > 0)
 
@@ -110,12 +136,15 @@ def process_pass(bands: Bands, boundary: BaseGeometry, to_lnglat: ToLngLat) -> P
             if ring is None:
                 continue
             visible = bool(clear[row, col])
+            r, g, b = (int(channel) for channel in colours[row, col])
             cells.append(
                 Cell(
                     ring=ring,
-                    ndvi=_rounded(indices["ndvi"][row, col]) if visible else None,
-                    ndre=_rounded(indices["ndre"][row, col]) if visible else None,
-                    ndmi=_rounded(indices["ndmi"][row, col]) if visible else None,
+                    values={
+                        name: _rounded(indices[name][row, col]) if visible else None
+                        for name in INDEX_NAMES
+                    },
+                    rgb=None if r < 0 else (r, g, b),
                 )
             )
     return PassResult(sky=sky, means=means, cells=cells)

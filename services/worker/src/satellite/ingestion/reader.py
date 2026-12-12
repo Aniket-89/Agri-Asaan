@@ -63,19 +63,31 @@ def read_field_bands(
                 )
                 return values
 
-        red_raw = red_source.read(1, window=window)
-        nir_raw = read("nir", Resampling.nearest)
-        rededge_raw = read("rededge", Resampling.bilinear)
-        nir08_raw = read("nir08", Resampling.bilinear)
-        swir_raw = read("swir", Resampling.bilinear)
+        # 10 m bands share the red grid; 20 m bands are resampled onto it.
+        raw = {
+            "red": red_source.read(1, window=window),
+            "blue": read("blue", Resampling.nearest),
+            "green": read("green", Resampling.nearest),
+            "nir": read("nir", Resampling.nearest),
+            "rededge": read("rededge", Resampling.bilinear),
+            "rededge3": read("rededge3", Resampling.bilinear),
+            "nir08": read("nir08", Resampling.bilinear),
+            "swir": read("swir", Resampling.bilinear),
+            "swir2": read("swir2", Resampling.bilinear),
+        }
         scl = read("scl", Resampling.nearest)
 
+    reflectance = {name: _reflectance(values, scene.bands[name]) for name, values in raw.items()}
     bands = Bands(
-        red=_reflectance(red_raw, scene.bands["red"]),
-        nir=_reflectance(nir_raw, scene.bands["nir"]),
-        rededge=_reflectance(rededge_raw, scene.bands["rededge"]),
-        nir08=_reflectance(nir08_raw, scene.bands["nir08"]),
-        swir=_reflectance(swir_raw, scene.bands["swir"]),
+        blue=reflectance["blue"],
+        green=reflectance["green"],
+        red=reflectance["red"],
+        nir=reflectance["nir"],
+        rededge=reflectance["rededge"],
+        rededge3=reflectance["rededge3"],
+        nir08=reflectance["nir08"],
+        swir=reflectance["swir"],
+        swir2=reflectance["swir2"],
         scl=scl,
         transform=(
             grid_transform.a,

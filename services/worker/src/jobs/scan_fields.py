@@ -14,13 +14,22 @@ from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
 
 from satellite.ingestion.stac import Scene
-from satellite.processing.field_pass import Bands, PassResult, ToLngLat, process_pass
+from satellite.processing.field_pass import (
+    INDEX_NAMES,
+    Bands,
+    PassResult,
+    ToLngLat,
+    process_pass,
+)
 
 log = logging.getLogger(__name__)
 
 SOURCE = "sentinel-2-l2a"
-PROCESSING_VERSION = "s2c1-l2a-v3"
-PIXEL_FILE_VERSION = 1
+# v4 adds EVI2, MSAVI2, GNDVI, CIre, NDWI, NBR and a display colour
+# (ADR 0038). A new version makes the worker process each field's recent
+# history again, so the new readings have a history from the first run.
+PROCESSING_VERSION = "s2c1-l2a-v4"
+PIXEL_FILE_VERSION = 2
 
 # Farmers can read field_scan_status, so it stores only a fixed category.
 # The full exception (hosts, buckets, SQL) goes to the worker log.
@@ -61,9 +70,8 @@ class Observation:
     boundary_at: datetime
     cloud_cover_pct: float
     quality: str
-    ndvi: float | None
-    ndre: float | None
-    ndmi: float | None
+    # Field means by index name (INDEX_NAMES); empty when the pass is cloudy.
+    means: dict[str, float]
     raster_path: str | None
 
 
@@ -109,7 +117,11 @@ def pixel_file(observed_at: datetime, result: PassResult) -> bytes:
             "version": PIXEL_FILE_VERSION,
             "observedAt": observed_at.astimezone(UTC).isoformat(),
             "cells": [
-                {"ring": cell.ring, "ndvi": cell.ndvi, "ndre": cell.ndre, "ndmi": cell.ndmi}
+                {
+                    "ring": cell.ring,
+                    **{name: cell.values[name] for name in INDEX_NAMES},
+                    "rgb": list(cell.rgb) if cell.rgb is not None else None,
+                }
                 for cell in result.cells
             ],
         },
@@ -146,7 +158,6 @@ def scan_field(
         if result.means is not None and result.cells:
             raster_path = pixel_path(field, scene.observed_at)
             store.put_json(raster_path, pixel_file(scene.observed_at, result))
-        means = result.means or {}
         repository.insert_observation(
             Observation(
                 tenant_id=field.tenant_id,
@@ -155,9 +166,7 @@ def scan_field(
                 boundary_at=field.boundary_at,
                 cloud_cover_pct=result.sky.cloud_cover_pct,
                 quality=result.sky.quality,
-                ndvi=means.get("ndvi"),
-                ndre=means.get("ndre"),
-                ndmi=means.get("ndmi"),
+                means=dict(result.means or {}),
                 raster_path=raster_path,
             )
         )

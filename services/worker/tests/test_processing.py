@@ -4,7 +4,19 @@ import numpy as np
 import pytest
 from shapely.geometry import Polygon, box
 
-from satellite.indices import ndmi, ndre, ndvi, normalized_difference
+from satellite.indices import (
+    cire,
+    evi2,
+    gndvi,
+    msavi2,
+    nbr,
+    ndmi,
+    ndre,
+    ndvi,
+    ndwi,
+    normalized_difference,
+    true_colour,
+)
 from satellite.masking import clear_mask, field_sky
 from satellite.processing.field_pass import Bands, pixel_boxes, process_pass
 
@@ -22,11 +34,15 @@ def grid(value: float) -> np.ndarray:
 
 def bands(scl: np.ndarray | None = None, **overrides: np.ndarray) -> Bands:
     values = {
+        "blue": grid(0.04),
+        "green": grid(0.08),
         "red": grid(0.05),
         "nir": grid(0.45),
         "rededge": grid(0.20),
+        "rededge3": grid(0.40),
         "nir08": grid(0.45),
         "swir": grid(0.25),
+        "swir2": grid(0.15),
     }
     values.update(overrides)
     return Bands(
@@ -49,6 +65,37 @@ class TestIndices:
     def test_missing_and_zero_inputs_give_nan(self) -> None:
         result = normalized_difference(np.array([np.nan, 0.0]), np.array([0.3, 0.0]))
         assert np.isnan(result).all()
+
+    def test_new_indices(self) -> None:
+        red, nir = np.array([0.05]), np.array([0.45])
+        assert evi2(red, nir)[0] == pytest.approx(0.6369, abs=1e-4)
+        assert msavi2(red, nir)[0] == pytest.approx(0.6298, abs=1e-4)
+        assert gndvi(np.array([0.08]), nir)[0] == pytest.approx(0.6981, abs=1e-4)
+        assert cire(np.array([0.2]), np.array([0.4]))[0] == pytest.approx(1.0)
+        assert nbr(np.array([0.45]), np.array([0.15]))[0] == pytest.approx(0.5)
+
+    def test_ndwi_is_positive_over_water_and_negative_over_crops(self) -> None:
+        # Water reflects more green than near-infrared; crops the reverse.
+        assert ndwi(np.array([0.08]), np.array([0.02]))[0] > 0
+        assert ndwi(np.array([0.08]), np.array([0.45]))[0] < 0
+
+    def test_msavi2_and_evi2_stay_in_range_for_odd_inputs(self) -> None:
+        red, nir = np.array([0.9, -0.1, np.nan]), np.array([0.0, 1.2, 0.4])
+        for values in (evi2(red, nir), msavi2(red, nir)):
+            finite = values[np.isfinite(values)]
+            assert ((finite >= -1) & (finite <= 1)).all()
+        assert np.isnan(evi2(red, nir)[2])
+
+    def test_cire_zero_red_edge_is_nan_and_large_values_are_capped(self) -> None:
+        result = cire(np.array([0.0, 0.001]), np.array([0.3, 0.5]))
+        assert np.isnan(result[0]) and result[1] == 10.0
+
+    def test_true_colour(self) -> None:
+        colours = true_colour(
+            np.array([[0.3, np.nan]]), np.array([[0.0, 0.1]]), np.array([[0.15, 0.1]])
+        )
+        assert colours[0, 0].tolist() == [255, 0, 174]
+        assert colours[0, 1].tolist() == [-1, -1, -1]
 
     def test_clipped_to_valid_range(self) -> None:
         # Negative reflectance can appear after the L2A offset.
@@ -105,9 +152,21 @@ class TestProcessPass:
     def test_clear_field_means_and_cells(self) -> None:
         result = process_pass(bands(), FIELD, identity)
         assert result.sky.quality == "good"
-        assert result.means == {"ndvi": 0.8, "ndre": 0.385, "ndmi": 0.286}
+        assert result.means == {
+            "ndvi": 0.8,
+            "ndre": 0.385,
+            "ndmi": 0.286,
+            "evi2": 0.637,
+            "msavi2": 0.63,
+            "gndvi": 0.698,
+            "cire": 1.0,
+            "ndwi": -0.698,
+            "nbr": 0.5,
+        }
         assert len(result.cells) == 16
-        assert all(cell.ndvi == 0.8 for cell in result.cells)
+        assert all(cell.values["ndvi"] == 0.8 for cell in result.cells)
+        assert all(cell.values["nbr"] == 0.5 for cell in result.cells)
+        assert result.cells[0].rgb == (94, 122, 83)
 
     def test_cells_are_clipped_to_the_boundary(self) -> None:
         triangle = Polygon([(500010, 3000010), (500050, 3000010), (500010, 3000050)])
@@ -117,7 +176,9 @@ class TestProcessPass:
 
     def test_uses_the_narrow_nir_band_for_ndre_and_ndmi(self) -> None:
         result = process_pass(bands(nir08=grid(0.5)), FIELD, identity)
-        assert result.means == {"ndvi": 0.8, "ndre": 0.429, "ndmi": 0.333}
+        assert result.means is not None
+        picked = {name: result.means[name] for name in ("ndvi", "ndre", "ndmi")}
+        assert picked == {"ndvi": 0.8, "ndre": 0.429, "ndmi": 0.333}
 
     def test_mean_is_the_plain_average_of_every_touching_pixel(self) -> None:
         # The field runs half-way into the ring of pixels round the middle
@@ -148,8 +209,11 @@ class TestProcessPass:
         assert result.sky.cloud_cover_pct == 25.0
         assert result.means is not None
         assert result.means["ndvi"] == 0.8
-        masked = [cell for cell in result.cells if cell.ndvi is None]
+        masked = [cell for cell in result.cells if cell.values["ndvi"] is None]
         assert len(masked) == 4
+        # Hidden pixels lose every index but keep their colour.
+        assert all(set(cell.values.values()) == {None} for cell in masked)
+        assert all(cell.rgb is not None for cell in masked)
 
     def test_cloudy_pass_has_no_values_or_cells(self) -> None:
         result = process_pass(bands(scl=np.full((6, 6), 8, dtype=np.uint8)), FIELD, identity)
