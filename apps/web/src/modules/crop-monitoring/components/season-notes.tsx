@@ -1,6 +1,6 @@
-import { PlantIcon, WarningIcon } from "@phosphor-icons/react/dist/ssr";
+import { WarningIcon } from "@phosphor-icons/react/dist/ssr";
 
-import { STEADY_COLOR, WEAK_COLOR, type CropStage, type VigourDrop } from "../pass-summary";
+import { STEADY_COLOR, WEAK_COLOR, type VigourDrop } from "../pass-summary";
 
 // A sharp fall in vigour since the previous clear pass (ADR 0038). Worded as
 // a prompt to look, never as a diagnosis.
@@ -11,42 +11,11 @@ export function DropAlert({ drop, text }: { drop: VigourDrop | null; text: strin
   return (
     <p
       role="status"
-      className="flex items-start gap-2 rounded-control bg-sun-soft px-3 py-2 text-sm text-sun-ink"
+      className="flex items-start gap-2.5 rounded-control bg-ember-soft px-3.5 py-2.5 text-sm font-medium text-ember-ink"
     >
-      <WarningIcon weight="bold" className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <WarningIcon weight="fill" className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden />
       {text}
     </p>
-  );
-}
-
-// Days since sowing and whether the crop is greening up, steady or
-// declining.
-export function CropStageNote({
-  stage,
-  title,
-  daysText,
-  trendText,
-  noSowingText,
-}: {
-  stage: CropStage;
-  title: string;
-  daysText: string | null;
-  trendText: string | null;
-  noSowingText: string | null;
-}) {
-  if (stage.daysSinceSowing === null && stage.trend === null) {
-    return null;
-  }
-  return (
-    <div className="flex items-start gap-3 rounded-control bg-field px-3 py-2.5">
-      <PlantIcon className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
-      <div className="min-w-0 text-sm">
-        <p className="font-semibold text-ink">{title}</p>
-        {daysText ? <p className="text-ink">{daysText}</p> : null}
-        {trendText ? <p className="text-ink-muted">{trendText}</p> : null}
-        {noSowingText ? <p className="text-xs text-ink-muted">{noSowingText}</p> : null}
-      </div>
-    </div>
   );
 }
 

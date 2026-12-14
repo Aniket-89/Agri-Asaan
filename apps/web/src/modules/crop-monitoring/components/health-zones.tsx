@@ -11,9 +11,9 @@ const ZONE_COLOR: Record<ZoneKey, string> = {
   hidden: CLOUD_COLOR,
 };
 
-// How much of the field falls in each health zone: each zone on its own row
-// with a bar for its share, its rough acres and the readings it covers, so
-// "38% needs a look" is concrete rather than a colour on a map.
+// How much of the field falls in each health zone: one bar split by share,
+// then each zone with its rough acres and the readings it covers, so "38%
+// needs a look" is concrete rather than a colour on a map.
 export function HealthZones({
   shares,
   acres,
@@ -34,26 +34,31 @@ export function HealthZones({
   const zones = ZONE_ORDER.filter((zone) => shares[zone] >= 0.005);
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-ink">{heading}</h3>
-      <ul className="space-y-3">
+      <h3 className="text-[13px] font-semibold text-olive-950">{heading}</h3>
+      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
         {zones.map((zone) => (
-          <li key={zone} className="space-y-1">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
-              <span className="font-semibold text-ink">{labels[zone]}</span>
-              <span className="text-ink-muted tabular-nums">
-                {formatShare(shares[zone], shares[zone] * acres)}
-              </span>
-            </p>
-            <div
-              className="h-2 overflow-hidden rounded-full bg-field shadow-inset"
+          <span
+            key={zone}
+            style={{ flexGrow: shares[zone], backgroundColor: ZONE_COLOR[zone] }}
+            className="min-w-1 basis-0"
+          />
+        ))}
+      </div>
+      <ul className="space-y-2">
+        {zones.map((zone) => (
+          <li key={zone} className="flex items-baseline gap-2 text-[13px]">
+            <span
               aria-hidden="true"
-            >
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${shares[zone] * 100}%`, backgroundColor: ZONE_COLOR[zone] }}
-              />
-            </div>
-            <p className="text-xs text-ink-muted">{ranges[zone]}</p>
+              className="size-2.5 shrink-0 rounded-[3px]"
+              style={{ backgroundColor: ZONE_COLOR[zone] }}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium text-ink">{labels[zone]}</span>
+              <span className="block text-xs text-ink-faint">{ranges[zone]}</span>
+            </span>
+            <span className="shrink-0 text-ink-muted tabular-nums">
+              {formatShare(shares[zone], shares[zone] * acres)}
+            </span>
           </li>
         ))}
       </ul>

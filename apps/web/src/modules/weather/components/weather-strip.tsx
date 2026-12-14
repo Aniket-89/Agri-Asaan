@@ -15,7 +15,8 @@ type Texts = Dictionary["weather"];
 // The current weather as one compact strip laid over the field map
 // (ADR 0031): temperature, wind, cloud and rain chance. Icons only on
 // phones, with word labels from small tablets up; screen readers always get
-// the labels. The full forecast stays in the weather card below.
+// the labels. Phones leave out cloud and the wind's direction, which do not
+// fit in Hindi. The full forecast stays in the weather card below.
 export function WeatherStrip({
   forecast,
   locale,
@@ -34,12 +35,14 @@ export function WeatherStrip({
   const show = (value: number | null, text: string) =>
     value === null ? "–" : format(text, { value: whole.format(value) });
   const { now } = forecast;
-  const wind =
-    now.windKmh === null
-      ? "–"
-      : `${show(now.windKmh, t.kmh)}${
-          now.windDirection === null ? "" : ` ${t.compass[compassPoint(now.windDirection)]}`
-        }`;
+  const wind = (
+    <>
+      {show(now.windKmh, t.kmh)}
+      {now.windKmh === null || now.windDirection === null ? null : (
+        <span className="max-sm:hidden"> {t.compass[compassPoint(now.windDirection)]}</span>
+      )}
+    </>
+  );
 
   return (
     <dl
@@ -52,15 +55,32 @@ export function WeatherStrip({
         value={show(now.temperatureC, t.temperature)}
       />
       <Item icon={<WindIcon />} label={t.wind} value={wind} />
-      <Item icon={<CloudIcon />} label={t.cloud} value={show(now.cloudPct, t.pct)} />
+      <Item
+        icon={<CloudIcon />}
+        label={t.cloud}
+        value={show(now.cloudPct, t.pct)}
+        className="max-sm:hidden"
+      />
       <Item icon={<CloudRainIcon />} label={t.rainChance} value={show(now.rainChancePct, t.pct)} />
     </dl>
   );
 }
 
-function Item({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function Item({
+  icon,
+  label,
+  value,
+  className = "",
+}: {
+  icon: ReactNode;
+  label: string;
+  value: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="flex items-center gap-1 whitespace-nowrap not-first:border-l not-first:border-sage not-first:pl-2.5">
+    <div
+      className={`flex items-center gap-1 whitespace-nowrap not-first:border-l not-first:border-sage not-first:pl-2.5 ${className}`}
+    >
       <dt className="flex items-center gap-1 text-ink-muted">
         <span aria-hidden className="size-4 [&>svg]:size-4">
           {icon}

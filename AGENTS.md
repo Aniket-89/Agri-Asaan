@@ -927,6 +927,9 @@ uv run pytest
 # One scan against local Supabase (settings: .env.example, supabase status)
 uv run python src/main.py
 
+# Fake satellite passes for local screens (local Supabase only, no downloads)
+uv run python scripts/fake_readings.py
+
 # Worker image (the scheduled GitHub Actions scan builds and runs this)
 docker build -t agri-worker services/worker
 

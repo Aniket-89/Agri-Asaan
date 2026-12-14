@@ -1,4 +1,5 @@
 import {
+  CaretDownIcon,
   CloudIcon,
   CloudRainIcon,
   CloudSunIcon,
@@ -87,7 +88,7 @@ export function WeatherPanel({
         ) : null
       }
     >
-      <div className="@container space-y-5">
+      <div className="@container space-y-4">
         <section aria-label={t.now} className="space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold text-ink">{t.now}</h3>
@@ -228,16 +229,30 @@ export function WeatherPanel({
                     </td>
                     <td className="px-2 py-2">{show(day.cloudMeanPct, t.pct)}</td>
                     <td className="py-2 pl-2">
-                      <span className="block">{show(day.rainChanceMaxPct, t.pct)}</span>
-                      <span className="block text-xs text-ink-muted">
-                        {show(day.rainMm, t.mm, tenth)}
-                      </span>
+                      {show(day.rainChanceMaxPct, t.pct)}
+                      {/* The amount only when some rain is expected. */}
+                      {day.rainMm ? (
+                        <span className="ml-1.5 text-xs text-ink-muted">
+                          {show(day.rainMm, t.mm, tenth)}
+                        </span>
+                      ) : null}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <WindChart days={days} shortLabel={shortDayLabel} t={t} />
+            {/* Repeats the table's wind column, so it is folded. */}
+            <details className="group">
+              <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-olive-700 [&::-webkit-details-marker]:hidden">
+                {t.weekMore}
+                <CaretDownIcon
+                  weight="bold"
+                  className="size-3.5 transition group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <WindChart days={days} shortLabel={shortDayLabel} t={t} />
+            </details>
           </section>
         ) : null}
 
@@ -261,7 +276,7 @@ function noteText(
 
 function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-control bg-olive-50 px-3 py-2">
+    <div className="rounded-control bg-canvas/60 px-3 py-2">
       <dt className="flex items-center gap-1.5 text-xs text-ink-muted">
         <span className="size-3.5 [&>svg]:size-3.5" aria-hidden>
           {icon}

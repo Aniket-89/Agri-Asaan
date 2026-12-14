@@ -25,7 +25,9 @@ export type HistoryPass = {
 // The recent passes as a row of cards, newest on the right like a timeline,
 // each with a thumbnail of the field, its reading and the change since the
 // reading before. Tapping a clear pass shows it above. The row is laid out
-// right to left so a phone opens it scrolled to the newest pass.
+// right to left so a phone opens it scrolled to the newest pass. With
+// `wrap`, desktops show every pass at once, four to a row, still reading
+// oldest to newest.
 export function PassHistory({
   kind,
   boundary,
@@ -34,6 +36,7 @@ export function PassHistory({
   cloudyLabel,
   thumbnailLabel,
   formatValue,
+  wrap,
 }: {
   kind: IndexKind;
   boundary: GeoPolygon;
@@ -43,9 +46,14 @@ export function PassHistory({
   cloudyLabel: string;
   thumbnailLabel: (date: string) => string;
   formatValue: (value: number) => string;
+  wrap: boolean;
 }) {
   return (
-    <ol className="-mx-1 flex flex-row-reverse gap-2.5 overflow-x-auto px-1 pt-1 pb-2">
+    <ol
+      className={`-mx-1 flex flex-row-reverse gap-2 overflow-x-auto px-1 pt-1 pb-2 ${
+        wrap ? "lg:flex-wrap-reverse lg:overflow-visible" : ""
+      }`}
+    >
       {passes.map((pass) => {
         const selected = pass.id === selectedId;
         const body = (
@@ -88,14 +96,17 @@ export function PassHistory({
           </>
         );
         const base =
-          "flex w-28 shrink-0 flex-col gap-1 rounded-control p-2.5 text-left transition-shadow";
+          "flex w-full flex-col gap-1 rounded-control border p-2.5 text-left transition-colors";
         return (
-          <li key={pass.id} className="flex">
+          <li
+            key={pass.id}
+            className={`flex w-28 shrink-0 ${wrap ? "lg:w-[calc((100%-1.5rem)/4)]" : ""}`}
+          >
             {pass.value !== null && !selected ? (
               <Link
                 href={pass.href}
                 scroll={false}
-                className={`${base} bg-field shadow-inset hover:bg-surface hover:shadow-soft`}
+                className={`${base} border-line hover:border-olive-300 hover:bg-olive-50`}
               >
                 {body}
               </Link>
@@ -103,7 +114,9 @@ export function PassHistory({
               <div
                 aria-current={selected ? "true" : undefined}
                 className={`${base} ${
-                  selected ? "bg-surface shadow-soft ring-2 ring-brand" : "bg-field/60"
+                  selected
+                    ? "border-olive-600 bg-olive-100 ring-1 ring-olive-600"
+                    : "border-transparent bg-canvas/60"
                 }`}
               >
                 {body}
