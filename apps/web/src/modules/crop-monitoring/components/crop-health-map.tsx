@@ -9,28 +9,29 @@ import { addSatelliteBasemap } from "@/components/maps/basemap-toggle";
 import { loadMapLibre } from "@/components/maps/load-maplibre";
 import { SATELLITE_MAP_STYLE, pinBounds, widenBounds, type GeoPolygon } from "@/lib/maps/geo";
 
+// From this width the layer list lies open over the map's left side.
+const WIDE_MAP_PX = 560;
+const LAYER_LIST_PX = 264;
+
 export type ColoredCell = { ring: [number, number][]; color: string };
 
 // The field's index map laid over satellite imagery (or the street map), so the farmer can see
 // which part of the field is weaker. Until the map is ready, and on phones
 // where it cannot load, the server-drawn SVG (`fallback`) shows instead.
-// The map is the main item of the field page, so it is tall; its top-left
-// corner is kept free for `overlay` (the current weather), and the map's
-// own controls sit along the bottom.
+// It fills its parent (MapFrame), whose overlays float above it; the zoom
+// buttons keep the bottom right corner.
 export function CropHealthMap({
   boundary,
   cells,
   pin,
   label,
   fallback,
-  overlay,
 }: {
   boundary: GeoPolygon;
   cells: ColoredCell[];
   pin: { latitude: number; longitude: number };
   label: string;
   fallback: ReactNode;
-  overlay?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -67,7 +68,16 @@ export function CropHealthMap({
           container: element,
           style: SATELLITE_MAP_STYLE,
           bounds,
-          fitBoundsOptions: { padding: 16, maxZoom: 18 },
+          // On a wide map the field sits clear of the layer list on the left.
+          fitBoundsOptions: {
+            padding: {
+              top: 16,
+              right: 16,
+              bottom: 16,
+              left: element.clientWidth >= WIDE_MAP_PX ? LAYER_LIST_PX : 16,
+            },
+            maxZoom: 18,
+          },
           attributionControl: false,
           cooperativeGestures: true,
         });
@@ -122,21 +132,21 @@ export function CropHealthMap({
   }, [dataKey]);
 
   return (
-    <div className="relative overflow-hidden rounded-card border-4 border-surface bg-field shadow-soft">
+    <>
       <div
         ref={container}
         role="region"
         aria-label={label}
-        className={`h-[60vh] max-h-[560px] min-h-80 w-full lg:h-[560px] ${ready ? "" : "invisible"}`}
+        // A style, not a class: changing className would drop the classes
+        // MapLibre adds to this element.
+        style={{ visibility: ready ? undefined : "hidden" }}
+        className="size-full"
       />
       {ready ? null : (
-        <div className="absolute inset-0 flex items-center justify-center bg-field p-6">
+        <div className="absolute inset-0 flex items-center justify-center bg-field p-6 lg:pl-64">
           <div className="w-full max-w-72">{fallback}</div>
         </div>
       )}
-      {overlay ? (
-        <div className="absolute top-3 left-3 z-10 max-w-[calc(100%-1.5rem)]">{overlay}</div>
-      ) : null}
-    </div>
+    </>
   );
 }

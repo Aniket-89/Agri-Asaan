@@ -21,7 +21,6 @@ import {
   Page,
   PageHeader,
   Panel,
-  SegmentedTabs,
   Skeleton,
   SkeletonCard,
 } from "@/components/ui";
@@ -36,8 +35,6 @@ import {
   indexColor,
   INDEX_SCALES,
   isIndexKind,
-  LAYER_GROUPS,
-  layerGroup,
   listFieldHealth,
   loadPixelCells,
   MAP_LAYERS,
@@ -51,6 +48,7 @@ import {
   type PixelCell,
 } from "@/modules/crop-monitoring";
 import {
+  formatAge,
   formatIndex,
   formatPassDate,
   STATUS_TONES,
@@ -59,13 +57,11 @@ import { CropHealthMap } from "@/modules/crop-monitoring/components/crop-health-
 import { IndexHeatmap, IndexLegend } from "@/modules/crop-monitoring/components/index-heatmap";
 import { ChangeText } from "@/modules/crop-monitoring/components/change-text";
 import { HealthZones } from "@/modules/crop-monitoring/components/health-zones";
+import { LayerPanel, layerLabel } from "@/modules/crop-monitoring/components/layer-panel";
+import { MapFrame } from "@/modules/crop-monitoring/components/map-frame";
 import { PassHistory } from "@/modules/crop-monitoring/components/pass-history";
 import { TrendChart } from "@/modules/crop-monitoring/components/trend-chart";
-import {
-  CropStageNote,
-  DropAlert,
-  PatchesLegend,
-} from "@/modules/crop-monitoring/components/season-notes";
+import { DropAlert, PatchesLegend } from "@/modules/crop-monitoring/components/season-notes";
 import {
   cropStage,
   passChanges,
@@ -179,7 +175,7 @@ async function FieldHealthContent({
   const clearPasses = health?.observations.filter((pass) => pass.quality !== "cloudy") ?? [];
   const [pixelList, scanStatus, sowings] = await Promise.all([
     Promise.all(clearPasses.map((pass) => loadPixelCells(context, pass))),
-    cropMonitoring && field.boundary && !latest ? getScanStatus(context, field.id) : null,
+    cropMonitoring && field.boundary ? getScanStatus(context, field.id) : null,
     // The latest sowing dates the crop stage; pilots cannot read sowings.
     latest && context.role !== "pilot" ? listSowings(context, field.id, locale) : [],
   ]);
@@ -222,41 +218,39 @@ async function FieldHealthContent({
     maximumFractionDigits: 2,
   }).format(field.areaAcres);
 
-  const details = (
-    <>
-      {showWeather ? (
+  // Below the crop health: weather beside the field's records on desktops.
+  const details =
+    context.role === "pilot" ? null : (
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:items-start">
         <Suspense fallback={<WeatherSkeleton label={t.weather.heading} />}>
           <FieldWeather pin={pin} locale={locale} t={t} />
         </Suspense>
-      ) : null}
-      {context.role === "pilot" ? null : (
-        <Sowings
-          context={context}
-          field={field}
-          canWork={canWork}
-          search={search}
-          locale={locale}
-          t={t}
-        />
-      )}
-      {context.role === "pilot" ? null : (
-        <SoilTests
-          context={context}
-          fieldId={field.id}
-          canWork={canWork}
-          search={search}
-          locale={locale}
-          t={t}
-        />
-      )}
-    </>
-  );
+        <div className="space-y-6">
+          <Sowings
+            context={context}
+            field={field}
+            canWork={canWork}
+            search={search}
+            locale={locale}
+            t={t}
+          />
+          <SoilTests
+            context={context}
+            fieldId={field.id}
+            canWork={canWork}
+            search={search}
+            locale={locale}
+            t={t}
+          />
+        </div>
+      </div>
+    );
 
   return (
     <>
-      <BackLink href={backHref}>{c.back}</BackLink>
+      <BackLink href={backHref}>{context.role === "farmer" ? c.back : c.backToFarmer}</BackLink>
       <PageHeader
-        title={cropMonitoring ? format(c.title, { field: field.name }) : field.name}
+        title={field.name}
         description={`${field.cropName}, ${format(t.fields.acres, { area: acres })}`}
         action={
           <div className="flex flex-wrap gap-2">
@@ -320,78 +314,69 @@ async function FieldHealthContent({
         </Panel>
       ) : (
         <>
-          <LayerPicker layer={layer} viewHref={viewHref} t={t} />
-
-          {/* Phones: map, health, weather, soil tests, history. Desktop: the
-              map and history on the left, the rest in a side column. */}
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-            <div className="lg:col-start-1 lg:row-start-1">
-              <FieldMap
-                fieldName={field.name}
-                boundary={field.boundary}
-                pin={pin}
-                layer={layer}
-                selected={selected ?? latest}
-                latest={latest}
-                pixels={pixelsByPass.get((selected ?? latest).id) ?? null}
-                latestHref={viewHref({ pass: null })}
-                overlay={
-                  showWeather ? (
-                    <Suspense fallback={null}>
-                      <FieldWeatherStrip pin={pin} locale={locale} t={t} />
-                    </Suspense>
-                  ) : null
-                }
-                locale={locale}
-                t={t}
-              />
-            </div>
-            <div className="space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <DropAlert
-                drop={drop}
-                text={
-                  drop
-                    ? format(c.dropAlert, {
-                        amount: formatIndex(drop.drop, locale),
-                        date: formatPassDate(drop.since.observedAt, locale),
-                      })
-                    : ""
-                }
-              />
-              <HealthSummary
-                layer={layer}
-                health={health}
-                selected={selected ?? latest}
-                latest={latest}
-                pixels={pixelsByPass.get((selected ?? latest).id) ?? null}
-                newest={newest}
-                acres={field.areaAcres}
-                sownOn={sowings[0]?.sownOn ?? null}
-                canSeeSowings={context.role !== "pilot"}
-                now={now}
-                locale={locale}
-                t={t}
-              />
-              {details}
-            </div>
-            <div className="lg:col-start-1">
-              <HistoryPanel
-                boundary={field.boundary}
-                layer={layer}
-                health={health}
-                selectedId={(selected ?? latest).id}
-                pixelsByPass={pixelsByPass}
-                hideCloudy={hideCloudy}
-                viewHref={viewHref}
-                locale={locale}
-                t={t}
-              />
-            </div>
+          <DropAlert
+            drop={drop}
+            text={
+              drop
+                ? format(c.dropAlert, {
+                    amount: formatIndex(drop.drop, locale),
+                    date: formatPassDate(drop.since.observedAt, locale),
+                  })
+                : ""
+            }
+          />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+            <FieldMap
+              fieldName={field.name}
+              boundary={field.boundary}
+              pin={pin}
+              layer={layer}
+              selected={selected ?? latest}
+              latest={latest}
+              pixels={pixelsByPass.get((selected ?? latest).id) ?? null}
+              viewHref={viewHref}
+              weather={
+                showWeather ? (
+                  <Suspense fallback={null}>
+                    <FieldWeatherStrip pin={pin} locale={locale} t={t} />
+                  </Suspense>
+                ) : null
+              }
+              now={now}
+              locale={locale}
+              t={t}
+            />
+            <HealthSummary
+              layer={layer}
+              health={health}
+              selected={selected ?? latest}
+              latest={latest}
+              pixels={pixelsByPass.get((selected ?? latest).id) ?? null}
+              newest={newest}
+              acres={field.areaAcres}
+              sownOn={sowings[0]?.sownOn ?? null}
+              canSeeSowings={context.role !== "pilot"}
+              lastCheckedAt={scanStatus?.lastCheckedAt ?? null}
+              now={now}
+              locale={locale}
+              t={t}
+            />
           </div>
+          <HistoryPanel
+            boundary={field.boundary}
+            layer={layer}
+            health={health}
+            selectedId={(selected ?? latest).id}
+            pixelsByPass={pixelsByPass}
+            hideCloudy={hideCloudy}
+            viewHref={viewHref}
+            locale={locale}
+            t={t}
+          />
         </>
       )}
 
-      {field.boundary && latest ? null : details}
+      {details}
 
       {bookHref ? (
         <>
@@ -618,51 +603,6 @@ function formatCheckedTime(iso: string, locale: Locale): string {
   }).format(new Date(iso));
 }
 
-// The layer choice: a row of groups (growth, nitrogen, water, burning,
-// photo), then the readings within the chosen group (ADR 0038).
-function LayerPicker({
-  layer,
-  viewHref,
-  t,
-}: {
-  layer: MapLayer;
-  viewHref: (change: { layer: MapLayer }) => string;
-  t: Dictionary;
-}) {
-  const c = t.cropHealth;
-  const group = LAYER_GROUPS.find((entry) => entry.key === layerGroup(layer))!;
-  return (
-    <div className="space-y-2">
-      <SegmentedTabs
-        label={c.layer}
-        items={LAYER_GROUPS.map((entry) => ({
-          href: viewHref({ layer: entry.layers[0] }),
-          label: c.layerGroups[entry.key],
-          active: entry.key === group.key,
-        }))}
-      />
-      {group.layers.length > 1 ? (
-        <SegmentedTabs
-          label={c.layerGroups[group.key]}
-          items={group.layers.map((entry: MapLayer) => ({
-            href: viewHref({ layer: entry }),
-            label: layerShortLabel(entry, t),
-            active: entry === layer,
-          }))}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function layerLabel(layer: MapLayer, t: Dictionary): string {
-  return isIndexKind(layer) ? t.cropHealth.indices[layer] : t.cropHealth.layers[layer];
-}
-
-function layerShortLabel(layer: MapLayer, t: Dictionary): string {
-  return isIndexKind(layer) ? t.cropHealth.shortIndices[layer] : t.cropHealth.layers[layer];
-}
-
 // The cells to draw for a layer: index values, the weak patches, or the
 // true-colour photo.
 function layerCells(layer: MapLayer, pixels: readonly PixelCell[]): GridCell[] {
@@ -687,8 +627,9 @@ function layerAvailable(layer: MapLayer, pixels: readonly PixelCell[]): boolean 
   return pixels.some((cell) => cell[layer] !== null);
 }
 
-// The map of the field for the chosen layer, tall on phones, with the pass
-// shown, the legend and a note on what the pixels are.
+// The map of the field for the chosen layer, with the layer choice, the pass
+// shown and the weather on it, and the legend under it. The frame stays when
+// a pass cannot draw the layer, so another can always be chosen.
 function FieldMap({
   fieldName,
   boundary,
@@ -697,8 +638,9 @@ function FieldMap({
   selected,
   latest,
   pixels,
-  latestHref,
-  overlay,
+  viewHref,
+  weather,
+  now,
   locale,
   t,
 }: {
@@ -710,8 +652,9 @@ function FieldMap({
   selected: Observation;
   latest: Observation;
   pixels: PixelCell[] | null;
-  latestHref: string;
-  overlay: React.ReactNode;
+  viewHref: (change: { layer?: MapLayer; pass?: string | null }) => string;
+  weather: React.ReactNode;
+  now: Date;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -719,25 +662,34 @@ function FieldMap({
   const available = pixels !== null && layerAvailable(layer, pixels);
   const cells = available ? layerCells(layer, pixels) : [];
   const colourKind: IndexKind = isIndexKind(layer) ? layer : "ndvi";
-  const mapLabel = format(c.mapLabel, { index: layerLabel(layer, t), field: fieldName });
+  const mapLabel = format(c.mapLabel, { index: layerLabel(layer, c), field: fieldName });
 
   return (
     <section aria-label={mapLabel} className="space-y-3">
-      {selected.id !== latest.id ? (
-        <p className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-sky-soft px-3 py-2 text-sm text-sky">
-          {format(c.showingPass, { date: formatPassDate(selected.observedAt, locale) })}
-          <Link
-            href={latestHref}
-            scroll={false}
-            className={buttonClass({ variant: "quiet", size: "sm" })}
-          >
-            {c.showLatest}
-          </Link>
-        </p>
-      ) : null}
-
-      {cells.length > 0 ? (
-        <>
+      <MapFrame
+        layers={<LayerPanel layer={layer} viewHref={(next) => viewHref({ layer: next })} t={c} />}
+        pass={
+          <div className="flex flex-col items-end rounded-control bg-surface/95 px-3 py-2 text-[13px] text-ink shadow-float backdrop-blur">
+            <p>
+              <span className="font-semibold">{formatPassDate(selected.observedAt, locale)}</span>
+              <span className="text-ink-muted">
+                , {formatAge(ageInDays(selected.observedAt, now), c)}
+              </span>
+            </p>
+            {selected.id !== latest.id ? (
+              <Link
+                href={viewHref({ pass: null })}
+                scroll={false}
+                className="-mb-1 inline-flex min-h-9 items-center font-semibold text-olive-700 underline underline-offset-2 hover:text-olive-900"
+              >
+                {c.showLatest}
+              </Link>
+            ) : null}
+          </div>
+        }
+        weather={weather}
+      >
+        {cells.length > 0 ? (
           <CropHealthMap
             boundary={boundary}
             cells={cells.map((cell) => ({
@@ -746,7 +698,6 @@ function FieldMap({
             }))}
             pin={pin}
             label={mapLabel}
-            overlay={overlay}
             fallback={
               <IndexHeatmap
                 boundary={boundary}
@@ -758,6 +709,16 @@ function FieldMap({
               />
             }
           />
+        ) : (
+          <div className="flex size-full items-center justify-center p-8 lg:pl-72">
+            <p className="max-w-xs text-center text-sm text-ink-muted">
+              {pixels && !available ? c.notInPass : c.pixelsUnavailable}
+            </p>
+          </div>
+        )}
+      </MapFrame>
+      {cells.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-1">
           {isIndexKind(layer) ? (
             <IndexLegend kind={layer} low={c.low} high={c.high} />
           ) : layer === "patches" ? (
@@ -769,19 +730,15 @@ function FieldMap({
               ? ` ${c.cloudPixels}`
               : ""}
           </p>
-        </>
-      ) : (
-        <p className="rounded-control bg-field px-3 py-2 text-sm text-ink-muted">
-          {pixels && !available ? c.notInPass : c.pixelsUnavailable}
-        </p>
-      )}
+        </div>
+      ) : null}
     </section>
   );
 }
 
 // The reading for the layer on the pass shown: the field average, its
-// status and change, how much of the field falls in each band, how clear
-// the sky was, and (for growth) the crop stage.
+// status and change, how much of the field falls in each band, then short
+// facts: crop stage and trend, weak patches, sky and the last scan.
 function HealthSummary({
   layer,
   health,
@@ -792,6 +749,7 @@ function HealthSummary({
   acres,
   sownOn,
   canSeeSowings,
+  lastCheckedAt,
   now,
   locale,
   t,
@@ -806,6 +764,7 @@ function HealthSummary({
   // The field's latest sowing date, if recorded.
   sownOn: string | null;
   canSeeSowings: boolean;
+  lastCheckedAt: string | null;
   now: Date;
   locale: Locale;
   t: Dictionary;
@@ -817,29 +776,45 @@ function HealthSummary({
   const formatAcres = (value: number) =>
     new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
       minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
+      // Small patches keep a second decimal, so they never read as 0.0.
+      maximumFractionDigits: value < 0.1 ? 2 : 1,
     }).format(value);
   const passDate = formatPassDate(selected.observedAt, locale);
 
   const stage = cropStage(health.observations, sownOn, now);
-  const stageNote =
-    layerGroup(layer) === "vigour" ? (
-      <CropStageNote
-        stage={stage}
-        title={c.stageTitle}
-        daysText={
-          stage.daysSinceSowing === null
-            ? null
-            : format(c.stageDays, { days: String(stage.daysSinceSowing) })
-        }
-        trendText={stage.trend ? c.stageTrend[stage.trend] : null}
-        noSowingText={canSeeSowings && stage.daysSinceSowing === null ? c.stageNoSowing : null}
+  const patches = pixels ? weakPatches(pixels) : null;
+  const facts = (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4">
+      {stage.daysSinceSowing !== null ? (
+        <Fact
+          label={c.stageTitle}
+          value={format(c.stageDays, { days: String(stage.daysSinceSowing) })}
+        />
+      ) : canSeeSowings ? (
+        <Fact label={c.stageTitle} value={c.stageNoSowing} quiet />
+      ) : null}
+      {stage.trend ? <Fact label={c.facts.trend} value={c.stageTrend[stage.trend]} /> : null}
+      {patches && layer !== "patches" ? (
+        <Fact
+          label={c.patchesTitle}
+          value={
+            patches.share >= 0.005
+              ? format(c.zoneShare, {
+                  pct: String(Math.round(patches.share * 100)),
+                  acres: formatAcres(patches.share * acres),
+                })
+              : c.facts.none
+          }
+        />
+      ) : null}
+      <Fact
+        label={c.facts.sky}
+        value={format(c.facts.clear, { pct: String(Math.round(100 - selected.cloudCoverPct)) })}
       />
-    ) : null;
-  const clearSky = (
-    <p className="text-xs text-ink-muted">
-      {format(c.clearSky, { pct: String(Math.round(100 - selected.cloudCoverPct)) })}
-    </p>
+      {lastCheckedAt ? (
+        <Fact label={c.facts.checked} value={formatCheckedTime(lastCheckedAt, locale)} />
+      ) : null}
+    </dl>
   );
   const notes = (
     <>
@@ -861,7 +836,7 @@ function HealthSummary({
   const heading = (title: string, hint: string, badge?: React.ReactNode) => (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0 space-y-1">
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <h2 className="text-[15px] leading-tight font-semibold text-olive-950">{title}</h2>
         <p className="text-[13px] text-ink-muted">{hint}</p>
       </div>
       {badge}
@@ -873,15 +848,14 @@ function HealthSummary({
       <Panel>
         <div className="space-y-4">
           {heading(c.photoTitle, format(c.photoHint, { date: passDate }))}
-          {clearSky}
           {notes}
+          {facts}
         </div>
       </Panel>
     );
   }
 
   if (layer === "patches") {
-    const patches = pixels ? weakPatches(pixels) : null;
     return (
       <Panel>
         <div className="space-y-4">
@@ -896,9 +870,8 @@ function HealthSummary({
                   })
                 : c.patchesNone}
           </p>
-          {clearSky}
-          {stageNote}
           {notes}
+          {facts}
         </div>
       </Panel>
     );
@@ -912,6 +885,7 @@ function HealthSummary({
           {heading(c.indices[layer], c.indexHints[layer])}
           <p className="rounded-control bg-field px-3 py-2 text-sm text-ink-muted">{c.notInPass}</p>
           {notes}
+          {facts}
         </div>
       </Panel>
     );
@@ -928,19 +902,18 @@ function HealthSummary({
   return (
     <Panel>
       <div className="space-y-4">
-        {heading(
-          c.indices[layer],
-          c.indexHints[layer],
-          <Badge tone={STATUS_TONES[status]}>{statusLabels[status]}</Badge>
-        )}
-        <div>
+        {heading(c.indices[layer], c.indexHints[layer])}
+        <div className="rounded-control bg-field px-4 py-3 shadow-inset">
           <p className="text-xs text-ink-muted">
-            {c.fieldAverage} · {passDate}
+            {c.fieldAverage}, {passDate}
           </p>
-          <p className="text-[28px] leading-tight font-semibold text-brand tabular-nums">
-            {formatValue(value)}
+          <p className="mt-1 flex items-center justify-between gap-3">
+            <span className="text-[38px] leading-none font-bold tracking-tight text-olive-950 tabular-nums">
+              {formatValue(value)}
+            </span>
+            <Badge tone={STATUS_TONES[status]}>{statusLabels[status]}</Badge>
           </p>
-          <p className="text-[13px] text-ink-muted">
+          <p className="mt-1.5 text-[13px] text-ink-muted">
             {change && change.change !== null && change.since ? (
               <>
                 <ChangeText change={change.change} formatValue={formatValue} />{" "}
@@ -951,7 +924,6 @@ function HealthSummary({
             )}
           </p>
         </div>
-        {clearSky}
 
         {shares ? (
           <HealthZones
@@ -978,10 +950,25 @@ function HealthSummary({
           />
         ) : null}
 
-        {stageNote}
         {notes}
+        {facts}
       </div>
     </Panel>
+  );
+}
+
+function Fact({ label, value, quiet = false }: { label: string; value: string; quiet?: boolean }) {
+  return (
+    <div>
+      <dt className="text-xs text-ink-faint">{label}</dt>
+      <dd
+        className={
+          quiet ? "mt-0.5 text-xs text-ink-muted" : "mt-0.5 text-[13px] font-semibold text-ink"
+        }
+      >
+        {value}
+      </dd>
+    </div>
   );
 }
 
@@ -1016,6 +1003,7 @@ function HistoryPanel({
   // Newest first.
   const passes = health.observations.filter((pass) => !hideCloudy || pass.values[kind] !== null);
   const hasCloudy = health.observations.some((pass) => pass.values[kind] === null);
+  const showChart = isIndexKind(layer) && passes.length > 1;
   const label = (pass: Observation, pixels: PixelCell[] | null | undefined) => {
     if (layer === "photo") {
       return format(c.cloud, { pct: String(Math.round(pass.cloudCoverPct)) });
@@ -1030,29 +1018,36 @@ function HistoryPanel({
   };
 
   return (
-    <Panel title={c.history} icon={<GlobeHemisphereEastIcon className="size-5" />}>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-ink-muted">{c.historyHint}</p>
-          {hasCloudy ? (
-            <Link
-              href={viewHref({ clear: !hideCloudy })}
-              scroll={false}
-              className={buttonClass({ variant: "secondary", size: "sm" })}
-            >
-              <CloudIcon weight="bold" className="size-4" aria-hidden />
-              {hideCloudy ? c.showCloudy : c.hideCloudy}
-            </Link>
-          ) : null}
-        </div>
-
+    <Panel
+      title={c.history}
+      icon={<GlobeHemisphereEastIcon />}
+      action={
+        hasCloudy ? (
+          <Link
+            href={viewHref({ clear: !hideCloudy })}
+            scroll={false}
+            className={buttonClass({ variant: "quiet", size: "sm" })}
+          >
+            <CloudIcon weight="bold" className="size-4" aria-hidden />
+            {hideCloudy ? c.showCloudy : c.hideCloudy}
+          </Link>
+        ) : null
+      }
+    >
+      <p className="-mt-2 mb-3 text-[13px] text-ink-muted">{c.historyHint}</p>
+      <div
+        className={
+          showChart ? "grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:items-start" : ""
+        }
+      >
         <PassHistory
           kind={kind}
           boundary={boundary}
           selectedId={selectedId}
           cloudyLabel={c.cloudyPass}
-          thumbnailLabel={(date) => format(c.thumbnail, { index: layerLabel(layer, t), date })}
+          thumbnailLabel={(date) => format(c.thumbnail, { index: layerLabel(layer, c), date })}
           formatValue={formatValue}
+          wrap={showChart}
           passes={passes.map((pass) => {
             const pixels = pixelsByPass.get(pass.id);
             return {
@@ -1068,9 +1063,9 @@ function HistoryPanel({
           })}
         />
 
-        {isIndexKind(layer) && passes.length > 1 ? (
+        {showChart && isIndexKind(layer) ? (
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-ink">
+            <h3 className="text-[13px] font-semibold text-olive-950">
               {format(c.trend, { count: String(passes.length) })}
             </h3>
             <TrendChart
@@ -1109,8 +1104,8 @@ export default async function FieldHealthPage({
   );
 }
 
-// Loading placeholder in the field page's shape: heading, layer tabs, the
-// tall map, and the side cards.
+// Loading placeholder in the field page's shape: heading, the tall map, and
+// the reading card.
 function FieldSkeleton() {
   return (
     <div aria-busy="true" className="space-y-6">
@@ -1119,9 +1114,8 @@ function FieldSkeleton() {
         <Skeleton className="h-7 w-2/3 max-w-sm" />
         <Skeleton className="h-3.5 w-40" />
       </div>
-      <Skeleton className="h-12 rounded-xl" />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Skeleton className="h-[60vh] max-h-[560px] min-h-80 rounded-card lg:h-[560px]" />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Skeleton className="h-[60vh] max-h-[600px] min-h-96 rounded-card lg:h-[600px]" />
         <div className="space-y-6">
           <SkeletonCard lines={3} />
           <SkeletonCard lines={2} />

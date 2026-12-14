@@ -55,15 +55,13 @@ export function IndexHeatmap({
   );
 }
 
-// Colour ramp with its low/high ends, under a map.
+// Colour ramp between its low and high ends, on one line under a map.
 export function IndexLegend({ kind, low, high }: { kind: IndexKind; low: string; high: string }) {
   return (
-    <div className="space-y-1" aria-hidden="true">
-      <div className="h-2.5 rounded-full" style={{ backgroundImage: legendGradient(kind) }} />
-      <div className="flex justify-between text-xs text-ink-muted">
-        <span>{low}</span>
-        <span>{high}</span>
-      </div>
+    <div className="flex items-center gap-2 text-xs text-ink-muted" aria-hidden="true">
+      <span>{low}</span>
+      <span className="h-2 w-40 rounded-full" style={{ backgroundImage: legendGradient(kind) }} />
+      <span>{high}</span>
     </div>
   );
 }

@@ -44,11 +44,16 @@ export function SowingsPanel({
     <section
       id="sowing"
       aria-labelledby="sowing-heading"
-      className="scroll-mt-4 rounded-card bg-surface p-4 shadow-soft sm:p-5"
+      className="scroll-mt-4 rounded-card bg-surface p-4 shadow-raised sm:p-6"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="sowing-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
-          <PlantIcon className="size-5 text-brand" aria-hidden />
+        <h2
+          id="sowing-heading"
+          className="flex items-center gap-2.5 text-[15px] leading-tight font-semibold text-olive-950"
+        >
+          <span className="flex size-8 items-center justify-center rounded-control bg-olive-100 text-olive-700">
+            <PlantIcon className="size-[18px]" aria-hidden />
+          </span>
           {t.heading}
         </h2>
         {canEdit && !form ? (
@@ -63,8 +68,8 @@ export function SowingsPanel({
         ) : null}
       </div>
 
-      <div className="space-y-4">
-        <p className="text-sm text-ink-muted">{t.intro}</p>
+      <div className="space-y-3">
+        <p className="text-[13px] text-ink-muted">{t.intro}</p>
         {banner}
         {form}
 
@@ -85,7 +90,7 @@ export function SowingsPanel({
 
             {earlier.length > 0 ? (
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-ink">{t.earlier}</h3>
+                <h3 className="text-[13px] font-semibold text-olive-950">{t.earlier}</h3>
                 {earlier.map((sowing) => (
                   <details key={sowing.id} className="group rounded-control bg-canvas">
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">

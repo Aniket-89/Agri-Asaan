@@ -57,5 +57,7 @@ colour split.
 - Neumorphism lowers contrast between surfaces, so hierarchy has to come
   from type and from depth used sparingly. Every new component follows the
   raised, pressed-in, flat rule above.
-- Page-level redesigns (field page layer panel, home pages) follow in later
-  changes.
+- The field page puts the choice of reading on the map itself (a grouped
+  list, folded on phones) with the pass date and weather, beside one reading
+  card; history, weather, sowing and soil tests follow below.
+- The home pages follow in a later change.
