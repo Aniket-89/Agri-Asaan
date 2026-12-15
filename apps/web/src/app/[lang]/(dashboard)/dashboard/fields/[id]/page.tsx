@@ -792,19 +792,16 @@ function FieldMap({
         )}
       </MapFrame>
       <LayerTabs layer={layer} viewHref={(next) => viewHref({ layer: next })} t={c} />
-      {cells.length > 0 ? (
+      {cells.length > 0 && (isIndexKind(layer) || layer === "patches") ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-1">
           {isIndexKind(layer) ? (
             <IndexLegend kind={layer} low={c.low} high={c.high} />
           ) : layer === "patches" ? (
             <PatchesLegend weak={c.patchesWeak} rest={c.patchesRest} />
           ) : null}
-          <p className="text-xs text-ink-muted">
-            {c.pixelNote}
-            {layer !== "photo" && cells.some((cell) => cell.value === null)
-              ? ` ${c.cloudPixels}`
-              : ""}
-          </p>
+          {cells.some((cell) => cell.value === null) ? (
+            <p className="text-xs text-ink-muted">{c.cloudPixels}</p>
+          ) : null}
         </div>
       ) : null}
     </section>

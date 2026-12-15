@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { HealthStatus } from "../indices";
-import { INDEX_SCALES, indexColor, type IndexKind } from "../indices";
+import { INDEX_SCALES, type IndexKind } from "../indices";
 
 export type TrendPoint = {
   id: string;
@@ -18,17 +18,18 @@ const RIGHT = 12;
 const TOP = 20;
 const BOTTOM = 28;
 
-const BAND_FILL: Record<HealthStatus, string> = {
-  good: "var(--color-leaf-soft)",
-  watch: "var(--color-sun-soft)",
-  stressed: "var(--color-clay-soft)",
+// Each reading's dot takes the colour of its health band, named in the
+// legend under the chart.
+const DOT_FILL: Record<HealthStatus, string> = {
+  good: "var(--color-health-good)",
+  watch: "var(--color-health-watch)",
+  stressed: "var(--color-health-poor)",
 };
 
-// The index over recent passes, oldest on the left, on top of the three
-// health bands (named in the legend under it) so each reading is read
-// against what it means. Dates sit
-// under every point and the selected pass is labelled with its value.
-// Cloudy passes show as hollow markers on the bottom edge, not as zero.
+// The index over recent passes, oldest on the left, on plain axes. The band
+// edges are faint dashed lines, and each dot is coloured by its band. Dates
+// sit under every point and the selected pass is labelled with its value.
+// Cloudy passes show as hollow markers on the bottom axis, not as zero.
 export function TrendChart({
   kind,
   points,
@@ -58,11 +59,9 @@ export function TrendChart({
   const y = (value: number) =>
     TOP + (1 - (Math.min(max, Math.max(min, value)) - min) / (max - min)) * (plotBottom - TOP);
 
-  const bands: { status: HealthStatus; from: number; to: number }[] = [
-    { status: "good", from: max, to: good },
-    { status: "watch", from: good, to: watch },
-    { status: "stressed", from: watch, to: min },
-  ];
+  const statuses: HealthStatus[] = ["good", "watch", "stressed"];
+  const statusOf = (value: number): HealthStatus =>
+    value >= good ? "good" : value >= watch ? "watch" : "stressed";
 
   const segments: string[] = [];
   let current: string[] = [];
@@ -96,16 +95,24 @@ export function TrendChart({
         aria-label={label}
         className="h-auto w-full overflow-visible"
       >
-        {bands.map((band) => (
-          <g key={band.status}>
-            <rect
-              x={LEFT}
-              y={y(band.from)}
-              width={plotWidth}
-              height={y(band.to) - y(band.from)}
-              fill={BAND_FILL[band.status]}
-            />
-          </g>
+        {/* The axes. */}
+        <path
+          d={`M${LEFT} ${TOP - 6}V${plotBottom}H${WIDTH - RIGHT}`}
+          fill="none"
+          stroke="var(--color-ink-faint)"
+          strokeWidth={1}
+        />
+        {[min, max].map((tick) => (
+          <text
+            key={tick}
+            x={LEFT - 5}
+            y={y(tick) + 3}
+            fontSize={11}
+            textAnchor="end"
+            fill="var(--color-ink-muted)"
+          >
+            {formatValue(tick)}
+          </text>
         ))}
         {[good, watch].map((threshold) => (
           <g key={threshold}>
@@ -114,9 +121,9 @@ export function TrendChart({
               x2={WIDTH - RIGHT}
               y1={y(threshold)}
               y2={y(threshold)}
-              stroke="var(--color-ink-faint)"
+              stroke="var(--color-line)"
               strokeDasharray="3 3"
-              strokeWidth={0.8}
+              strokeWidth={1}
             />
             <text
               x={LEFT - 5}
@@ -202,7 +209,7 @@ export function TrendChart({
                 cx={x(index)}
                 cy={y(point.value)}
                 r={selected ? 6 : 4.5}
-                fill={indexColor(kind, point.value)}
+                fill={DOT_FILL[statusOf(point.value)]}
                 stroke="var(--color-ink)"
                 strokeWidth={1.5}
               />
@@ -229,14 +236,14 @@ export function TrendChart({
         })}
       </svg>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-        {bands.map((band) => (
-          <span key={band.status} className="inline-flex items-center gap-1.5">
+        {statuses.map((status) => (
+          <span key={status} className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-3 rounded-sm"
-              style={{ backgroundColor: BAND_FILL[band.status] }}
+              className="size-2.5 rounded-full"
+              style={{ backgroundColor: DOT_FILL[status] }}
             />
-            {bandLabels[band.status]}
+            {bandLabels[status]}
           </span>
         ))}
       </figcaption>

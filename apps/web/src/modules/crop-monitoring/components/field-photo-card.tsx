@@ -5,7 +5,7 @@ import { SATELLITE_TILE_URL } from "@/lib/maps/basemap";
 import type { GeoPolygon } from "@/lib/maps/geo";
 import { stillMap } from "@/lib/maps/still-map";
 
-import { indexColor } from "../indices";
+import { indexColor, type IndexKind } from "../indices";
 import type { GridCell } from "../pixel-file";
 import { svgPath } from "../svg-projection";
 import { GLASS } from "./glass";
@@ -14,25 +14,34 @@ import { GLASS } from "./glass";
 const WIDTH = 400;
 const HEIGHT = 320;
 
-// A satellite photo centred on the field, with its newest vigour reading and
+// A photo of the ground centred on the field, with a reading's colours and
 // its boundary drawn on it. Plain SVG: no map library, so many fit on a page.
-function FieldPhoto({
+// By default the field sits above the middle, clear of a glass panel at the
+// foot of the card.
+export function FieldPhoto({
   boundary,
   cells,
   label,
   clipId,
+  kind = "ndvi",
+  fill = 0.43,
+  middle = 0.36,
+  zoomOnHover = true,
 }: {
   boundary: GeoPolygon;
   cells: GridCell[] | null;
   label: string;
   clipId: string;
+  kind?: IndexKind;
+  fill?: number;
+  middle?: number;
+  zoomOnHover?: boolean;
 }) {
-  // Above the middle, clear of the glass panel at the foot of the card.
   const { tiles, project } = stillMap(boundary.coordinates[0], SATELLITE_TILE_URL, {
     width: WIDTH,
     height: HEIGHT,
-    fill: 0.43,
-    middle: 0.36,
+    fill,
+    middle,
   });
   const outline = svgPath(boundary.coordinates[0], project);
   return (
@@ -41,7 +50,11 @@ function FieldPhoto({
       preserveAspectRatio="xMidYMid slice"
       role="img"
       aria-label={label}
-      className="absolute inset-0 size-full transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      className={`absolute inset-0 size-full ${
+        zoomOnHover
+          ? "transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          : ""
+      }`}
     >
       {tiles.map((tile) => (
         // A hair larger than its slot, so no seam shows between tiles.
@@ -74,7 +87,7 @@ function FieldPhoto({
           </clipPath>
           <g clipPath={`url(#${clipId})`} opacity={0.88}>
             {cells.map((cell, index) => {
-              const color = cell.color ?? indexColor("ndvi", cell.value);
+              const color = cell.color ?? indexColor(kind, cell.value);
               return (
                 <path
                   key={index}
