@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { listFieldHealth, loadPixelCells } from "@/modules/crop-monitoring";
 import { CropHealthCard } from "@/modules/crop-monitoring/components/crop-health-card";
+import { GLASS } from "@/modules/crop-monitoring/components/glass";
 import type { FieldItem } from "@/modules/fields";
 import type { ActiveMembershipContext } from "@/modules/organizations";
+import { SkyNow } from "@/modules/weather/components/sky-now";
 
 // A farmer's fields as photo cards with their newest reading: on the
 // farmer's Home and Fields pages, and on the farmer's page for staff. With
@@ -31,6 +34,18 @@ export async function FieldCards({
   const detail = (field: FieldItem) =>
     `${field.cropName}, ${format(t.fields.acres, { area: area.format(field.areaAcres) })}`;
   const fieldHref = (field: FieldItem) => withLocale(locale, `/dashboard/fields/${field.id}`);
+  // The sky over each field now: glass over a photo, a plain chip elsewhere.
+  // It streams in after the cards, so they never wait for the forecast.
+  const weather = (field: FieldItem, onPhoto: boolean) => (
+    <Suspense fallback={null}>
+      <SkyNow
+        latitude={field.latitude}
+        longitude={field.longitude}
+        className={onPhoto ? `${GLASS} text-white` : "bg-field text-ink"}
+        t={t.weather.sky}
+      />
+    </Suspense>
+  );
   const grid = "grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]";
 
   if (!cropMonitoring) {
@@ -40,10 +55,13 @@ export async function FieldCards({
           <li key={field.id}>
             <Link
               href={fieldHref(field)}
-              className="block rounded-card bg-surface p-5 shadow-raised transition hover:bg-field"
+              className="flex items-start gap-3 rounded-card bg-surface p-5 shadow-raised transition hover:bg-field"
             >
-              <span className="block font-semibold text-ink">{field.name}</span>
-              <span className="block text-sm text-ink-muted">{detail(field)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-ink">{field.name}</span>
+                <span className="block text-sm text-ink-muted">{detail(field)}</span>
+              </span>
+              {weather(field, false)}
             </Link>
           </li>
         ))}
@@ -83,6 +101,7 @@ export async function FieldCards({
             now={now}
             locale={locale}
             t={t.cropHealth}
+            weather={weather(field, Boolean(field.boundary))}
           />
         </li>
       ))}

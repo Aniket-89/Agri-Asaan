@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Badge, type BadgeTone } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import type { GeoPolygon } from "@/lib/maps/geo";
@@ -27,10 +29,12 @@ export function WatchedFieldCard({
   field,
   locale,
   t,
+  weather,
 }: {
   field: WatchedFieldDetails;
   locale: Locale;
   t: Dictionary;
+  weather?: ReactNode;
 }) {
   const c = t.cropHealth;
   const w = t.dashboard.cropWatch;
@@ -57,6 +61,7 @@ export function WatchedFieldCard({
       cells={field.pixels ? cellsFor("ndvi", field.pixels) : null}
       label={format(c.mapLabel, { index: c.indices.ndvi, field: field.name })}
       clipId={`watch-${field.fieldId}`}
+      weather={weather}
     />
   );
 }

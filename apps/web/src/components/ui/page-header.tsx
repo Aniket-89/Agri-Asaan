@@ -14,7 +14,8 @@ export function PageHeader({
   action?: ReactNode;
   // A big, light title.
   large?: boolean;
-  // A round back button before the title.
+  // A round back button before the title, on computers; phones have one in
+  // the top bar.
   back?: { href: string; label: string };
 }) {
   return (
@@ -25,7 +26,7 @@ export function PageHeader({
             href={back.href}
             aria-label={back.label}
             title={back.label}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-soft transition hover:bg-field"
+            className="hidden size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-soft transition hover:bg-field lg:flex"
           >
             <CaretLeftIcon weight="bold" className="size-4" aria-hidden />
           </Link>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { PolygonIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -55,6 +56,7 @@ export function CropHealthCard({
   now,
   locale,
   t,
+  weather,
 }: {
   field: CardField;
   // Crop and area.
@@ -68,6 +70,8 @@ export function CropHealthCard({
   now: Date;
   locale: Locale;
   t: Labels;
+  // The sky over the field now, as an icon.
+  weather?: ReactNode;
 }) {
   if (!field.boundary) {
     return (
@@ -87,6 +91,7 @@ export function CropHealthCard({
             </h3>
             <p className="text-sm text-ink-muted">{detail}</p>
           </div>
+          {weather ? <span className="ml-auto">{weather}</span> : null}
         </div>
         {drawHref ? (
           <>
@@ -148,6 +153,7 @@ export function CropHealthCard({
       cells={pixels ? cellsFor("ndvi", pixels) : null}
       label={format(t.mapLabel, { index: t.indices.ndvi, field: field.name })}
       clipId={`card-${field.id}`}
+      weather={weather}
     />
   );
 }

@@ -40,6 +40,8 @@ import { HealthGauge } from "@/modules/crop-monitoring/components/health-gauge";
 import { WatchedFieldCard } from "@/modules/crop-monitoring/components/watched-field-card";
 import { listFieldSummaries } from "@/modules/fields";
 import type { ActiveMembershipContext } from "@/modules/organizations";
+import { SkyNow } from "@/modules/weather/components/sky-now";
+import { GLASS } from "@/modules/crop-monitoring/components/glass";
 
 import { NeedsYouList, type TaskRow } from "./needs-you-list";
 import { SprayWeek } from "./spray-week";
@@ -425,7 +427,28 @@ async function WatchedFieldCards({ entries, context, locale, t }: WatchedFieldsP
         field={{ ...entry, ...field, pixels: pixels[index] }}
         locale={locale}
         t={t}
+        weather={
+          field.boundary ? (
+            <Suspense fallback={null}>
+              <SkyNow
+                {...ringMiddle(field.boundary.coordinates[0])}
+                className={`${GLASS} text-white`}
+                t={t.weather.sky}
+              />
+            </Suspense>
+          ) : undefined
+        }
       />
     ) : null;
   });
+}
+
+// The middle of a field's boundary, near enough for the weather, which is
+// looked up for a 10 km square anyway.
+function ringMiddle(ring: readonly (readonly number[])[]): { latitude: number; longitude: number } {
+  const points = ring.slice(0, -1);
+  return {
+    longitude: points.reduce((sum, [lng]) => sum + lng, 0) / points.length,
+    latitude: points.reduce((sum, [, lat]) => sum + lat, 0) / points.length,
+  };
 }

@@ -41,7 +41,7 @@ export function navItemsForRole(role: OrganizationRole): NavItem[] {
   }
   if (role === "farmer") {
     // Four tabs: Home, Fields, Bookings, Profile. Other roles reach their
-    // profile from the avatar in the top bar or sidebar.
+    // profile from the sidebar avatar, or last in the phone bar.
     items.push(
       { label: "myFarm", path: "/dashboard/my-farm", icon: "myFarm", also: FIELD_PAGES },
       { label: "myBookings", path: "/dashboard/my-bookings", icon: "bookings" },
@@ -72,6 +72,14 @@ export function navItemsForRole(role: OrganizationRole): NavItem[] {
     items.push({ label: "territory", path: "/dashboard/territory", icon: "territory" });
   }
   return items;
+}
+
+// The phone bar always ends with Profile: the slim top bar on inner pages
+// has no avatar. Farmers already have it among their tabs.
+export function withProfile(items: NavItem[]): NavItem[] {
+  return items.some((item) => item.label === "profile")
+    ? items
+    : [...items, { label: "profile", path: "/dashboard/profile", icon: "profile" }];
 }
 
 export const BOTTOM_NAV_LIMIT = 5;
