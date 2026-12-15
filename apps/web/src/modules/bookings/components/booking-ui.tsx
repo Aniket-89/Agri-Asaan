@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  CalendarBlankIcon,
   CaretRightIcon,
   CheckCircleIcon,
   CheckIcon,
@@ -8,19 +7,17 @@ import {
   DroneIcon,
   FlagCheckeredIcon,
   HourglassIcon,
-  MapPinIcon,
   PlantIcon,
   PlayIcon,
   ProhibitIcon,
   SealCheckIcon,
-  UserIcon,
   XCircleIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 
 import { Badge, Button, controlClass, Field, type BadgeTone } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
-import type { BookingStatus } from "../booking.rules";
+import { bookingDateWindow, isLateBooking, type BookingStatus } from "../booking.rules";
 import type { BookingListItem, SlotOption } from "../booking.service";
 
 type FormAction = (formData: FormData) => Promise<void>;
@@ -63,8 +60,9 @@ const JOURNEY: readonly BookingStatus[] = [
 ];
 
 // The booking's steps as a timeline (ADR 0031): done steps ticked, the
-// current one in the brand colour, later ones pressed in. Vertical with every
-// label on phones, a horizontal row from small tablets up.
+// current one in the brand colour, later ones empty. Phones show the steps
+// without words (the status badge names the current one), so what to do next
+// stays near the top; screen readers always get every label.
 export function BookingJourney({
   status,
   t,
@@ -83,7 +81,7 @@ export function BookingJourney({
         total: String(JOURNEY.length),
         status: t.statuses[status],
       })}
-      className="flex flex-col gap-3 sm:flex-row sm:gap-0"
+      className="flex"
     >
       {JOURNEY.map((step, index) => {
         const done = index < current;
@@ -92,9 +90,9 @@ export function BookingJourney({
           <li
             key={step}
             aria-current={now ? "step" : undefined}
-            className={`relative flex min-w-0 items-center gap-3 sm:flex-1 sm:flex-col sm:gap-1.5 sm:text-center ${
+            className={`relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center ${
               index < JOURNEY.length - 1
-                ? `after:absolute after:top-7 after:left-3 after:h-3 after:w-0.5 sm:after:top-3 sm:after:left-[calc(50%+16px)] sm:after:h-0.5 sm:after:w-[calc(100%-32px)] ${
+                ? `after:absolute after:top-3 after:left-[calc(50%+16px)] after:h-0.5 after:w-[calc(100%-32px)] ${
                     done ? "after:bg-leaf-ink" : "after:bg-line"
                   }`
                 : ""
@@ -114,7 +112,7 @@ export function BookingJourney({
               {now ? <span className="size-2 rounded-full bg-white" /> : null}
             </span>
             <span
-              className={`truncate text-[13px] sm:w-full sm:px-1 sm:text-xs ${
+              className={`truncate text-xs max-sm:sr-only sm:w-full sm:px-1 ${
                 now ? "font-semibold text-brand" : done ? "text-ink" : "text-ink-faint"
               }`}
             >
@@ -135,11 +133,24 @@ export function formatBookingDate(date: string, locale: Locale): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+// The short form for lists, e.g. "14 Dec".
+export function formatBookingDay(date: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
 export function formatAcres(area: number, locale: Locale, t: Dictionary["bookings"]): string {
   const number = new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
     maximumFractionDigits: 2,
   }).format(area);
   return format(t.totalAcres, { area: number });
+}
+
+export function formatBookingCount(count: number, t: Dictionary["bookings"]): string {
+  return count === 1 ? t.plan.countOne : format(t.plan.count, { count });
 }
 
 // Mission-plan area against the booked acres, e.g. "Sprayed 4.3 acres ·
@@ -178,60 +189,50 @@ export function Fact({ icon, children }: { icon: ReactNode; children: ReactNode 
   );
 }
 
+// One farmer's bookings as rows: the day, what and how much, and its status.
 export function BookingList({
   bookings,
   locale,
   t,
-  showFarmer = true,
+  flat = false,
 }: {
   bookings: BookingListItem[];
   locale: Locale;
   t: Dictionary["bookings"];
-  showFarmer?: boolean;
+  // Inside another card.
+  flat?: boolean;
 }) {
+  const today = bookingDateWindow(new Date()).min;
   return (
-    <ul className="space-y-1 rounded-card bg-surface p-1.5 shadow-soft">
+    <ul
+      className={`divide-y divide-line ${flat ? "" : "rounded-card bg-surface px-3 py-1.5 shadow-raised sm:px-4"}`}
+    >
       {bookings.map((booking) => (
         <li key={booking.id}>
           <Link
             href={withLocale(locale, `/dashboard/bookings/${booking.id}`)}
-            className="flex min-h-16 items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-canvas"
+            className="-mx-1.5 my-1 flex min-h-16 items-center gap-3 rounded-control px-1.5 py-2.5 transition hover:bg-field"
           >
-            {showFarmer ? (
+            <span
+              aria-hidden
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-field text-ink"
+            >
+              <DroneIcon className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
               <span
-                aria-hidden="true"
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-olive-100 text-olive-700"
+                className={`block text-sm leading-snug font-semibold ${
+                  isLateBooking(booking, today) ? "text-ember-ink" : "text-ink"
+                }`}
               >
-                <UserIcon className="size-5" />
+                {formatBookingDate(booking.preferredDate, locale)}
               </span>
-            ) : null}
-            <span className="min-w-0 flex-1 space-y-1">
-              <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="truncate font-semibold text-ink">
-                  {showFarmer
-                    ? booking.farmerName
-                    : formatBookingDate(booking.preferredDate, locale)}
-                </span>
-                <BookingStatusBadge status={booking.status} t={t} />
-              </span>
-              <span className="flex flex-wrap gap-x-4 gap-y-1">
-                {showFarmer ? (
-                  <>
-                    <Fact icon={<MapPinIcon className="size-4" />}>{booking.villageName}</Fact>
-                    <Fact icon={<CalendarBlankIcon className="size-4" />}>
-                      {formatBookingDate(booking.preferredDate, locale)}
-                    </Fact>
-                  </>
-                ) : null}
-                <Fact icon={<PlantIcon className="size-4" />}>
-                  {formatAcres(booking.totalAcres, locale, t)}
-                </Fact>
-                <Fact icon={<DroneIcon className="size-4" />}>
-                  {t.serviceTypes[booking.serviceType]}
-                </Fact>
+              <span className="mt-0.5 block text-[13px] text-ink-muted">
+                {formatAcres(booking.totalAcres, locale, t)}, {t.serviceTypes[booking.serviceType]}
               </span>
             </span>
-            <CaretRightIcon className="size-5 shrink-0 text-ink-faint" aria-hidden />
+            <BookingStatusBadge status={booking.status} t={t} />
+            <CaretRightIcon className="size-4 shrink-0 text-ink-faint" aria-hidden />
           </Link>
         </li>
       ))}
@@ -266,7 +267,7 @@ export function BookingForm({
   // The date whose slots are listed; chosen with the GET form below.
   selectedDate: string;
   slots: SlotOption[];
-  returnTo: "farmer" | "my-bookings";
+  returnTo: "my-bookings" | "new-booking";
   action: FormAction;
   locale: Locale;
   t: Dictionary["bookings"];
@@ -278,32 +279,39 @@ export function BookingForm({
   );
   const openSlots = slots.filter((slot) => slot.available > 0);
 
-  // Selectable rows: a filled tile that lifts and tints when chosen, no outlines.
+  // Selectable tiles, ringed and tinted when chosen.
   const choice =
-    "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl bg-canvas px-4 py-3 transition has-checked:bg-brand-soft has-checked:shadow-soft has-disabled:cursor-not-allowed has-disabled:opacity-55";
+    "flex min-h-14 cursor-pointer items-center gap-3 rounded-[14px] bg-field px-4 py-3 transition hover:bg-olive-100 has-checked:bg-leaf-soft has-checked:ring-2 has-checked:ring-brand has-disabled:cursor-not-allowed has-disabled:opacity-55";
   const tick = "size-5 shrink-0 accent-[var(--brand)]";
 
   return (
     <section
       id={scan ? "book-drone-scan" : "book-spray"}
-      className="scroll-mt-20 space-y-5 rounded-card bg-surface p-4 shadow-soft sm:p-6"
+      className="scroll-mt-20 space-y-5 rounded-card bg-surface p-4 shadow-raised sm:p-6"
       aria-labelledby={scan ? "book-drone-scan-heading" : "book-spray-heading"}
     >
       <h2
         id={scan ? "book-drone-scan-heading" : "book-spray-heading"}
-        className="flex items-center gap-2 text-xl font-bold text-ink"
+        className="text-[15px] leading-tight font-semibold text-olive-950"
       >
-        <CalendarBlankIcon className="size-6 text-brand" aria-hidden />
         {scan ? t.droneScanBookHeading : t.bookHeading}
       </h2>
       {bookable.length === 0 ? (
-        <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">
+        <p className="rounded-control bg-field px-4 py-3 text-sm text-ink-muted">
           {scan ? t.droneScanNoBookableFields : t.noBookableFields}
         </p>
       ) : (
         <>
           {/* Step 1: pick a date. A plain GET form, so it works without JavaScript. */}
-          <form method="get" action="#book" className="flex items-end gap-2">
+          <form
+            method="get"
+            action={scan ? "#book-drone-scan" : "#book-spray"}
+            className="flex items-end gap-2"
+          >
+            {/* The new-booking page knows the farmer from its address. */}
+            {returnTo === "new-booking" ? (
+              <input type="hidden" name="farmer" value={farmerId} />
+            ) : null}
             <Field label={t.preferredDate} className="min-w-0 flex-1">
               <input
                 name="slotDate"
@@ -327,12 +335,14 @@ export function BookingForm({
             <input type="hidden" name="preferredDate" value={selectedDate} />
             <input type="hidden" name="serviceType" value={serviceType} />
 
-            <fieldset className="space-y-2">
+            <fieldset className="grid gap-2 sm:grid-cols-2">
               <legend className="mb-2 text-sm font-semibold text-ink">
                 {format(t.slotsFor, { date: formatBookingDate(selectedDate, locale) })}
               </legend>
               {slots.length === 0 ? (
-                <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">{t.noSlots}</p>
+                <p className="rounded-control bg-field px-4 py-3 text-sm text-ink-muted sm:col-span-2">
+                  {t.noSlots}
+                </p>
               ) : null}
               {slots.map((slot) => {
                 const full = slot.available <= 0;
@@ -361,7 +371,7 @@ export function BookingForm({
               })}
             </fieldset>
 
-            <fieldset className="space-y-2">
+            <fieldset className="grid gap-2 sm:grid-cols-2">
               <legend className="mb-2 text-sm font-semibold text-ink">
                 {scan ? t.droneScanChooseFields : t.chooseFields}
               </legend>

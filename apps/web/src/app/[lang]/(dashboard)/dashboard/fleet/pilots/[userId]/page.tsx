@@ -4,10 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { IdentificationCardIcon, MapPinAreaIcon } from "@phosphor-icons/react/dist/ssr";
-
 import { StatusBanner } from "@/components/shared/status-banner";
-import { BackLink, Badge, Button, Page, PageSkeleton, Panel } from "@/components/ui";
+import { Badge, Page, PageHeader, PageSkeleton } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getFleetScope } from "@/modules/drones";
@@ -15,7 +13,7 @@ import { FleetJobLists, FleetJobStats } from "@/modules/drones/components/fleet-
 import { getActiveMembershipContext } from "@/modules/organizations";
 import { getPilotDetail } from "@/modules/pilots";
 
-import { setPilotAvailabilityAction } from "../../actions";
+import { AvailabilityForm } from "../../_list/fleet-cards";
 
 export const instant = false;
 
@@ -62,56 +60,40 @@ async function PilotDetailContent({
 
   return (
     <>
+      <PageHeader
+        large
+        back={{ href: withLocale(locale, "/dashboard/fleet"), label: f.backToFleet }}
+        title={pilot.name}
+        description={
+          profile
+            ? [
+                profile.homeRegionName ?? f.noRegion,
+                profile.licenseNumber
+                  ? format(f.licenseShort, { number: profile.licenseNumber })
+                  : f.noLicense,
+              ].join(", ")
+            : f.noProfile
+        }
+        action={
+          profile ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Badge tone={profile.isActive ? "leaf" : "neutral"}>
+                {profile.isActive ? f.available : f.unavailable}
+              </Badge>
+              {profile.canManage ? (
+                <AvailabilityForm
+                  userId={pilot.userId}
+                  isActive={profile.isActive}
+                  returnTo="detail"
+                  t={f}
+                />
+              ) : null}
+            </div>
+          ) : null
+        }
+      />
       {search.error ? <StatusBanner kind="error" text={f.errors[search.error]} /> : null}
       {search.status === "saved" ? <StatusBanner kind="success" text={f.saved} /> : null}
-
-      <Panel>
-        <div className="flex items-start gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-olive-100 text-xl font-semibold text-olive-700"
-          >
-            {pilot.name.trim().charAt(0).toUpperCase()}
-          </span>
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-[13px] text-ink-muted">{f.pilotTitle}</p>
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight text-ink">
-              {pilot.name}
-              {profile ? (
-                <Badge tone={profile.isActive ? "leaf" : "neutral"}>
-                  {profile.isActive ? f.available : f.unavailable}
-                </Badge>
-              ) : null}
-            </h1>
-            {profile ? (
-              <>
-                <p className="flex items-center gap-1.5 text-sm text-ink-muted">
-                  <MapPinAreaIcon className="size-4 text-ink-faint" aria-hidden />
-                  {profile.homeRegionName ?? f.noRegion}
-                </p>
-                <p className="flex items-center gap-1.5 text-sm text-ink-muted">
-                  <IdentificationCardIcon className="size-4 text-ink-faint" aria-hidden />
-                  {profile.licenseNumber
-                    ? format(f.licenseShort, { number: profile.licenseNumber })
-                    : f.noLicense}
-                </p>
-              </>
-            ) : (
-              <p className="text-sm text-ink-muted">{f.noProfile}</p>
-            )}
-          </div>
-        </div>
-        {profile?.canManage ? (
-          <form action={setPilotAvailabilityAction} className="mt-4">
-            <input type="hidden" name="userId" value={pilot.userId} />
-            <input type="hidden" name="isActive" value={profile.isActive ? "false" : "true"} />
-            <input type="hidden" name="returnTo" value="detail" />
-            <Button variant="secondary">
-              {profile.isActive ? f.markUnavailable : f.markAvailable}
-            </Button>
-          </form>
-        ) : null}
-      </Panel>
 
       <FleetJobStats jobs={pilot.jobs} locale={locale} t={t} />
       <FleetJobLists
@@ -131,8 +113,7 @@ export default async function PilotDetailPage({
 }: PageProps<"/[lang]/dashboard/fleet/pilots/[userId]">) {
   const { locale, t } = await getDictionary();
   return (
-    <Page>
-      <BackLink href={withLocale(locale, "/dashboard/fleet")}>{t.fleet.backToFleet}</BackLink>
+    <Page width="wide">
       <Suspense fallback={<PageSkeleton />}>
         <PilotDetailContent params={params} searchParams={searchParams} locale={locale} t={t} />
       </Suspense>

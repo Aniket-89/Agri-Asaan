@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// A cream card raised off the cream page by a neumorphic shadow. The title
+// A white card on the page gradient. The title
 // can carry an icon; an action sits to its right.
 export function Panel({
   title,
@@ -24,7 +24,7 @@ export function Panel({
       className={`rounded-card bg-surface p-4 shadow-raised sm:p-6 ${className}`}
     >
       {title ? (
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
           <h2
             id={headingId}
             className="flex items-center gap-2.5 text-[15px] leading-tight font-semibold text-olive-950"

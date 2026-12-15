@@ -79,12 +79,12 @@ export async function addFieldAction(formData: FormData) {
     ? readOptionalSowing(formData, { today: indiaDate(new Date()), cropId: parsed.data.cropId })
     : null;
   if (!parsed.success || !sowing?.ok) {
-    redirect(await localizedPath(`${farmerPath}?error=invalid`));
+    redirect(await localizedPath(`${farmerPath}?error=invalid&add=1`));
   }
 
   const result = await addField(context, parsed.data, parseBoundaryInput(formData.get("boundary")));
   if (!result.ok) {
-    redirect(await localizedPath(`${farmerPath}?error=${result.error}`));
+    redirect(await localizedPath(`${farmerPath}?error=${result.error}&add=1`));
   }
   const sowingResult = sowing.input
     ? await recordSowing(context, result.fieldId, sowing.input)

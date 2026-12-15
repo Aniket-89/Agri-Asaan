@@ -1,6 +1,7 @@
 # 0039. Olive neumorphism on cream
 
-- Status: Accepted (owner direction, 2026-12-12)
+- Status: Colours, surfaces and shadows replaced by ADR 0040; the rest accepted
+  (owner direction, 2026-12-12)
 - Date: 2026-12-12
 - Replaces: the palette, surface and shadow parts of ADR 0031. ADR 0031's
   Inter typeface, Phosphor outline icons and farmer tabs still apply, as do
@@ -60,4 +61,7 @@ colour split.
 - The field page puts the choice of reading on the map itself (a grouped
   list, folded on phones) with the pass date and weather, beside one reading
   card; history, weather, sowing and soil tests follow below.
-- The home pages follow in a later change.
+- Home answers "what needs me now" instead of repeating the menu. Admins get
+  the bookings waiting on them and the fields whose latest pass is worth a
+  look; mitras follow open bookings, pilots their next jobs, farmers their
+  fields and open bookings.

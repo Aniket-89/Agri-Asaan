@@ -5,27 +5,28 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { PlantIcon, UserCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { PlusIcon, UserCircleIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { ScrollToHash } from "@/components/shared/scroll-to-hash";
 import { StatusBanner } from "@/components/shared/status-banner";
-import { EmptyState, Page, PageHeader, Panel, PageSkeleton } from "@/components/ui";
+import { buttonClass, EmptyState, Page, PageHeader, PageSkeleton } from "@/components/ui";
 import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getOwnFarmer } from "@/modules/bookings";
-import { formatAcres } from "@/modules/bookings/components/booking-ui";
 import { listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
 import { indiaDate } from "@/modules/soil-tests";
 import { SowingSection } from "@/modules/sowings/components/sowing-section";
 import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
+import { FieldCards } from "../_fields/field-cards";
 import { addOwnFieldAction } from "./actions";
 
 export const instant = false;
 
 const searchSchema = z.object({
   status: z.enum(["fieldSaved"]).optional().catch(undefined),
+  add: z.literal("1").optional().catch(undefined),
   fieldError: z
     .enum(["forbidden", "duplicate", "invalid", "not_found"])
     .optional()
@@ -58,7 +59,10 @@ async function MyFarmContent({
   const ownFarmer = await getOwnFarmer(context);
   if (!ownFarmer) {
     return (
-      <EmptyState icon={<UserCircleIcon className="size-7" />} text={t.bookings.noFarmerRecord} />
+      <>
+        <PageHeader large title={t.bookings.myFarmTitle} />
+        <EmptyState icon={<UserCircleIcon className="size-7" />} text={t.bookings.noFarmerRecord} />
+      </>
     );
   }
 
@@ -73,71 +77,62 @@ async function MyFarmContent({
     hasFeature(context, "crop_monitoring"),
   ]);
 
+  // With no fields yet, or after a mistake, the form is the page's main task.
+  const adding = search.add === "1" || search.fieldError !== undefined || fields.length === 0;
+  const pageHref = withLocale(locale, "/dashboard/my-farm");
+
   return (
     <>
+      <PageHeader
+        large
+        title={t.bookings.myFarmTitle}
+        action={
+          adding ? null : (
+            <Link href={`${pageHref}?add=1`} className={buttonClass()}>
+              <PlusIcon weight="bold" className="size-4" aria-hidden />
+              {t.fields.add}
+            </Link>
+          )
+        }
+      />
       {search.fieldError ? (
         <StatusBanner kind="error" text={t.farmers.errors[search.fieldError]} />
       ) : null}
       {search.status === "fieldSaved" ? (
         <StatusBanner kind="success" text={t.fields.saved} />
       ) : null}
-      <Panel id="my-fields" title={t.fields.heading} icon={<PlantIcon className="size-5" />}>
-        <div className="space-y-3">
-          {fields.length === 0 ? <p className="text-ink-muted">{t.fields.none}</p> : null}
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {fields.map((field) => (
-              <li
-                key={field.id}
-                className="flex items-center gap-3 rounded-control bg-canvas px-4 py-3"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-control bg-olive-100 text-olive-700 "
-                >
-                  <PlantIcon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink">{field.name}</span>
-                  <span className="block text-sm text-ink-muted">
-                    {field.cropName}, {formatAcres(field.areaAcres, locale, t.bookings)}
-                  </span>
-                  <Link
-                    href={withLocale(
-                      locale,
-                      field.boundary || !cropMonitoring
-                        ? `/dashboard/fields/${field.id}`
-                        : `/dashboard/fields/${field.id}/boundary`
-                    )}
-                    className="text-sm font-semibold text-brand underline-offset-2 hover:underline"
-                  >
-                    {!cropMonitoring
-                      ? t.fields.openField
-                      : field.boundary
-                        ? t.cropHealth.view
-                        : t.cropHealth.addBoundary}
-                  </Link>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <AddFieldForm
-            action={addOwnFieldAction}
-            farmerId={farmerId}
-            crops={crops}
-            center={null}
-            open={fields.length === 0}
-            extra={
-              <SowingSection
-                sowingId={crypto.randomUUID()}
-                today={indiaDate(new Date())}
-                t={t.sowings}
-              />
-            }
+      {adding ? (
+        <AddFieldForm
+          action={addOwnFieldAction}
+          farmerId={farmerId}
+          crops={crops}
+          center={null}
+          cancelHref={fields.length > 0 ? pageHref : undefined}
+          extra={
+            <SowingSection
+              sowingId={crypto.randomUUID()}
+              today={indiaDate(new Date())}
+              t={t.sowings}
+            />
+          }
+          locale={locale}
+          t={t}
+        />
+      ) : null}
+      <section id="my-fields" aria-label={t.fields.heading} className="scroll-mt-20 space-y-5">
+        {fields.length === 0 ? (
+          <p className="text-ink-muted">{t.fields.none}</p>
+        ) : (
+          <FieldCards
+            context={context}
+            fields={fields}
+            cropMonitoring={cropMonitoring}
+            canDraw
             locale={locale}
             t={t}
           />
-        </div>
-      </Panel>
+        )}
+      </section>
 
       <ScrollToHash />
     </>
@@ -148,8 +143,7 @@ export default async function MyFarmPage({ searchParams }: PageProps<"/[lang]/da
   const { locale, t } = await getDictionary();
 
   return (
-    <Page>
-      <PageHeader title={t.bookings.myFarmTitle} />
+    <Page width="wide">
       <Suspense fallback={<PageSkeleton />}>
         <MyFarmContent searchParams={searchParams} t={t} locale={locale} />
       </Suspense>

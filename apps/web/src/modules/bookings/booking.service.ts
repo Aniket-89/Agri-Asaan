@@ -10,8 +10,13 @@ import {
   canAssignBooking,
   canStartJob,
   groupPilotJobs,
+  OPEN_BOOKING_STATUSES,
+  PLANNED_BOOKING_STATUSES,
+  weekOf,
+  workByDay,
   type BookingAction,
   type BookingStatus,
+  type DayWork,
   type PilotJobTab,
 } from "./booking.rules";
 import * as repository from "./booking.repository";
@@ -120,7 +125,10 @@ export type BookingDetail = {
   canAssign: boolean;
 };
 
-function unwrap<T>(result: { data: T | null; error: PostgrestError | null }, what: string): T {
+export function unwrap<T>(
+  result: { data: T | null; error: PostgrestError | null },
+  what: string
+): T {
   if (result.error || result.data === null) {
     throw new Error(`Unable to load ${what}.`);
   }
@@ -139,7 +147,7 @@ type ListRow = {
 
 // Where a booking is: its village, or the farmer's own address while they have
 // no village yet (ADR 0021).
-function bookingPlace(
+export function bookingPlace(
   village: { name: string } | null,
   farmer: { locality: string | null; pincode: string | null } | null
 ): string {
@@ -156,27 +164,74 @@ const toListItem = (row: ListRow): BookingListItem => ({
   villageName: bookingPlace(row.village, row.farmer),
 });
 
-// Requested first (the inbox), then by preferred date.
-const inboxOrder = (a: BookingListItem, b: BookingListItem) =>
-  Number(b.status === "requested") - Number(a.status === "requested") ||
-  a.preferredDate.localeCompare(b.preferredDate);
-
 export function canUseBookingInbox(role: ActiveMembershipContext["role"]): boolean {
   return role === "organization_admin" || role === "regional_admin" || role === "mitra";
 }
 
-export async function listBookings(
-  context: ActiveMembershipContext,
-  status?: BookingStatus
+// Bookings somebody still has to act on: open ones, and finished jobs not yet
+// verified. Soonest date first.
+export async function listActiveBookings(
+  context: ActiveMembershipContext
 ): Promise<BookingListItem[] | null> {
   if (!canUseBookingInbox(context.role)) {
     return null;
   }
   const rows = unwrap(
-    await repository.listBookings(context.supabase, context.organizationId, status),
+    await repository.listBookingsInStatuses(context.supabase, context.organizationId, [
+      ...OPEN_BOOKING_STATUSES,
+      "completed",
+    ]),
     "bookings"
   );
-  return rows.map(toListItem).sort(inboxOrder);
+  return rows.map(toListItem);
+}
+
+export type OpenBooking = { status: BookingStatus; preferredDate: string };
+
+// Each farmer's earliest open booking. One whose day has passed comes first,
+// because it still needs someone. Farmers without one are left out.
+export async function listNextBookings(
+  context: ActiveMembershipContext,
+  farmerIds: string[]
+): Promise<Map<string, OpenBooking>> {
+  const next = new Map<string, OpenBooking>();
+  if (farmerIds.length === 0 || !canUseBookingInbox(context.role)) {
+    return next;
+  }
+  const rows = unwrap(
+    await repository.listOpenBookingsOf(
+      context.supabase,
+      context.organizationId,
+      farmerIds,
+      OPEN_BOOKING_STATUSES
+    ),
+    "bookings"
+  );
+  for (const row of rows) {
+    if (!next.has(row.farmer_id)) {
+      next.set(row.farmer_id, { status: row.status, preferredDate: row.preferred_date });
+    }
+  }
+  return next;
+}
+
+// This week's agreed spraying in the caller's area (RLS), day by day.
+export async function loadSprayWeek(
+  context: ActiveMembershipContext,
+  today: string
+): Promise<DayWork[]> {
+  const days = weekOf(today);
+  const rows = unwrap(
+    await repository.listSpraysBetween(
+      context.supabase,
+      context.organizationId,
+      days[0],
+      days[days.length - 1],
+      PLANNED_BOOKING_STATUSES
+    ),
+    "this week's sprays"
+  );
+  return workByDay(rows.map(toListItem), days);
 }
 
 export async function listFarmerBookings(

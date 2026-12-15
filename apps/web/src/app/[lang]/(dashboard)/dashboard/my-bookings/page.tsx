@@ -4,27 +4,19 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { ClipboardTextIcon, UserCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { UserCircleIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { ScrollToHash } from "@/components/shared/scroll-to-hash";
 import { StatusBanner } from "@/components/shared/status-banner";
-import { EmptyState, Page, PageHeader, PageSkeleton } from "@/components/ui";
+import { EmptyState, Page, PageHeader, PageSkeleton, Panel } from "@/components/ui";
 import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
-import {
-  BOOKING_ERROR_CODES,
-  bookingDateWindow,
-  getOwnFarmer,
-  firstOpenSlotDate,
-  getSlotAvailability,
-  listFarmerBookings,
-  listOpenBookedFieldIds,
-} from "@/modules/bookings";
-import { BookingForm, BookingList } from "@/modules/bookings/components/booking-ui";
+import { BOOKING_ERROR_CODES, getOwnFarmer, listFarmerBookings } from "@/modules/bookings";
+import { BookingList } from "@/modules/bookings/components/booking-ui";
 import { listFarmerFields } from "@/modules/fields";
-import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
+import { getActiveMembershipContext } from "@/modules/organizations";
 
-import { createBookingAction } from "../bookings/actions";
+import { BookServices } from "../_bookings/book-services";
 
 export const instant = false;
 
@@ -66,34 +58,11 @@ async function MyBookingsContent({
   }
 
   const farmerId = ownFarmer.id;
-  const [
-    fields,
-    bookings,
-    sprayBookedFieldIds,
-    scanBookedFieldIds,
-    droneSpraying,
-    droneScan,
-    search,
-  ] = await Promise.all([
+  const [fields, bookings, search] = await Promise.all([
     listFarmerFields(context, farmerId, locale),
     listFarmerBookings(context, farmerId),
-    listOpenBookedFieldIds(context, farmerId, "spray"),
-    listOpenBookedFieldIds(context, farmerId, "drone_scan"),
-    hasFeature(context, "drone_spraying"),
-    hasFeature(context, "drone_scan"),
     searchParams.then((value) => searchSchema.parse(value)),
   ]);
-  const dateWindow = bookingDateWindow(new Date());
-  const chosenDate =
-    search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
-      ? search.slotDate
-      : null;
-  const { date: selectedDate, slots } = chosenDate
-    ? {
-        date: chosenDate,
-        slots: await getSlotAvailability(context, farmerId, chosenDate, locale),
-      }
-    : await firstOpenSlotDate(context, farmerId, dateWindow, locale);
 
   return (
     <>
@@ -106,66 +75,28 @@ async function MyBookingsContent({
         </p>
       )}
 
-      {droneSpraying ? (
-        <BookingForm
-          farmerId={farmerId}
-          fields={fields
-            .filter((field) => field.isActive)
-            .map((field) => ({
-              id: field.id,
-              name: field.name,
-              cropName: field.cropName,
-              areaAcres: field.areaAcres,
-              boundaryPresent: field.boundary !== null,
-              alreadyBooked: sprayBookedFieldIds.has(field.id),
-            }))}
-          dateWindow={dateWindow}
-          selectedDate={selectedDate}
-          slots={slots}
-          returnTo="my-bookings"
-          action={createBookingAction}
-          locale={locale}
-          t={t.bookings}
-          serviceType="spray"
-        />
-      ) : null}
-
-      {droneScan ? (
-        <BookingForm
-          farmerId={farmerId}
-          fields={fields
-            .filter((field) => field.isActive)
-            .map((field) => ({
-              id: field.id,
-              name: field.name,
-              cropName: field.cropName,
-              areaAcres: field.areaAcres,
-              boundaryPresent: field.boundary !== null,
-              alreadyBooked: scanBookedFieldIds.has(field.id),
-            }))}
-          dateWindow={dateWindow}
-          selectedDate={selectedDate}
-          slots={slots}
-          returnTo="my-bookings"
-          action={createBookingAction}
-          locale={locale}
-          t={t.bookings}
-          serviceType="drone_scan"
-        />
-      ) : null}
-
-      {bookings.length > 0 ? (
-        <section className="space-y-3" aria-labelledby="my-bookings-heading">
-          <h2
-            id="my-bookings-heading"
-            className="flex items-center gap-2 text-lg font-semibold text-ink"
-          >
-            <ClipboardTextIcon className="size-5 text-leaf" aria-hidden />
-            {t.bookings.farmerBookings}
-          </h2>
-          <BookingList bookings={bookings} locale={locale} t={t.bookings} showFarmer={false} />
-        </section>
-      ) : null}
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-start ${
+          bookings.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_420px]" : ""
+        }`}
+      >
+        <div className="max-w-4xl space-y-5">
+          <BookServices
+            context={context}
+            farmerId={farmerId}
+            fields={fields}
+            slotDate={search.slotDate}
+            returnTo="my-bookings"
+            locale={locale}
+            t={t}
+          />
+        </div>
+        {bookings.length > 0 ? (
+          <Panel id="my-bookings" title={t.bookings.farmerBookings}>
+            <BookingList bookings={bookings} locale={locale} t={t.bookings} flat />
+          </Panel>
+        ) : null}
+      </div>
       <ScrollToHash />
     </>
   );
@@ -177,8 +108,8 @@ export default async function MyBookingsPage({
   const { locale, t } = await getDictionary();
 
   return (
-    <Page>
-      <PageHeader title={t.bookings.myBookingsTitle} />
+    <Page width="wide">
+      <PageHeader large title={t.bookings.myBookingsTitle} />
       <Suspense fallback={<PageSkeleton />}>
         <MyBookingsContent searchParams={searchParams} t={t} locale={locale} />
       </Suspense>

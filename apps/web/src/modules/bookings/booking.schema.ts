@@ -54,9 +54,22 @@ export const completeJobSchema = z
   .refine((input) => input.fieldIds.length === input.acres.length, { path: ["acres"] })
   .refine((input) => input.acres.some((value) => value > 0), { path: ["acres"] });
 
-export const bookingListFilterSchema = z.object({
-  status: z.enum(BOOKING_STATUSES).optional().catch(undefined),
+// The Bookings page: a day to plan, or a search (`q`, `status`) over every day.
+export const bookingPlanFilterSchema = z.object({
+  day: z.iso.date().optional().catch(undefined),
+  q: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() !== "" ? value.trim() : undefined),
+    z.string().max(60).optional().catch(undefined)
+  ),
+  status: z
+    .enum([...BOOKING_STATUSES, "late", "all"])
+    .optional()
+    .catch(undefined),
+  region: z.uuid().optional().catch(undefined),
+  pilot: z.uuid().optional().catch(undefined),
+  service: z.enum(BOOKING_SERVICE_TYPES).optional().catch(undefined),
 });
+export type BookingPlanFilter = z.infer<typeof bookingPlanFilterSchema>;
 
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export type StartJobInput = z.infer<typeof startJobSchema>;

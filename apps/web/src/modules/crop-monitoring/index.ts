@@ -1,9 +1,12 @@
 export {
   getScanStatus,
   listFieldHealth,
+  loadCropWatch,
   loadPixelCells,
   type CropHealthContext,
+  type CropWatch,
   type ScanStatus,
+  type WatchPass,
   type FieldHealth,
   type Observation,
   type ObservationQuality,

@@ -1,35 +1,20 @@
-import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import {
-  CaretRightIcon,
-  MagnifyingGlassIcon,
-  MapPinIcon,
-  PhoneIcon,
-  UserIcon,
-  UserPlusIcon,
-  UsersThreeIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { UserPlusIcon, UsersThreeIcon } from "@phosphor-icons/react/dist/ssr";
 
-import {
-  Badge,
-  Button,
-  buttonClass,
-  controlClass,
-  EmptyState,
-  Page,
-  PageHeader,
-  PageSkeleton,
-  SegmentedTabs,
-} from "@/components/ui";
-
+import { FilterBar } from "@/components/shared/filter-bar";
+import { buttonClass, EmptyState, Page, PageHeader, PageSkeleton } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
+import { bookingDateWindow, listNextBookings } from "@/modules/bookings";
 import { canPlaceFarmers, farmerSearchSchema, listFarmers } from "@/modules/farmers";
+import { listFieldsByFarmer } from "@/modules/fields";
 import { getActiveMembershipContext } from "@/modules/organizations";
+
+import { FarmerCard } from "./_list/farmer-card";
 
 export const instant = false;
 
@@ -46,7 +31,7 @@ async function FarmerList({
   locale,
 }: {
   searchParams: PageProps<"/[lang]/dashboard/farmers">["searchParams"];
-  t: Dictionary["farmers"];
+  t: Dictionary;
   locale: Locale;
 }) {
   await connection();
@@ -63,86 +48,53 @@ async function FarmerList({
   if (!farmers) {
     notFound();
   }
-  const listPath = withLocale(locale, "/dashboard/farmers");
+  const ids = farmers.map((farmer) => farmer.id);
+  const [fields, bookings] = await Promise.all([
+    listFieldsByFarmer(context, ids, locale),
+    listNextBookings(context, ids),
+  ]);
+  const today = bookingDateWindow(new Date()).min;
 
   return (
     <>
-      <Form action={listPath} className="flex gap-2" role="search">
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">{t.searchLabel}</span>
-          <MagnifyingGlassIcon
-            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-faint"
-            aria-hidden
-          />
-          <input
-            name="q"
-            type="search"
-            defaultValue={query ?? ""}
-            maxLength={60}
-            placeholder={t.searchLabel}
-            className={`${controlClass} pl-11`}
-          />
-        </label>
-        {unplacedOnly ? <input type="hidden" name="show" value="unplaced" /> : null}
-        <Button variant="secondary">{t.searchSubmit}</Button>
-      </Form>
-
-      {canPlace ? (
-        <SegmentedTabs
-          label={t.filterLabel}
-          items={[
-            { href: listPath, label: t.filterAll, active: !unplacedOnly },
-            { href: `${listPath}?show=unplaced`, label: t.filterUnplaced, active: unplacedOnly },
-          ]}
-        />
-      ) : null}
+      <FilterBar
+        action={withLocale(locale, "/dashboard/farmers")}
+        query={query ?? ""}
+        selects={
+          canPlace
+            ? [
+                {
+                  name: "show",
+                  label: t.farmers.filterAll,
+                  value: unplacedOnly ? "unplaced" : "",
+                  options: [{ value: "unplaced", label: t.farmers.filterUnplaced }],
+                },
+              ]
+            : []
+        }
+        labels={{ search: t.farmers.searchLabel, submit: t.farmers.searchSubmit }}
+      />
 
       {farmers.length === FARMER_LIST_LIMIT ? (
         <p className="text-sm text-ink-muted">
-          {format(t.showingFirst, { count: FARMER_LIST_LIMIT })}
+          {format(t.farmers.showingFirst, { count: FARMER_LIST_LIMIT })}
         </p>
       ) : null}
 
       {farmers.length === 0 ? (
-        <EmptyState icon={<UsersThreeIcon className="size-7" />} text={t.noResults} />
+        <EmptyState icon={<UsersThreeIcon className="size-7" />} text={t.farmers.noResults} />
       ) : (
-        <ul className="space-y-1 rounded-card bg-surface p-1.5 shadow-soft">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
           {farmers.map((farmer) => (
             <li key={farmer.id}>
-              <Link
-                href={withLocale(locale, `/dashboard/farmers/${farmer.id}`)}
-                className="flex min-h-16 items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-canvas"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sky-soft text-sky"
-                >
-                  <UserIcon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1 space-y-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="truncate font-semibold text-ink">{farmer.fullName}</span>
-                    {farmer.isActive ? null : <Badge tone="neutral">{t.inactive}</Badge>}
-                    {farmer.villageName ? null : (
-                      <Badge tone="neutral">{farmer.hasRegion ? t.notPlaced : t.outsideArea}</Badge>
-                    )}
-                  </span>
-                  <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
-                    <span className="flex items-center gap-1.5">
-                      <MapPinIcon className="size-4 text-ink-faint" aria-hidden />
-                      {farmer.villageName ??
-                        [farmer.locality, farmer.tehsilName, farmer.districtName]
-                          .filter(Boolean)
-                          .join(", ")}
-                    </span>
-                    <span className="flex items-center gap-1.5 tabular-nums">
-                      <PhoneIcon className="size-4 text-ink-faint" aria-hidden />
-                      {farmer.phone}
-                    </span>
-                  </span>
-                </span>
-                <CaretRightIcon className="size-5 shrink-0 text-ink-faint" aria-hidden />
-              </Link>
+              <FarmerCard
+                farmer={farmer}
+                fields={fields.get(farmer.id) ?? []}
+                booking={bookings.get(farmer.id)}
+                today={today}
+                locale={locale}
+                t={t}
+              />
             </li>
           ))}
         </ul>
@@ -157,8 +109,9 @@ export default async function FarmersPage({
   const { locale, t } = await getDictionary();
 
   return (
-    <Page>
+    <Page width="wide">
       <PageHeader
+        large
         title={t.farmers.title}
         action={
           <Link href={withLocale(locale, "/dashboard/farmers/new")} className={buttonClass()}>
@@ -168,7 +121,7 @@ export default async function FarmersPage({
         }
       />
       <Suspense fallback={<PageSkeleton />}>
-        <FarmerList searchParams={searchParams} t={t.farmers} locale={locale} />
+        <FarmerList searchParams={searchParams} t={t} locale={locale} />
       </Suspense>
     </Page>
   );

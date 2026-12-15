@@ -198,7 +198,7 @@ function JobCard({
         <div className="min-w-0">
           <p className="text-xl font-bold text-ink">{formatBookingDate(job.date, locale)}</p>
           <p className="mt-0.5 flex items-center gap-1.5 text-ink-muted">
-            <ClockIcon className={`${icon} text-leaf`} aria-hidden />
+            <ClockIcon className={`${icon} text-brand`} aria-hidden />
             {job.slotLabel}
           </p>
         </div>

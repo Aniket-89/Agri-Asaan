@@ -25,9 +25,7 @@ export type HistoryPass = {
 // The recent passes as a row of cards, newest on the right like a timeline,
 // each with a thumbnail of the field, its reading and the change since the
 // reading before. Tapping a clear pass shows it above. The row is laid out
-// right to left so a phone opens it scrolled to the newest pass. With
-// `wrap`, desktops show every pass at once, four to a row, still reading
-// oldest to newest.
+// right to left so a phone opens it scrolled to the newest pass.
 export function PassHistory({
   kind,
   boundary,
@@ -36,7 +34,6 @@ export function PassHistory({
   cloudyLabel,
   thumbnailLabel,
   formatValue,
-  wrap,
 }: {
   kind: IndexKind;
   boundary: GeoPolygon;
@@ -46,19 +43,15 @@ export function PassHistory({
   cloudyLabel: string;
   thumbnailLabel: (date: string) => string;
   formatValue: (value: number) => string;
-  wrap: boolean;
 }) {
   return (
-    <ol
-      className={`-mx-1 flex flex-row-reverse gap-2 overflow-x-auto px-1 pt-1 pb-2 ${
-        wrap ? "lg:flex-wrap-reverse lg:overflow-visible" : ""
-      }`}
-    >
+    <ol className="scrollbar-none -mx-4 flex flex-row-reverse gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       {passes.map((pass) => {
         const selected = pass.id === selectedId;
+        const quiet = selected ? "text-white/75" : "text-ink-muted";
         const body = (
           <>
-            <div className="mx-auto w-16">
+            <div className="mx-auto w-14">
               {pass.value !== null && pass.cells ? (
                 <IndexHeatmap
                   boundary={boundary}
@@ -74,16 +67,21 @@ export function PassHistory({
                 </div>
               )}
             </div>
-            <p className="text-xs text-ink-muted">{pass.date}</p>
+            <p className={`text-xs ${quiet}`}>{pass.date}</p>
             {pass.value !== null && pass.label ? (
-              <p className="text-xs leading-tight text-ink">{pass.label}</p>
+              <p className="text-xs leading-tight">{pass.label}</p>
             ) : pass.value !== null ? (
               <p className="leading-tight">
-                <span className="font-semibold text-ink tabular-nums">
+                <span className="block text-[17px] tracking-tight tabular-nums">
                   {formatValue(pass.value)}
                 </span>{" "}
                 {pass.change !== null ? (
-                  <ChangeText change={pass.change} formatValue={formatValue} small />
+                  <ChangeText
+                    change={pass.change}
+                    formatValue={formatValue}
+                    small
+                    onDark={selected}
+                  />
                 ) : null}
               </p>
             ) : (
@@ -95,18 +93,14 @@ export function PassHistory({
             )}
           </>
         );
-        const base =
-          "flex w-full flex-col gap-1 rounded-control border p-2.5 text-left transition-colors";
+        const base = "flex w-full flex-col gap-1 rounded-[14px] p-2.5 text-left transition-colors";
         return (
-          <li
-            key={pass.id}
-            className={`flex w-28 shrink-0 ${wrap ? "lg:w-[calc((100%-1.5rem)/4)]" : ""}`}
-          >
+          <li key={pass.id} className="flex min-w-24 flex-1 sm:min-w-[86px]">
             {pass.value !== null && !selected ? (
               <Link
                 href={pass.href}
                 scroll={false}
-                className={`${base} border-line hover:border-olive-300 hover:bg-olive-50`}
+                className={`${base} bg-field text-ink hover:bg-olive-100`}
               >
                 {body}
               </Link>
@@ -115,8 +109,8 @@ export function PassHistory({
                 aria-current={selected ? "true" : undefined}
                 className={`${base} ${
                   selected
-                    ? "border-olive-600 bg-olive-100 ring-1 ring-olive-600"
-                    : "border-transparent bg-canvas/60"
+                    ? "bg-olive-950 text-white"
+                    : "border border-dashed border-line text-ink-muted"
                 }`}
               >
                 {body}

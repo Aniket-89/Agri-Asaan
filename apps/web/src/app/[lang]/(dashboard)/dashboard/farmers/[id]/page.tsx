@@ -1,65 +1,51 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import {
-  CalendarCheckIcon,
-  ClipboardTextIcon,
-  MapPinIcon,
-  PhoneIcon,
-  PlantIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { CalendarPlusIcon, PhoneIcon, PlusIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { FieldMap } from "@/components/maps/field-map";
 import { ScrollToHash } from "@/components/shared/scroll-to-hash";
 import { StatusBanner } from "@/components/shared/status-banner";
 import {
-  BackLink,
   Badge,
   Button,
   buttonClass,
   controlOnTintClass,
   Field,
   Page,
-  Panel,
+  PageHeader,
   PageSkeleton,
+  Panel,
 } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
-import {
-  BOOKING_ERROR_CODES,
-  bookingDateWindow,
-  firstOpenSlotDate,
-  getSlotAvailability,
-  listFarmerBookings,
-  listOpenBookedFieldIds,
-} from "@/modules/bookings";
-import { BookingForm, BookingList } from "@/modules/bookings/components/booking-ui";
+import { listFarmerBookings } from "@/modules/bookings";
+import { BookingList } from "@/modules/bookings/components/booking-ui";
 import {
   canPlaceFarmers,
   canWorkOnFarmer,
   getFarmer,
   listPlacementVillages,
 } from "@/modules/farmers";
-import { listCropOptions, listFarmerFields } from "@/modules/fields";
+import { canDrawBoundary, listCropOptions, listFarmerFields } from "@/modules/fields";
 import { AddFieldForm } from "@/modules/fields/components/add-field-form";
 import { indiaDate } from "@/modules/soil-tests";
 import { SowingSection } from "@/modules/sowings/components/sowing-section";
 import { getActiveMembershipContext, hasFeature } from "@/modules/organizations";
 
-import { createBookingAction } from "../../bookings/actions";
+import { FieldCards } from "../../_fields/field-cards";
 import { addFieldAction, placeFarmerAction } from "../actions";
 
 export const instant = false;
 
 const searchSchema = z.object({
+  add: z.literal("1").optional().catch(undefined),
   status: z.enum(["saved", "placed"]).optional().catch(undefined),
   error: z.enum(["forbidden", "duplicate", "invalid", "not_found"]).optional().catch(undefined),
-  bookingError: z.enum(BOOKING_ERROR_CODES).optional().catch(undefined),
-  slotDate: z.iso.date().optional().catch(undefined),
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -82,9 +68,9 @@ function PlaceFarmerForm({
     return <p className="text-sm text-ink-muted">{t.waitingForPlacement}</p>;
   }
   return (
-    <form action={placeFarmerAction} className="space-y-2 rounded-xl bg-canvas p-4">
+    <form action={placeFarmerAction} className="space-y-4">
       <input type="hidden" name="farmerId" value={farmerId} />
-      <Field label={t.placeInVillage} hint={t.placeHint}>
+      <Field label={t.village} hint={t.placeHint}>
         <select name="villageId" required defaultValue="" className={controlOnTintClass}>
           <option value="" disabled>
             {t.chooseVillage}
@@ -103,6 +89,16 @@ function PlaceFarmerForm({
   );
 }
 
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="py-3 first:pt-0 last:pb-0">
+      <dt className="text-[13px] text-ink-muted">{label}</dt>
+      <dd className="mt-0.5 text-sm font-semibold text-ink tabular-nums">{children}</dd>
+    </div>
+  );
+}
+
+// One farmer, for staff: their fields, their bookings and how to reach them.
 async function FarmerDetailContent({
   params,
   searchParams,
@@ -135,20 +131,16 @@ async function FarmerDetailContent({
     crops,
     search,
     bookings,
-    sprayBookedFieldIds,
-    scanBookedFieldIds,
     placementVillages,
     canWork,
     cropMonitoring,
-    droneSpraying,
-    droneScan,
+    spraying,
+    scanning,
   ] = await Promise.all([
     listFarmerFields(context, farmer.id, locale),
     listCropOptions(context, locale),
     searchParams.then((value) => searchSchema.parse(value)),
     listFarmerBookings(context, farmer.id),
-    listOpenBookedFieldIds(context, farmer.id, "spray"),
-    listOpenBookedFieldIds(context, farmer.id, "drone_scan"),
     listPlacementVillages(context, farmer),
     // Field and booking forms only for staff who may use them (ADR 0032).
     canWorkOnFarmer(context, farmer.id),
@@ -156,19 +148,6 @@ async function FarmerDetailContent({
     hasFeature(context, "drone_spraying"),
     hasFeature(context, "drone_scan"),
   ]);
-  const dateWindow = bookingDateWindow(new Date());
-  const chosenDate =
-    search.slotDate && search.slotDate >= dateWindow.min && search.slotDate <= dateWindow.max
-      ? search.slotDate
-      : null;
-  const { date: selectedDate, slots } = !(farmer.isActive && canWork)
-    ? { date: chosenDate ?? dateWindow.min, slots: [] }
-    : chosenDate
-      ? {
-          date: chosenDate,
-          slots: await getSlotAvailability(context, farmer.id, chosenDate, locale),
-        }
-      : await firstOpenSlotDate(context, farmer.id, dateWindow, locale);
   const dateFormat = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
     dateStyle: "medium",
   });
@@ -176,126 +155,77 @@ async function FarmerDetailContent({
     maximumFractionDigits: 2,
   });
 
+  const adding = canWork && (search.add === "1" || fields.length === 0);
+  const pageHref = withLocale(locale, `/dashboard/farmers/${farmer.id}`);
   const acres = (area: number) => format(t.fields.acres, { area: areaFormat.format(area) });
+  const canBook = canWork && farmer.isActive && fields.length > 0 && (spraying || scanning);
+  const totalAcres = fields.reduce((sum, field) => sum + field.areaAcres, 0);
+  const address = [
+    farmer.addressLine,
+    farmer.locality,
+    farmer.tehsilName,
+    farmer.districtName,
+    farmer.pincode,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <>
-      <section className="space-y-4 rounded-card bg-surface p-4 shadow-soft sm:p-6">
-        <div className="flex items-start gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-card bg-sky-soft text-2xl font-bold text-sky"
-          >
-            {farmer.fullName.trim().charAt(0).toUpperCase()}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight text-ink">
-              {farmer.fullName}
-              {farmer.isActive ? null : <Badge tone="neutral">{t.farmers.inactive}</Badge>}
-              {farmer.villageName ? null : (
-                <Badge tone="neutral">
-                  {farmer.hasRegion ? t.farmers.notPlaced : t.farmers.outsideArea}
-                </Badge>
-              )}
-            </h1>
-            <p className="mt-0.5 flex items-center gap-1.5 text-ink-muted">
-              <MapPinIcon className="size-4 text-ink-faint" aria-hidden />
-              {farmer.villageName ?? farmer.locality}
-              {farmer.regionName ? `, ${farmer.regionName}` : null}
-            </p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted">
-              <CalendarCheckIcon className="size-4 text-ink-faint" aria-hidden />
-              {format(t.farmers.registeredOn, {
-                date: dateFormat.format(new Date(farmer.createdAt)),
-              })}
-            </p>
+      <PageHeader
+        large
+        back={{ href: withLocale(locale, "/dashboard/farmers"), label: t.farmers.backToFarmers }}
+        title={farmer.fullName}
+        description={[farmer.villageName ?? farmer.locality, farmer.regionName]
+          .filter(Boolean)
+          .join(", ")}
+        action={
+          <div className="flex flex-wrap items-center gap-2.5">
+            {farmer.isActive ? null : <Badge tone="neutral">{t.farmers.inactive}</Badge>}
+            {farmer.villageName ? null : (
+              <Badge tone="neutral">
+                {farmer.hasRegion ? t.farmers.notPlaced : t.farmers.outsideArea}
+              </Badge>
+            )}
+            <a className={buttonClass({ variant: "secondary" })} href={`tel:+91${farmer.phone}`}>
+              <PhoneIcon className="size-4" aria-hidden />
+              <span className="tabular-nums">{farmer.phone}</span>
+            </a>
+            {canWork && !adding ? (
+              <Link
+                href={`${pageHref}?add=1#add-field`}
+                className={buttonClass({ variant: "secondary" })}
+              >
+                <PlusIcon weight="bold" className="size-4" aria-hidden />
+                {t.fields.add}
+              </Link>
+            ) : null}
+            {canBook ? (
+              <Link
+                href={withLocale(locale, `/dashboard/bookings/new?farmer=${farmer.id}`)}
+                className={buttonClass()}
+              >
+                <CalendarPlusIcon className="size-4" aria-hidden />
+                {t.bookings.plan.newBooking}
+              </Link>
+            ) : null}
           </div>
-        </div>
-        <a className={buttonClass({ variant: "secondary" })} href={`tel:+91${farmer.phone}`}>
-          <PhoneIcon className="size-5 text-brand" aria-hidden />
-          <span className="tabular-nums">{farmer.phone}</span>
-        </a>
-        {farmer.addressLine ? (
-          <div className="rounded-xl bg-canvas px-4 py-3 text-sm">
-            <p className="font-semibold text-ink">{t.farmers.address}</p>
-            <p className="text-ink-muted">
-              {[
-                farmer.addressLine,
-                farmer.locality,
-                farmer.tehsilName,
-                farmer.districtName,
-                farmer.pincode,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </p>
-          </div>
-        ) : null}
-        {farmer.villageId || !canPlaceFarmers(context.role) ? null : (
-          <PlaceFarmerForm farmerId={farmer.id} villages={placementVillages} t={t.farmers} />
-        )}
-      </section>
+        }
+      />
 
       {search.error ? <StatusBanner kind="error" text={t.farmers.errors[search.error]} /> : null}
       {search.status === "saved" ? <StatusBanner kind="success" text={t.fields.saved} /> : null}
       {search.status === "placed" ? <StatusBanner kind="success" text={t.farmers.placed} /> : null}
 
-      <Panel id="fields" title={t.fields.heading} icon={<PlantIcon className="size-5" />}>
-        <div className="space-y-3">
-          {fields.length === 0 ? <p className="text-ink-muted">{t.fields.none}</p> : null}
-          <FieldMap
-            label={format(t.maps.farmerFields, { name: farmer.fullName })}
-            labels={t.maps}
-            pins={fields.map((field) => ({
-              id: field.id,
-              label: field.name,
-              detail: `${field.cropName}, ${acres(field.areaAcres)}`,
-              latitude: field.latitude,
-              longitude: field.longitude,
-              boundary: field.boundary,
-            }))}
-          />
-          <ul className="space-y-2">
-            {fields.map((field) => (
-              <li
-                key={field.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink">{field.name}</p>
-                  <p className="text-sm text-ink-muted">
-                    {field.cropName}, {acres(field.areaAcres)}
-                  </p>
-                  <p className="text-xs text-ink-faint tabular-nums">
-                    {field.latitude}, {field.longitude}
-                  </p>
-                </div>
-                <Link
-                  href={withLocale(
-                    locale,
-                    field.boundary || !cropMonitoring
-                      ? `/dashboard/fields/${field.id}`
-                      : `/dashboard/fields/${field.id}/boundary`
-                  )}
-                  className={buttonClass({ variant: "quiet", size: "sm" })}
-                >
-                  {!cropMonitoring
-                    ? t.fields.openField
-                    : field.boundary
-                      ? t.cropHealth.view
-                      : t.cropHealth.addBoundary}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          {canWork ? (
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="space-y-5">
+          {adding ? (
             <AddFieldForm
               action={addFieldAction}
               farmerId={farmer.id}
               crops={crops}
               center={farmer.villageLocation}
-              open={fields.length === 0}
+              cancelHref={fields.length > 0 ? `${pageHref}#fields` : undefined}
               extra={
                 <SowingSection
                   sowingId={crypto.randomUUID()}
@@ -307,71 +237,75 @@ async function FarmerDetailContent({
               t={t}
             />
           ) : null}
+
+          <section id="fields" aria-labelledby="fields-heading" className="scroll-mt-20 space-y-4">
+            <div className="flex items-baseline justify-between gap-3 px-1 tabular-nums">
+              <h2 id="fields-heading" className="text-[15px] font-semibold text-ink">
+                {t.fields.heading}
+              </h2>
+              {fields.length > 0 ? (
+                <span className="text-[13px] text-ink-muted">{acres(totalAcres)}</span>
+              ) : null}
+            </div>
+            {fields.length === 0 ? (
+              <p className="px-1 text-ink-muted">{t.fields.none}</p>
+            ) : (
+              <>
+                <div className="rounded-card bg-surface p-2 shadow-raised">
+                  <FieldMap
+                    label={format(t.maps.farmerFields, { name: farmer.fullName })}
+                    labels={t.maps}
+                    heightClass="h-64 lg:h-80"
+                    pins={fields.map((field) => ({
+                      id: field.id,
+                      label: field.name,
+                      detail: `${field.cropName}, ${acres(field.areaAcres)}`,
+                      latitude: field.latitude,
+                      longitude: field.longitude,
+                      boundary: field.boundary,
+                    }))}
+                  />
+                </div>
+                <FieldCards
+                  context={context}
+                  fields={fields}
+                  cropMonitoring={cropMonitoring}
+                  canDraw={canWork && canDrawBoundary(context.role)}
+                  locale={locale}
+                  t={t}
+                />
+              </>
+            )}
+          </section>
         </div>
-      </Panel>
 
-      {search.bookingError ? (
-        <StatusBanner kind="error" text={t.bookings.errors[search.bookingError]} />
-      ) : null}
-      {farmer.isActive && canWork && droneSpraying ? (
-        <BookingForm
-          farmerId={farmer.id}
-          fields={fields
-            .filter((field) => field.isActive)
-            .map((field) => ({
-              id: field.id,
-              name: field.name,
-              cropName: field.cropName,
-              areaAcres: field.areaAcres,
-              boundaryPresent: field.boundary !== null,
-              alreadyBooked: sprayBookedFieldIds.has(field.id),
-            }))}
-          dateWindow={dateWindow}
-          selectedDate={selectedDate}
-          slots={slots}
-          returnTo="farmer"
-          action={createBookingAction}
-          locale={locale}
-          t={t.bookings}
-          serviceType="spray"
-        />
-      ) : null}
-      {farmer.isActive && canWork && droneScan ? (
-        <BookingForm
-          farmerId={farmer.id}
-          fields={fields
-            .filter((field) => field.isActive)
-            .map((field) => ({
-              id: field.id,
-              name: field.name,
-              cropName: field.cropName,
-              areaAcres: field.areaAcres,
-              boundaryPresent: field.boundary !== null,
-              alreadyBooked: scanBookedFieldIds.has(field.id),
-            }))}
-          dateWindow={dateWindow}
-          selectedDate={selectedDate}
-          slots={slots}
-          returnTo="farmer"
-          action={createBookingAction}
-          locale={locale}
-          t={t.bookings}
-          serviceType="drone_scan"
-        />
-      ) : null}
-
-      {bookings.length > 0 ? (
-        <section className="space-y-3" aria-labelledby="farmer-bookings-heading">
-          <h2
-            id="farmer-bookings-heading"
-            className="flex items-center gap-2 text-lg font-bold text-ink"
-          >
-            <ClipboardTextIcon className="size-5 text-brand" aria-hidden />
-            {t.bookings.farmerBookings}
-          </h2>
-          <BookingList bookings={bookings} locale={locale} t={t.bookings} showFarmer={false} />
-        </section>
-      ) : null}
+        <div className="space-y-5">
+          {farmer.villageId || !canPlaceFarmers(context.role) ? null : (
+            <Panel id="place" title={t.farmers.placeInVillage}>
+              <PlaceFarmerForm farmerId={farmer.id} villages={placementVillages} t={t.farmers} />
+            </Panel>
+          )}
+          <Panel id="farmer-bookings" title={t.bookings.farmerBookings}>
+            {bookings.length > 0 ? (
+              <BookingList bookings={bookings} locale={locale} t={t.bookings} flat />
+            ) : (
+              <p className="text-sm text-ink-muted">{t.farmers.noBookings}</p>
+            )}
+          </Panel>
+          <Panel id="farmer-details" title={t.farmers.details}>
+            <dl className="divide-y divide-line">
+              <Detail label={t.farmers.phone}>{farmer.phone}</Detail>
+              {farmer.villageName ? (
+                <Detail label={t.farmers.village}>{farmer.villageName}</Detail>
+              ) : null}
+              {farmer.addressLine ? <Detail label={t.farmers.address}>{address}</Detail> : null}
+              <Detail label={t.farmers.registeredLabel}>
+                {dateFormat.format(new Date(farmer.createdAt))}
+              </Detail>
+            </dl>
+          </Panel>
+        </div>
+      </div>
       <ScrollToHash />
     </>
   );
@@ -384,8 +318,7 @@ export default async function FarmerDetailPage({
   const { locale, t } = await getDictionary();
 
   return (
-    <Page>
-      <BackLink href={withLocale(locale, "/dashboard/farmers")}>{t.farmers.backToFarmers}</BackLink>
+    <Page width="wide">
       <Suspense fallback={<PageSkeleton />}>
         <FarmerDetailContent params={params} searchParams={searchParams} t={t} locale={locale} />
       </Suspense>

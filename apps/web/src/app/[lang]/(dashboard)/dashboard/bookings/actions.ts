@@ -15,7 +15,7 @@ import {
 import { getActiveMembershipContext } from "@/modules/organizations";
 import { recordJobPayment } from "@/modules/payments/payment.service";
 
-const returnToSchema = z.enum(["farmer", "my-bookings"]);
+const returnToSchema = z.enum(["my-bookings", "new-booking"]);
 
 export async function createBookingAction(formData: FormData) {
   const context = await getActiveMembershipContext();
@@ -30,8 +30,9 @@ export async function createBookingAction(formData: FormData) {
     returnTo.success && returnTo.data === "my-bookings"
       ? "/dashboard/my-bookings"
       : farmerId.success
-        ? `/dashboard/farmers/${farmerId.data}`
+        ? `/dashboard/bookings/new?farmer=${farmerId.data}`
         : "/dashboard";
+  const errorPath = `${backPath}${backPath.includes("?") ? "&" : "?"}bookingError=`;
 
   const parsed = createBookingSchema.safeParse({
     id: formData.get("id"),
@@ -44,7 +45,7 @@ export async function createBookingAction(formData: FormData) {
   });
   if (!parsed.success) {
     // Most likely cause: no field ticked.
-    redirect(await localizedPath(`${backPath}?bookingError=invalid_fields`));
+    redirect(await localizedPath(`${errorPath}invalid_fields`));
   }
 
   const result = await createBooking(context, parsed.data);
@@ -52,7 +53,7 @@ export async function createBookingAction(formData: FormData) {
     await localizedPath(
       result.ok
         ? `/dashboard/bookings/${result.bookingId}?status=booked`
-        : `${backPath}?bookingError=${result.error}`
+        : `${errorPath}${result.error}`
     )
   );
 }

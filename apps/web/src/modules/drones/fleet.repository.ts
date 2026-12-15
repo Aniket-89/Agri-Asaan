@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { BookingStatus } from "@/modules/bookings";
 import type { Database } from "@/types/database.types";
 import type { DroneInput, DroneStatusInput } from "./drone.schema";
 
@@ -62,6 +63,9 @@ const FLEET_JOB_LIMIT = 200;
 
 // Current assignments of one pilot or one drone, with the booking. RLS on
 // booking_assignments and bookings limits rows to bookings the caller may see.
+const FLEET_JOB_COLUMNS =
+  "pilot_user_id, drone_id, drone:drones!booking_assignments_drone_same_tenant(uid), booking:bookings!booking_assignments_booking_same_tenant!inner(id, status, preferred_date, total_acres, actual_total_acres, farmer:farmers!bookings_farmer_same_tenant(full_name, locality), village:villages!bookings_village_same_tenant(name), slot:spray_slots!bookings_slot_same_tenant(name_en, name_hi, start_time, end_time))";
+
 export async function listFleetJobs(
   supabase: Client,
   tenantId: string,
@@ -69,9 +73,7 @@ export async function listFleetJobs(
 ) {
   const request = supabase
     .from("booking_assignments")
-    .select(
-      "pilot_user_id, drone:drones!booking_assignments_drone_same_tenant(uid), booking:bookings!booking_assignments_booking_same_tenant!inner(id, status, preferred_date, total_acres, actual_total_acres, farmer:farmers!bookings_farmer_same_tenant(full_name, locality), village:villages!bookings_village_same_tenant(name), slot:spray_slots!bookings_slot_same_tenant(name_en, name_hi, start_time, end_time))"
-    )
+    .select(FLEET_JOB_COLUMNS)
     .eq("tenant_id", tenantId)
     .eq("is_current", true)
     .order("assigned_at", { ascending: false })
@@ -79,6 +81,22 @@ export async function listFleetJobs(
   return "pilotUserId" in filter
     ? request.eq("pilot_user_id", filter.pilotUserId)
     : request.eq("drone_id", filter.droneId);
+}
+
+// Every current assignment whose booking is still to be flown, for the
+// cards on the fleet page. RLS limits them to the caller's area.
+export async function listUpcomingFleetJobs(
+  supabase: Client,
+  tenantId: string,
+  statuses: readonly BookingStatus[]
+) {
+  return supabase
+    .from("booking_assignments")
+    .select(FLEET_JOB_COLUMNS)
+    .eq("tenant_id", tenantId)
+    .eq("is_current", true)
+    .in("booking.status", [...statuses])
+    .limit(FLEET_JOB_LIMIT);
 }
 
 export async function listPeople(supabase: Client, profileIds: string[]) {

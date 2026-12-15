@@ -9,9 +9,8 @@ import { addSatelliteBasemap } from "@/components/maps/basemap-toggle";
 import { loadMapLibre } from "@/components/maps/load-maplibre";
 import { SATELLITE_MAP_STYLE, pinBounds, widenBounds, type GeoPolygon } from "@/lib/maps/geo";
 
-// From this width the layer list lies open over the map's left side.
-const WIDE_MAP_PX = 560;
-const LAYER_LIST_PX = 264;
+// From this width the layer tabs may lie over the top of the map.
+const WIDE_MAP_PX = 700;
 
 export type ColoredCell = { ring: [number, number][]; color: string };
 
@@ -49,9 +48,9 @@ export function CropHealthMap({
       pin: { latitude: number; longitude: number };
     };
     const tight = pinBounds([{ id: "field", label: "", ...point, boundary: shape }]);
-    // The field fills about 60% of the map, so each 10 m pixel is large
-    // enough to read on a phone, with a strip of surroundings.
-    const bounds = tight && widenBounds(tight, 1.3);
+    // The field fills the space the overlays leave, so each 10 m pixel is
+    // large enough to read on a phone, with a strip of surroundings.
+    const bounds = tight && widenBounds(tight, 1.1);
     if (!element || !bounds) {
       return;
     }
@@ -68,13 +67,13 @@ export function CropHealthMap({
           container: element,
           style: SATELLITE_MAP_STYLE,
           bounds,
-          // On a wide map the field sits clear of the layer list on the left.
+          // Clear of the date and tabs above and the key numbers below.
           fitBoundsOptions: {
             padding: {
-              top: 16,
+              top: element.clientWidth >= WIDE_MAP_PX ? 100 : 60,
               right: 16,
-              bottom: 16,
-              left: element.clientWidth >= WIDE_MAP_PX ? LAYER_LIST_PX : 16,
+              bottom: 88,
+              left: 16,
             },
             maxZoom: 18,
           },
@@ -143,7 +142,7 @@ export function CropHealthMap({
         className="size-full"
       />
       {ready ? null : (
-        <div className="absolute inset-0 flex items-center justify-center bg-field p-6 lg:pl-64">
+        <div className="absolute inset-0 flex items-center justify-center bg-field p-6">
           <div className="w-full max-w-72">{fallback}</div>
         </div>
       )}

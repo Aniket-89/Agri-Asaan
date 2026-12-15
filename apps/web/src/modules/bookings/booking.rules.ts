@@ -23,6 +23,17 @@ export const OPEN_BOOKING_STATUSES: readonly BookingStatus[] = [
   "in_progress",
 ];
 
+// Statuses of a booking that will not happen.
+export const CALLED_OFF_BOOKING_STATUSES: readonly BookingStatus[] = ["rejected", "cancelled"];
+
+// Still open although its day has passed. `today` is YYYY-MM-DD.
+export function isLateBooking(
+  booking: { status: BookingStatus; preferredDate: string },
+  today: string
+): boolean {
+  return booking.preferredDate < today && OPEN_BOOKING_STATUSES.includes(booking.status);
+}
+
 // How many bookings sit in each status (Home summary tiles).
 export function countByStatus(
   items: readonly { status: BookingStatus }[]
@@ -35,6 +46,43 @@ export function countByStatus(
     counts[item.status] += 1;
   }
   return counts;
+}
+
+// What an admin has to do about a booking: answer a request, assign a pilot
+// and drone, verify a finished job, or chase one that is past its date.
+export type BookingTask = "review" | "assign" | "verify" | "late";
+
+// `today` is the organization's local date, YYYY-MM-DD.
+export function bookingTask(
+  booking: { status: BookingStatus; preferredDate: string },
+  today: string
+): BookingTask | null {
+  switch (booking.status) {
+    case "requested":
+      return "review";
+    case "confirmed":
+      return "assign";
+    case "completed":
+      return "verify";
+    case "assigned":
+    case "in_progress":
+      return booking.preferredDate < today ? "late" : null;
+    default:
+      return null;
+  }
+}
+
+// The admin's work queue: every booking with a task, soonest date first.
+export function bookingTasks<T extends { status: BookingStatus; preferredDate: string }>(
+  bookings: readonly T[],
+  today: string
+): { booking: T; task: BookingTask }[] {
+  return bookings
+    .flatMap((booking) => {
+      const task = bookingTask(booking, today);
+      return task ? [{ booking, task }] : [];
+    })
+    .sort((a, b) => a.booking.preferredDate.localeCompare(b.booking.preferredDate));
 }
 
 export type BookingAction = "confirm" | "reject" | "cancel" | "verify" | "send_back";
@@ -128,4 +176,88 @@ export function groupPilotJobs<T extends { status: BookingStatus; date: string }
   }
   groups.completed.sort((a, b) => b.date.localeCompare(a.date));
   return groups;
+}
+
+// Statuses of a booking that has been agreed and not called off.
+export const PLANNED_BOOKING_STATUSES: readonly BookingStatus[] = [
+  "confirmed",
+  "assigned",
+  "in_progress",
+  "completed",
+  "verified",
+];
+
+const isDone = (status: BookingStatus) => status === "completed" || status === "verified";
+
+// Monday to Sunday of the week `today` falls in, as YYYY-MM-DD.
+export function weekOf(today: string): string[] {
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const monday = addDays(today, -((weekday + 6) % 7));
+  return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+}
+
+export type DayWork = {
+  date: string;
+  // Bookings for the day, and how many of them are finished.
+  jobs: number;
+  jobsDone: number;
+  // Booked acres of the finished jobs, and of those still to do.
+  acresDone: number;
+  acresLeft: number;
+};
+
+// The agreed work of each day, by the date it is booked for.
+export function workByDay(
+  bookings: readonly { status: BookingStatus; preferredDate: string; totalAcres: number }[],
+  days: readonly string[]
+): DayWork[] {
+  const acres = (items: readonly { totalAcres: number }[]) =>
+    items.reduce((sum, item) => sum + item.totalAcres, 0);
+  return days.map((date) => {
+    const planned = bookings.filter(
+      (booking) =>
+        booking.preferredDate === date && PLANNED_BOOKING_STATUSES.includes(booking.status)
+    );
+    const done = planned.filter((booking) => isDone(booking.status));
+    return {
+      date,
+      jobs: planned.length,
+      jobsDone: done.length,
+      acresDone: acres(done),
+      acresLeft: acres(planned.filter((booking) => !isDone(booking.status))),
+    };
+  });
+}
+
+// The day the planner opens on when nobody chose one: the first from today to
+// the end of the week with work on it, else today.
+export function firstBusyDay(
+  bookings: readonly { preferredDate: string }[],
+  today: string
+): string {
+  return (
+    bookings.reduce(
+      (first, { preferredDate: date }) =>
+        date >= today && (first === null || date < first) ? date : first,
+      null as string | null
+    ) ?? today
+  );
+}
+
+// Bookings under a heading each, in the order the headings sort. `keyOf`
+// gives the heading's key; null keys go last.
+export function groupBookings<T>(
+  bookings: readonly T[],
+  keyOf: (booking: T) => string | null
+): { key: string | null; bookings: T[] }[] {
+  const groups = new Map<string | null, T[]>();
+  for (const booking of bookings) {
+    const key = keyOf(booking);
+    groups.set(key, [...(groups.get(key) ?? []), booking]);
+  }
+  return [...groups]
+    .map(([key, items]) => ({ key, bookings: items }))
+    .sort((a, b) =>
+      a.key === b.key ? 0 : a.key === null ? 1 : b.key === null ? -1 : a.key.localeCompare(b.key)
+    );
 }
