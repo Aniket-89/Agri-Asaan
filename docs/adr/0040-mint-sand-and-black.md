@@ -87,6 +87,10 @@ Home, the field pages, then bookings.
   and "on" (done acres, active slots, the first Home tile); sand marks people
   and places (avatars, person chips, village and farmer tiles, slot icons) and
   the first Bookings tile. Sand is never a status colour.
+- **Field page readings** (owner, 2026-12-15): the page does not say
+  "satellite" or give the pixel size. Each past reading is a card with the
+  ground photo and the field's colours on it. The trend chart has plain axes
+  with no coloured bands; each dot takes its health colour.
 - The `olive-*` token names stay, as the brand scale whatever its hue;
   renaming them would touch most screens for no visible change.
 

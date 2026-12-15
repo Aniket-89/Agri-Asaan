@@ -6,7 +6,8 @@ import type { GeoPolygon } from "@/lib/maps/geo";
 import type { IndexKind } from "../indices";
 import type { GridCell } from "../pixel-file";
 import { ChangeText } from "./change-text";
-import { IndexHeatmap } from "./index-heatmap";
+import { FieldPhoto } from "./field-photo-card";
+import { GLASS } from "./glass";
 
 export type HistoryPass = {
   id: string;
@@ -22,10 +23,11 @@ export type HistoryPass = {
   href: string;
 };
 
-// The recent passes as a row of cards, newest on the right like a timeline,
-// each with a thumbnail of the field, its reading and the change since the
-// reading before. Tapping a clear pass shows it above. The row is laid out
-// right to left so a phone opens it scrolled to the newest pass.
+// The recent passes as a row of cards, newest on the right like a timeline.
+// Each card is a photo of the ground with that pass's colours on the field,
+// and its reading and the change since the one before on glass at the foot.
+// Tapping a clear pass shows it above. The row is laid out right to left so a
+// phone opens it scrolled to the newest pass.
 export function PassHistory({
   kind,
   boundary,
@@ -45,73 +47,69 @@ export function PassHistory({
   formatValue: (value: number) => string;
 }) {
   return (
-    <ol className="scrollbar-none -mx-4 flex flex-row-reverse gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <ol className="scrollbar-none -mx-4 flex flex-row-reverse gap-2.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-1">
       {passes.map((pass) => {
         const selected = pass.id === selectedId;
-        const quiet = selected ? "text-white/75" : "text-ink-muted";
+        const clear = pass.value !== null;
         const body = (
           <>
-            <div className="mx-auto w-14">
-              {pass.value !== null && pass.cells ? (
-                <IndexHeatmap
-                  boundary={boundary}
-                  cells={pass.cells}
-                  kind={kind}
-                  label={thumbnailLabel(pass.date)}
-                  size={64}
-                  clipId={`pass-${pass.id}`}
-                />
-              ) : (
-                <div className="flex aspect-square items-center justify-center text-ink-faint">
-                  <CloudIcon className="size-8" aria-hidden />
-                </div>
-              )}
-            </div>
-            <p className={`text-xs ${quiet}`}>{pass.date}</p>
-            {pass.value !== null && pass.label ? (
-              <p className="text-xs leading-tight">{pass.label}</p>
-            ) : pass.value !== null ? (
-              <p className="leading-tight">
-                <span className="block text-[17px] tracking-tight tabular-nums">
-                  {formatValue(pass.value)}
-                </span>{" "}
-                {pass.change !== null ? (
-                  <ChangeText
-                    change={pass.change}
-                    formatValue={formatValue}
-                    small
-                    onDark={selected}
-                  />
-                ) : null}
-              </p>
-            ) : (
-              <p className="text-xs leading-tight text-ink-muted">
-                {cloudyLabel}
-                <br />
-                {pass.cloudText}
-              </p>
+            <FieldPhoto
+              boundary={boundary}
+              cells={clear ? pass.cells : null}
+              kind={kind}
+              label={thumbnailLabel(pass.date)}
+              clipId={`pass-${pass.id}`}
+              fill={0.5}
+              middle={0.34}
+              zoomOnHover={!selected && clear}
+            />
+            {clear ? null : (
+              // A cloudy pass: the ground is shown, but veiled.
+              <span
+                aria-hidden
+                className="absolute inset-0 flex items-start justify-center bg-white/55 pt-6 text-ink-muted"
+              >
+                <CloudIcon className="size-8" />
+              </span>
             )}
+            <span
+              className={`${GLASS} relative mt-auto block rounded-[11px] px-2.5 py-1.5 text-white`}
+            >
+              <span className="block text-[11px] leading-tight text-white/80 tabular-nums">
+                {pass.date}
+              </span>
+              {clear && pass.label ? (
+                <span className="block text-xs leading-tight">{pass.label}</span>
+              ) : clear && pass.value !== null ? (
+                <span className="flex flex-wrap items-baseline gap-x-1.5 leading-tight">
+                  <span className="text-[16px] tracking-tight tabular-nums">
+                    {formatValue(pass.value)}
+                  </span>
+                  {pass.change !== null ? (
+                    <ChangeText change={pass.change} formatValue={formatValue} small onDark />
+                  ) : null}
+                </span>
+              ) : (
+                <span className="block text-xs leading-tight">
+                  {cloudyLabel}
+                  <span className="block text-[11px] text-white/75">{pass.cloudText}</span>
+                </span>
+              )}
+            </span>
           </>
         );
-        const base = "flex w-full flex-col gap-1 rounded-[14px] p-2.5 text-left transition-colors";
+        const base =
+          "group relative flex h-36 w-full flex-col overflow-hidden rounded-[14px] bg-olive-800 p-1.5 text-left";
         return (
-          <li key={pass.id} className="flex min-w-24 flex-1 sm:min-w-[86px]">
-            {pass.value !== null && !selected ? (
-              <Link
-                href={pass.href}
-                scroll={false}
-                className={`${base} bg-field text-ink hover:bg-olive-100`}
-              >
+          <li key={pass.id} className="flex min-w-[120px] flex-1">
+            {clear && !selected ? (
+              <Link href={pass.href} scroll={false} className={base}>
                 {body}
               </Link>
             ) : (
               <div
                 aria-current={selected ? "true" : undefined}
-                className={`${base} ${
-                  selected
-                    ? "bg-olive-950 text-white"
-                    : "border border-dashed border-line text-ink-muted"
-                }`}
+                className={`${base} ${selected ? "ring-3 ring-olive-950 ring-offset-2 ring-offset-surface" : ""}`}
               >
                 {body}
               </div>
