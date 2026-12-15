@@ -98,6 +98,7 @@ export const hi: Dictionary = {
     },
   },
   shell: {
+    back: "वापस",
     navigation: "मुख्य नेविगेशन",
     home: "होम",
     more: "और",
@@ -130,7 +131,7 @@ export const hi: Dictionary = {
     roleIn: "{organization} में {role}",
     switchOrganization: "संगठन बदलें",
     switch: "बदलें",
-    territoryLink: "क्षेत्र प्रबंधित करें",
+    territoryLink: "क्षेत्र",
     farmersLink: "किसान",
     fleetLink: "पायलट और ड्रोन",
     bookingsLink: "बुकिंग",
@@ -1023,6 +1024,16 @@ export const hi: Dictionary = {
     },
   },
   weather: {
+    sky: {
+      clear: "साफ़ आसमान",
+      partly: "थोड़े बादल",
+      cloudy: "बादल",
+      fog: "कोहरा",
+      drizzle: "बूँदाबाँदी",
+      rain: "बारिश",
+      storm: "आँधी-तूफ़ान",
+      snow: "बर्फ़",
+    },
     heading: "मौसम",
     now: "अभी",
     wind: "हवा",

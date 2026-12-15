@@ -25,6 +25,8 @@ export const CURRENT_VARS = [
   "wind_direction_10m",
   "cloud_cover",
   "precipitation",
+  "weather_code",
+  "is_day",
 ] as const;
 export const DAILY_VARS = [
   "wind_speed_10m_max",
@@ -48,6 +50,9 @@ export const forecastResponseSchema = z.object({
     wind_direction_10m: value,
     cloud_cover: value,
     precipitation: value,
+    // WMO weather code, and 1 by day or 0 by night.
+    weather_code: value.optional(),
+    is_day: value.optional(),
   }),
   hourly: z.object({
     time: z.array(z.string()),
@@ -104,8 +109,11 @@ export type WeatherNote =
       kmh: number;
     };
 
+// The sky right now, as one icon on a field card.
+export type Sky = "clear" | "partly" | "cloudy" | "fog" | "drizzle" | "rain" | "storm" | "snow";
+
 export type Forecast = {
-  now: WeatherHour & { temperatureC: number | null };
+  now: WeatherHour & { temperatureC: number | null; sky: Sky | null; isDay: boolean };
   nextHours: WeatherHour[];
   days: WeatherDay[];
   notes: WeatherNote[];
@@ -176,6 +184,8 @@ export function toForecast(response: ForecastResponse): Forecast {
       // Not in Open-Meteo's current block: the chance for this hour.
       rainChancePct: nextHours[0]?.rainChancePct ?? null,
       rainMm: current.precipitation,
+      sky: skyOf(current.weather_code ?? null, current.cloud_cover, current.precipitation),
+      isDay: current.is_day !== 0,
     },
     nextHours,
     days,
@@ -190,4 +200,27 @@ export type Compass = (typeof COMPASS)[number];
 export function compassPoint(degrees: number): Compass {
   const normalised = ((degrees % 360) + 360) % 360;
   return COMPASS[Math.round(normalised / 45) % 8];
+}
+
+// The sky from the WMO weather code (0 clear, 1 to 3 more cloud, 45 and 48
+// fog, 51 to 57 drizzle, 61 to 67 and 80 to 82 rain, 71 to 77 and 85 to 86
+// snow, 95 to 99 thunderstorm). Without a code, from cloud cover and rain.
+export function skyOf(
+  code: number | null,
+  cloudPct: number | null,
+  rainMm: number | null
+): Sky | null {
+  if (code !== null) {
+    if (code <= 1) return "clear";
+    if (code === 2) return "partly";
+    if (code === 3) return "cloudy";
+    if (code === 45 || code === 48) return "fog";
+    if (code >= 51 && code <= 57) return "drizzle";
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    if (code >= 95) return "storm";
+  }
+  if (rainMm !== null && rainMm > 0) return "rain";
+  if (cloudPct === null) return null;
+  return cloudPct < 25 ? "clear" : cloudPct < 70 ? "partly" : "cloudy";
 }

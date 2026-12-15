@@ -4,6 +4,7 @@ import {
   compassPoint,
   forecastResponseSchema,
   roundCoordinate,
+  skyOf,
   toForecast,
   weatherNotes,
   type WeatherDay,
@@ -138,5 +139,27 @@ describe("weatherNotes", () => {
 
   it("ignores missing values", () => {
     expect(weatherNotes([day({ rainMm: null, gustMaxKmh: null })])).toEqual([]);
+  });
+});
+
+describe("skyOf", () => {
+  it("reads the weather code", () => {
+    expect(skyOf(0, 90, 0)).toBe("clear");
+    expect(skyOf(2, null, null)).toBe("partly");
+    expect(skyOf(3, null, null)).toBe("cloudy");
+    expect(skyOf(45, null, null)).toBe("fog");
+    expect(skyOf(53, null, null)).toBe("drizzle");
+    expect(skyOf(63, null, null)).toBe("rain");
+    expect(skyOf(81, null, null)).toBe("rain");
+    expect(skyOf(73, null, null)).toBe("snow");
+    expect(skyOf(95, null, null)).toBe("storm");
+  });
+
+  it("falls back to rain and cloud cover without a code", () => {
+    expect(skyOf(null, 10, 0.4)).toBe("rain");
+    expect(skyOf(null, 10, 0)).toBe("clear");
+    expect(skyOf(null, 50, null)).toBe("partly");
+    expect(skyOf(null, 80, 0)).toBe("cloudy");
+    expect(skyOf(null, null, null)).toBeNull();
   });
 });

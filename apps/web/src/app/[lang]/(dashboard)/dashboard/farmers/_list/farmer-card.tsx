@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { CalendarBlankIcon, PhoneIcon, PlantIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { StillFields } from "@/components/maps/still-fields";
@@ -13,6 +14,8 @@ import {
 } from "@/modules/bookings/components/booking-ui";
 import type { FarmerListItem } from "@/modules/farmers";
 import type { FieldItem } from "@/modules/fields";
+import { GLASS } from "@/modules/crop-monitoring/components/glass";
+import { SkyNow } from "@/modules/weather/components/sky-now";
 
 // One farmer on the list: their fields from above, what they grow, and the
 // booking that comes next. The whole card opens the farmer.
@@ -47,6 +50,19 @@ export function FarmerCard({
             fields={fields}
             label={format(t.maps.farmerFields, { name: farmer.fullName })}
           />
+        ) : null}
+        {fields.length > 0 ? (
+          // The sky over their first field now.
+          <span className="absolute top-1.5 left-1.5">
+            <Suspense fallback={null}>
+              <SkyNow
+                latitude={fields[0].latitude}
+                longitude={fields[0].longitude}
+                className={`${GLASS} text-white`}
+                t={t.weather.sky}
+              />
+            </Suspense>
+          </span>
         ) : (
           <PlantIcon
             className="absolute top-1/2 left-1/2 size-7 -translate-1/2 text-ink-faint"

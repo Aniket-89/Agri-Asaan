@@ -119,6 +119,7 @@ export function FieldPhotoCard({
   cells,
   label,
   clipId,
+  weather,
 }: {
   href: string;
   name: string;
@@ -132,6 +133,8 @@ export function FieldPhotoCard({
   label: string;
   // Unique per page, for the clip path.
   clipId: string;
+  // The sky over the field now, at the top right.
+  weather?: ReactNode;
 }) {
   return (
     <article className="h-full">
@@ -148,14 +151,17 @@ export function FieldPhotoCard({
           aria-hidden
           className="absolute inset-0 rounded-card bg-linear-to-b from-black/30 via-black/0 via-35% to-black/45"
         />
-        <span className="relative flex min-h-7">
+        <span className="relative flex min-h-8 items-start justify-between gap-2">
           {date ? (
             <span
               className={`${GLASS} rounded-full px-3 py-1.5 text-xs leading-tight font-medium text-white tabular-nums`}
             >
               {date}
             </span>
-          ) : null}
+          ) : (
+            <span />
+          )}
+          {weather}
         </span>
         <span
           className={`${GLASS} relative block rounded-[16px] p-3.5 transition group-hover:bg-black/55`}

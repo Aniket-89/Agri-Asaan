@@ -100,6 +100,7 @@ export const en = {
     },
   },
   shell: {
+    back: "Back",
     navigation: "Main navigation",
     home: "Home",
     more: "More",
@@ -132,7 +133,7 @@ export const en = {
     roleIn: "{role} at {organization}",
     switchOrganization: "Switch organization",
     switch: "Switch",
-    territoryLink: "Manage territory",
+    territoryLink: "Areas",
     farmersLink: "Farmers",
     fleetLink: "Pilots & drones",
     bookingsLink: "Bookings",
@@ -1037,6 +1038,16 @@ export const en = {
     },
   },
   weather: {
+    sky: {
+      clear: "Clear sky",
+      partly: "Partly cloudy",
+      cloudy: "Cloudy",
+      fog: "Fog",
+      drizzle: "Drizzle",
+      rain: "Rain",
+      storm: "Thunderstorm",
+      snow: "Snow",
+    },
     heading: "Weather",
     now: "Now",
     wind: "Wind",

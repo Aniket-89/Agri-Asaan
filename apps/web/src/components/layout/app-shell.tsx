@@ -7,7 +7,8 @@ import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import type { Branding } from "@/modules/branding";
 
 import { BrandTokens } from "./brand-tokens";
-import { bottomNavItems, type NavItem, type NavLabel } from "./nav-items";
+import { bottomNavItems, withProfile, type NavItem, type NavLabel } from "./nav-items";
+import { PhoneTopBar } from "./phone-top-bar";
 import { BottomNavLink, MoreMenu, RailLink } from "./nav-link";
 
 type ShellProps = {
@@ -61,7 +62,7 @@ function Avatar({ name, className = "size-9" }: { name: string; className?: stri
 // brand, and a floating bottom bar. Both end in the avatar, which opens the
 // profile page (account, language, sign out).
 export function AppShell({ branding, items, userName, roleLabel, locale, t }: ShellProps) {
-  const bottom = bottomNavItems(items);
+  const bottom = bottomNavItems(withProfile(items));
   const link = (item: NavItem) => ({
     href: withLocale(locale, item.path),
     icon: item.icon,
@@ -116,21 +117,40 @@ export function AppShell({ branding, items, userName, roleLabel, locale, t }: Sh
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 page-bar px-4 lg:hidden">
-        <Link href={home} className="flex min-w-0 items-center gap-2.5">
-          <BrandMark branding={branding} className="size-8" />
-          <span className="truncate text-base font-bold tracking-tight text-ink">
-            {branding.name}
-          </span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <LanguageButton current={locale} names={languages} className="bg-surface text-ink" />
-          <Link href={profile} className="rounded-full">
-            <Avatar name={userName} className="size-11" />
-            <span className="sr-only">{t.shell.openProfile}</span>
+      <PhoneTopBar
+        homeHref={home}
+        backLabel={t.shell.back}
+        full={
+          <>
+            <Link href={home} className="flex min-w-0 items-center gap-2.5">
+              <BrandMark branding={branding} className="size-8" />
+              <span className="truncate text-base font-bold tracking-tight text-ink">
+                {branding.name}
+              </span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <LanguageButton current={locale} names={languages} className="bg-surface text-ink" />
+              <Link href={profile} className="rounded-full">
+                <Avatar name={userName} className="size-11" />
+                <span className="sr-only">{t.shell.openProfile}</span>
+              </Link>
+            </div>
+          </>
+        }
+        logo={
+          <Link href={home} title={branding.name} className="flex items-center justify-center">
+            <BrandMark branding={branding} className="size-6" />
+            <span className="sr-only">{branding.name}</span>
           </Link>
-        </div>
-      </header>
+        }
+        end={
+          <LanguageButton
+            current={locale}
+            names={languages}
+            className="size-9! bg-surface text-xs! text-ink"
+          />
+        }
+      />
 
       <nav
         aria-label={t.shell.navigation}
@@ -142,7 +162,7 @@ export function AppShell({ branding, items, userName, roleLabel, locale, t }: Sh
         {bottom.more ? (
           <MoreMenu
             label={t.shell.more}
-            items={items
+            items={withProfile(items)
               .slice(bottom.items.length)
               .map((item) => ({ ...link(item), label: navLabel(item.label, t) }))}
           />
