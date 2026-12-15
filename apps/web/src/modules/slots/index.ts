@@ -7,3 +7,4 @@ export {
   type SlotItem,
   type SlotResult,
 } from "./slot.service";
+export { dayWindow, minutesOf } from "./slot.rules";

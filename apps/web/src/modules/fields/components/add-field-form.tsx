@@ -1,7 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 
-import { Button, controlOnTintClass, Field } from "@/components/ui";
+import { Button, buttonClass, controlOnTintClass, Field, Panel } from "@/components/ui";
 import type { Dictionary } from "@/lib/i18n";
 
 import type { CropGroup } from "../crop-groups";
@@ -9,14 +9,14 @@ import { FieldLocationInput } from "./field-location-input";
 
 // "Add a field" for a farmer: used by staff on the farmer page and by the
 // farmer on their own page (ADR 0021). The database decides who may add.
-// Collapsed by default once fields exist: the list is the main content.
+// Opened by an "Add a field" button, which links to the page with `?add=1`.
 // `extra` holds more optional sections, such as the sowing details.
 export function AddFieldForm({
   action,
   farmerId,
   crops,
   center,
-  open,
+  cancelHref,
   extra,
   locale,
   t,
@@ -25,18 +25,30 @@ export function AddFieldForm({
   farmerId: string;
   crops: CropGroup[];
   center: { latitude: number; longitude: number } | null;
-  open: boolean;
+  // Closes the form; absent when adding is the only thing to do.
+  cancelHref?: string;
   extra?: ReactNode;
   locale: string;
   t: Dictionary;
 }) {
   return (
-    <details className="group rounded-xl bg-canvas" open={open}>
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-brand [&::-webkit-details-marker]:hidden">
-        <PlusIcon weight="bold" className="size-5" aria-hidden />
-        {t.fields.add}
-      </summary>
-      <form action={action} className="grid gap-4 p-4 pt-1 sm:grid-cols-2">
+    <Panel
+      id="add-field"
+      title={t.fields.add}
+      className="max-w-4xl scroll-mt-20"
+      action={
+        cancelHref ? (
+          <Link
+            href={cancelHref}
+            scroll={false}
+            className={buttonClass({ variant: "quiet", size: "sm" })}
+          >
+            {t.fields.cancelAdd}
+          </Link>
+        ) : null
+      }
+    >
+      <form action={action} className="grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="farmerId" value={farmerId} />
         <Field label={t.fields.name} className="sm:col-span-2">
           <input name="name" required maxLength={120} className={controlOnTintClass} />
@@ -81,7 +93,7 @@ export function AddFieldForm({
               finishBoundary: t.fields.finishBoundary,
               picker: t.maps.picker,
               pickHint: t.maps.pickHint,
-              failed: t.maps.failed,
+              failed: t.maps.pickFailed,
               latitude: t.fields.latitude,
               longitude: t.fields.longitude,
               useMyLocation: t.fields.useMyLocation,
@@ -110,6 +122,6 @@ export function AddFieldForm({
           {t.fields.submit}
         </Button>
       </form>
-    </details>
+    </Panel>
   );
 }

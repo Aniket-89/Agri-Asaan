@@ -8,6 +8,8 @@ export {
   getField,
   listCropOptions,
   listFarmerFields,
+  listFieldsByFarmer,
+  listFieldSummaries,
   listMapRegions,
   listRegionMapPins,
   setFieldBoundary,

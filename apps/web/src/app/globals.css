@@ -1,68 +1,72 @@
 @import "tailwindcss";
 
 /*
- * AgriAsaan design tokens: olive neumorphism on cream (ADR 0039, replacing
- * the visual part of ADR 0031). Warm white cards rise off a cream page and
- * pressed-in areas sink a shade darker, all lit from the top left.
- * Neumorphism only where it reads well: raised cards, pressed-in inputs.
- * Everything else uses the olive scale as flat tints.
+ * AgriAsaan design tokens: white cards on a soft mint and sand gradient,
+ * black for what is selected or done first, bright green as the highlight
+ * (ADR 0040, replacing the colours and shadows of ADR 0039). Cards are flat:
+ * a hairline, no bumps or drop shadows.
  * --brand and --leaf are overridden per organization by the app shell
- * (white-label); the olive scale is derived from --brand, keeping its hue,
- * so another organisation's colour gets the same ladder. Status and
- * crop-health colours are fixed traffic colours, outside the brand.
+ * (white-label). The olive-* names are the brand scale, whatever the hue:
+ * 50 to 700 are tints and readable shades, 800 to 950 are near-black.
+ * Status and crop-health colours are fixed traffic colours, outside the
+ * brand.
  */
 :root {
-  --brand: #4f5b31;
-  --leaf: #8a9358;
+  --brand: #1f7a46;
+  --leaf: #48d17c;
+  /* The highlight always carries black text, so it is kept light. */
+  --highlight: var(--leaf);
+  --card-radius: 24px;
+  --control-radius: 12px;
+  --page: #f5f7f4;
+  --page-cool: color-mix(in oklab, var(--highlight) 24%, var(--page));
+  --page-warm: #f4e7d0;
+  --page-gradient:
+    radial-gradient(60% 70% at 100% 0, var(--page-warm), transparent 75%),
+    radial-gradient(55% 80% at 0 100%, var(--page-cool), transparent 75%);
   /* Brand scale. Fallback by mixing with white and black; browsers with
      relative colours get the refined ladder below. */
-  --olive-50: color-mix(in oklab, var(--brand) 5%, #faf8f2);
-  --olive-100: color-mix(in oklab, var(--brand) 11%, #f6f4ec);
-  --olive-200: color-mix(in oklab, var(--brand) 22%, #f6f4ec);
-  --olive-300: color-mix(in oklab, var(--brand) 40%, #f6f4ec);
-  --olive-400: color-mix(in oklab, var(--brand) 60%, #f6f4ec);
-  --olive-500: color-mix(in oklab, var(--brand) 78%, #f6f4ec);
-  --olive-600: color-mix(in oklab, var(--brand) 90%, #f6f4ec);
-  --olive-700: var(--brand);
-  --olive-800: color-mix(in oklab, var(--brand) 80%, #0c0e09);
-  --olive-900: color-mix(in oklab, var(--brand) 62%, #0c0e09);
-  --olive-950: color-mix(in oklab, var(--brand) 46%, #0c0e09);
-  /* Light and shade of the cream base. */
-  --neu-hi: #fffdf7;
-  --neu-lo: #c9c4b3;
+  --olive-50: color-mix(in oklab, var(--brand) 4%, #ffffff);
+  --olive-100: color-mix(in oklab, var(--brand) 9%, #ffffff);
+  --olive-200: color-mix(in oklab, var(--brand) 18%, #ffffff);
+  --olive-300: color-mix(in oklab, var(--brand) 38%, #ffffff);
+  --olive-400: color-mix(in oklab, var(--brand) 60%, #ffffff);
+  --olive-500: color-mix(in oklab, var(--brand) 80%, #ffffff);
+  --olive-600: var(--brand);
+  --olive-700: color-mix(in oklab, var(--brand) 85%, #000000);
+  --olive-800: #33393b;
+  --olive-900: #23292b;
+  --olive-950: #15191b;
   /* Crop-health categories, as plain variables because charts and bars set
      them in inline styles (the inline theme below emits no variables). */
-  --health-good: #3f9a4f;
+  --health-good: #2fa35a;
   --health-moderate: #8fb83a;
-  --health-watch: #d9a520;
-  --health-poor: #c9412f;
-  --health-none: #b3b0a5;
+  --health-watch: #f0b429;
+  --health-poor: #d9483b;
+  --health-none: #b4bbb8;
 }
 
-/* The refined ladder: fixed lightness steps in the brand's own hue. Pale
-   steps cap the chroma so tints stay soft; darker steps floor it so even a
-   greyish brand colour reads as a colour, most where the actions sit. */
+/* The refined ladder: fixed lightness steps in the brand's own hue, soft on
+   the pale steps so tints stay quiet. */
 @supports (color: oklch(from red l c h)) {
   :root {
-    --olive-50: oklch(from var(--brand) 0.975 min(c, 0.01) h);
-    --olive-100: oklch(from var(--brand) 0.945 min(c, 0.02) h);
-    --olive-200: oklch(from var(--brand) 0.895 min(c, 0.034) h);
-    --olive-300: oklch(from var(--brand) 0.81 min(c, 0.055) h);
-    --olive-400: oklch(from var(--brand) 0.7 max(c, 0.085) h);
-    --olive-500: oklch(from var(--brand) 0.6 max(c, 0.095) h);
-    --olive-600: oklch(from var(--brand) 0.5 max(c, 0.09) h);
-    --olive-700: oklch(from var(--brand) 0.42 max(c, 0.078) h);
-    --olive-800: oklch(from var(--brand) 0.35 max(c, 0.066) h);
-    --olive-900: oklch(from var(--brand) 0.29 max(c, 0.052) h);
-    --olive-950: oklch(from var(--brand) 0.235 max(c, 0.042) h);
+    --highlight: oklch(from var(--leaf) max(l, 0.77) c h);
+    --olive-50: oklch(from var(--brand) 0.98 min(c, 0.008) h);
+    --olive-100: oklch(from var(--brand) 0.955 min(c, 0.018) h);
+    --olive-200: oklch(from var(--brand) 0.905 min(c, 0.03) h);
+    --olive-300: oklch(from var(--brand) 0.82 min(c, 0.06) h);
+    --olive-400: oklch(from var(--brand) 0.71 max(c, 0.09) h);
+    --olive-500: oklch(from var(--brand) 0.61 max(c, 0.1) h);
+    --olive-600: oklch(from var(--brand) 0.51 max(c, 0.1) h);
+    --olive-700: oklch(from var(--brand) 0.43 max(c, 0.08) h);
   }
 }
 
 @theme inline {
   --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand (tenant-overridable) and its scale. 950 carries the sidebar (the
-     30%), 600 the main actions (the 10%), 50 to 200 the tints. */
+  /* Brand (tenant-overridable) and its scale. 950 carries the menu, main
+     actions and selected states; 50 to 200 the tints. */
   --color-olive-50: var(--olive-50);
   --color-olive-100: var(--olive-100);
   --color-olive-200: var(--olive-200);
@@ -80,36 +84,43 @@
   --color-forest: var(--olive-900);
   /* Accent (tenant-overridable). */
   --color-leaf: var(--leaf);
+  --color-highlight: var(--highlight);
+  /* The second accent, sand, shares the mint's places: people and places
+     in sand, progress and "on" in mint. Not a status colour. */
+  --color-sand: #edd3a8;
+  --color-sand-soft: #f7ecd9;
+  --color-sand-ink: #5c3f12;
   --color-brass: #b08d45;
   --color-brass-soft: #ecdfc0;
   --color-brass-ink: #6f541c;
 
-  /* Neutrals (the 60%): cream page, warm white raised cards. */
-  --color-canvas: #ebe7dc;
-  --color-surface: #faf8f2;
-  /* Pressed-in areas, selected states, input fills: a shade under the page. */
-  --color-field: #e5e1d5;
-  --color-line: #d6d1c3;
-  --color-sage: #a6ad98;
-  --color-ink: #22241f;
-  --color-ink-muted: #4c5045;
-  /* Hints and placeholders; still 4.5:1 on the cream. */
-  --color-ink-faint: #64675c;
+  /* Neutrals: white cards on the page gradient, with pale tiles inside. */
+  --color-page: var(--page);
+  --color-canvas: #f0f5f2;
+  --color-surface: #ffffff;
+  /* Input fills and wells. */
+  --color-field: #eff5f2;
+  --color-line: #dfe6e2;
+  --color-sage: #aebab4;
+  --color-ink: #14181a;
+  --color-ink-muted: #4d585a;
+  /* Hints and placeholders; still 4.5:1 on the tiles. */
+  --color-ink-faint: #616c6e;
 
   /* Status colours: traffic colours, only for real status or alerts. */
-  --color-leaf-soft: #dcebd3;
-  --color-leaf-ink: #2f7a3c;
-  --color-sun: #d9a520;
-  --color-sun-soft: #f3e6bf;
-  --color-sun-ink: #7a5a10;
-  --color-ember: #e07b2e;
-  --color-ember-soft: #f5dcc4;
-  --color-ember-ink: #8f4512;
-  --color-clay: #c9412f;
-  --color-clay-soft: #f3d3cb;
-  --color-clay-ink: #9c2f21;
-  --color-sky: #2f6a8e;
-  --color-sky-soft: #dbe6ec;
+  --color-leaf-soft: #d6f2df;
+  --color-leaf-ink: #1b6b3a;
+  --color-sun: #f0b429;
+  --color-sun-soft: #fff0c2;
+  --color-sun-ink: #6f5200;
+  --color-ember: #e8772e;
+  --color-ember-soft: #ffe1cc;
+  --color-ember-ink: #8a3c06;
+  --color-clay: #d9483b;
+  --color-clay-soft: #fddcd7;
+  --color-clay-ink: #99291d;
+  --color-sky: #2a6a9c;
+  --color-sky-soft: #dcebf7;
   --color-soil: #7d6450;
   --color-soil-soft: #e9e1d6;
 
@@ -120,39 +131,83 @@
   --color-health-poor: var(--health-poor);
   --color-health-none: var(--health-none);
 
-  /* Neumorphism, for cards (raised) and inputs (pressed in): light from
-     the top left, olive-tinted shade to the bottom right. */
-  --shadow-soft: 4px 4px 10px var(--neu-lo), -4px -4px 10px var(--neu-hi);
-  --shadow-raised: 8px 8px 20px var(--neu-lo), -8px -8px 20px var(--neu-hi);
-  --shadow-inset: inset 2px 2px 5px var(--neu-lo), inset -2px -2px 5px var(--neu-hi);
-  --shadow-nav: 0 -6px 16px rgb(120 114 92 / 0.22);
-  /* Flat elements that only need to lift a little: buttons, chips. */
-  --shadow-lift: 0 1px 2px rgb(40 44 28 / 0.12), 0 3px 8px -2px rgb(40 44 28 / 0.12);
-  --shadow-button:
-    0 1px 2px rgb(30 34 20 / 0.2),
-    0 4px 12px -4px color-mix(in oklab, var(--brand) 60%, transparent);
-  /* Floating controls on a map or photo, where neumorphism would vanish. */
-  --shadow-float: 0 6px 18px rgb(20 22 14 / 0.3);
+  /* White cards: no outline, just a soft shadow below. */
+  --shadow-soft: 0 1px 2px rgb(20 24 26 / 0.04), 0 6px 20px -6px rgb(20 24 26 / 0.12);
+  --shadow-raised: 0 1px 2px rgb(20 24 26 / 0.04), 0 6px 20px -6px rgb(20 24 26 / 0.12);
+  --shadow-inset: inset 0 0 0 1px #dfe6e2;
+  --shadow-lift: 0 1px 2px rgb(20 24 26 / 0.04), 0 6px 20px -6px rgb(20 24 26 / 0.12);
+  --shadow-button: none;
+  /* Photo cards sit a little above the page. */
+  --shadow-photo: 0 1px 2px rgb(20 24 26 / 0.12), 0 10px 24px -8px rgb(20 24 26 / 0.35);
+  /* Only things that truly float: menus, and controls over a map or photo. */
+  --shadow-float: 0 6px 20px rgb(20 24 26 / 0.22);
 
-  --radius-card: 18px;
-  --radius-control: 12px;
+  --radius-card: var(--card-radius);
+  --radius-control: var(--control-radius);
+
+  /* Text and column widths in px, so the denser computer layout shrinks
+     neither. */
+  --container-xs: 320px;
+  --container-sm: 384px;
+  --container-md: 448px;
+  --container-2xl: 672px;
+  --container-3xl: 768px;
+  --container-4xl: 896px;
+  --container-5xl: 1024px;
+  --container-7xl: 1280px;
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-base: 15px;
 }
 
 html {
-  background: var(--color-canvas);
+  background: var(--page);
+}
+
+/* Computers get a denser layout: spacing, controls and icons are in rem, so
+   they shrink together. Text sizes are set in px above and stay readable.
+   Phones and tablets keep the full size for fingers, and the public
+   coming-soon page keeps its own scale. */
+@media (min-width: 64rem) {
+  html:not(:has([data-full-scale])) {
+    font-size: 81.25%;
+  }
+  :root {
+    --card-radius: 18px;
+    --control-radius: 10px;
+  }
+}
+
+/* The page gradient: mint from the lower left, sand from the top right. A
+   fixed layer, so it stays put and phones do not repaint it on scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--page-gradient), var(--page);
+}
+
+/* Full-width bars stuck to the top: the same slice of the page gradient, so
+   content scrolls under them without a visible edge at rest. */
+.page-bar {
+  background-color: var(--page);
+  background-image: var(--page-gradient);
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
 }
 
 body {
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 14px;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }
 
 /* Devanagari reads small at Latin sizes: one step up for Hindi. */
 html[lang="hi"] body {
-  font-size: 0.9375rem;
+  font-size: 15px;
 }
 
 /* Keep each map's own layers (its controls and the "use Ctrl + scroll"
@@ -160,6 +215,11 @@ html[lang="hi"] body {
    they never paint over the sticky top bar. */
 .maplibregl-map {
   isolation: isolate;
+}
+
+/* A row swiped sideways whose cut-off last item already shows there is more. */
+@utility scrollbar-none {
+  scrollbar-width: none;
 }
 
 /* Visible keyboard focus everywhere, in the brand colour. */

@@ -102,12 +102,13 @@ export function weakPatches(cells: readonly PixelCell[]): WeakPatches | null {
 export const DROP_ALERT = 0.08;
 const DROP_WINDOW_DAYS = 30;
 
-export type VigourDrop = { drop: number; latest: Observation; since: Observation };
+export type VigourPass = { observedAt: string; values: { ndvi: number | null } };
+export type VigourDrop<P extends VigourPass = Observation> = { drop: number; latest: P; since: P };
 
 // The newest clear pass against the clear pass before it; null unless NDVI
 // fell by at least DROP_ALERT within DROP_WINDOW_DAYS. `observations` is
 // newest first.
-export function vigourDrop(observations: readonly Observation[]): VigourDrop | null {
+export function vigourDrop<P extends VigourPass>(observations: readonly P[]): VigourDrop<P> | null {
   const clear = observations.filter((pass) => pass.values.ndvi !== null);
   const [latest, since] = clear;
   if (!latest || !since) {
@@ -116,6 +117,62 @@ export function vigourDrop(observations: readonly Observation[]): VigourDrop | n
   const days = (Date.parse(latest.observedAt) - Date.parse(since.observedAt)) / 86_400_000;
   const drop = (since.values.ndvi as number) - (latest.values.ndvi as number);
   return days <= DROP_WINDOW_DAYS && drop >= DROP_ALERT ? { drop, latest, since } : null;
+}
+
+// Why a field is on the crop watch list, most pressing first.
+const WATCH_ORDER = ["dropped", "stressed", "watch"] as const;
+export type WatchReason = (typeof WATCH_ORDER)[number];
+
+export type WatchedField<P extends VigourPass> = {
+  fieldId: string;
+  reason: WatchReason;
+  latest: P;
+  drop: VigourDrop<P> | null;
+};
+
+// Fields whose newest clear pass is worth a look: a sharp fall in vigour
+// first, then low readings, the lowest first within each group. Healthy
+// fields are left out. Each field's passes are newest first.
+export function cropWatch<P extends VigourPass>(
+  passesByField: ReadonlyMap<string, readonly P[]>
+): WatchedField<P>[] {
+  const watched: WatchedField<P>[] = [];
+  for (const [fieldId, passes] of passesByField) {
+    const latest = passes.find((pass) => pass.values.ndvi !== null);
+    if (!latest) {
+      continue;
+    }
+    const drop = vigourDrop(passes);
+    const status = healthStatus("ndvi", latest.values.ndvi as number);
+    if (drop || status !== "good") {
+      watched.push({
+        fieldId,
+        reason: drop ? "dropped" : (status as "watch" | "stressed"),
+        latest,
+        drop,
+      });
+    }
+  }
+  return watched.sort(
+    (a, b) =>
+      WATCH_ORDER.indexOf(a.reason) - WATCH_ORDER.indexOf(b.reason) ||
+      (a.latest.values.ndvi as number) - (b.latest.values.ndvi as number)
+  );
+}
+
+// Fields by how their newest reading looks. "look" is anything on the watch
+// list that is not stressed, so a healthy field that fell sharply is in it
+// and the counts always agree with the list.
+export type FieldCounts = { good: number; look: number; stressed: number };
+
+export function fieldCounts(
+  readCount: number,
+  watched: readonly WatchedField<VigourPass>[]
+): FieldCounts {
+  const stressed = watched.filter(
+    (entry) => healthStatus("ndvi", entry.latest.values.ndvi as number) === "stressed"
+  ).length;
+  return { good: readCount - watched.length, look: watched.length - stressed, stressed };
 }
 
 // Where the crop is in its season, from the sowing date and the NDVI trend:

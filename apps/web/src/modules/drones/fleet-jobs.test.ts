@@ -21,6 +21,7 @@ function job(
     plannedAcres: 2,
     actualAcres: null,
     pilotUserId: "pilot-1",
+    droneId: "drone-1",
     droneUid: "UA-DEMO-01",
     ...acres,
   };

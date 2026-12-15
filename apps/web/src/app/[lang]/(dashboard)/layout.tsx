@@ -31,7 +31,6 @@ async function Shell() {
       items={membership ? navItemsForRole(membership.role) : []}
       userName={profile.data?.full_name || context.user.email || ""}
       roleLabel={membership ? t.shell.roles[membership.role] : ""}
-      organizationName={membership?.organization.name ?? ""}
       locale={locale}
       t={t}
     />
@@ -40,12 +39,12 @@ async function Shell() {
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="min-h-dvh">
       {/* Brand-neutral placeholder: the same height as the top bar, no logo. */}
       <Suspense fallback={<div className="h-16 lg:hidden" />}>
         <Shell />
       </Suspense>
-      <div className="pb-24 lg:pb-10 lg:pl-60">{children}</div>
+      <div className="pb-28 lg:pb-8 lg:pl-[88px]">{children}</div>
     </div>
   );
 }

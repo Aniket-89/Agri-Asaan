@@ -21,10 +21,13 @@ type Texts = Dictionary["weather"];
 // Open-Meteo cannot be reached.
 export function WeatherPanel({
   forecast,
+  showNow,
   locale,
   t,
 }: {
   forecast: Forecast | null;
+  // Off when the page shows the current weather elsewhere.
+  showNow: boolean;
   locale: Locale;
   t: Texts;
 }) {
@@ -81,7 +84,7 @@ export function WeatherPanel({
       title={t.heading}
       icon={icon}
       action={
-        now.temperatureC !== null ? (
+        showNow && now.temperatureC !== null ? (
           <span className="text-lg font-semibold text-brand tabular-nums">
             {format(t.temperature, { value: whole.format(now.temperatureC) })}
           </span>
@@ -89,37 +92,39 @@ export function WeatherPanel({
       }
     >
       <div className="@container space-y-4">
-        <section aria-label={t.now} className="space-y-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold text-ink">{t.now}</h3>
-            {todayRange && todayRange.tempMinC !== null && todayRange.tempMaxC !== null ? (
-              <p className="text-sm text-ink-muted">
-                {format(t.tempRange, {
-                  min: whole.format(todayRange.tempMinC),
-                  max: whole.format(todayRange.tempMaxC),
-                })}
-              </p>
-            ) : null}
-          </div>
-          <dl className="grid grid-cols-2 gap-2 @sm:grid-cols-4">
-            <Stat icon={<WindIcon weight="bold" />} label={t.wind} value={windNow} />
-            <Stat
-              icon={<WindIcon weight="bold" />}
-              label={t.gusts}
-              value={show(now.gustKmh, t.kmh)}
-            />
-            <Stat
-              icon={<CloudIcon weight="bold" />}
-              label={t.cloud}
-              value={show(now.cloudPct, t.pct)}
-            />
-            <Stat
-              icon={<CloudRainIcon weight="bold" />}
-              label={t.rainChance}
-              value={show(now.rainChancePct, t.pct)}
-            />
-          </dl>
-        </section>
+        {showNow ? (
+          <section aria-label={t.now} className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">{t.now}</h3>
+              {todayRange && todayRange.tempMinC !== null && todayRange.tempMaxC !== null ? (
+                <p className="text-sm text-ink-muted">
+                  {format(t.tempRange, {
+                    min: whole.format(todayRange.tempMinC),
+                    max: whole.format(todayRange.tempMaxC),
+                  })}
+                </p>
+              ) : null}
+            </div>
+            <dl className="grid grid-cols-2 gap-2 @sm:grid-cols-4">
+              <Stat icon={<WindIcon weight="bold" />} label={t.wind} value={windNow} />
+              <Stat
+                icon={<WindIcon weight="bold" />}
+                label={t.gusts}
+                value={show(now.gustKmh, t.kmh)}
+              />
+              <Stat
+                icon={<CloudIcon weight="bold" />}
+                label={t.cloud}
+                value={show(now.cloudPct, t.pct)}
+              />
+              <Stat
+                icon={<CloudRainIcon weight="bold" />}
+                label={t.rainChance}
+                value={show(now.rainChancePct, t.pct)}
+              />
+            </dl>
+          </section>
+        ) : null}
 
         {notes.length > 0 ? (
           <ul className="space-y-2">
@@ -135,126 +140,137 @@ export function WeatherPanel({
           </ul>
         ) : null}
 
-        {nextHours.length > 0 ? (
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-ink">{t.nextHours}</h3>
-            {/* Scrolls sideways inside itself on small screens. */}
-            <div
-              className="overflow-x-auto rounded-control bg-field"
-              tabIndex={0}
-              role="region"
-              aria-label={t.nextHours}
-            >
-              <table className="w-full min-w-max text-sm tabular-nums">
-                <thead>
-                  <tr className="text-ink-muted">
-                    <th
-                      scope="row"
-                      className="sticky left-0 bg-field px-3 py-2 text-left font-semibold"
-                    >
-                      <span className="sr-only">{t.nextHours}</span>
-                    </th>
-                    {nextHours.map((hour) => (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @4xl:grid-cols-2 @4xl:gap-10">
+          {nextHours.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-ink">{t.nextHours}</h3>
+              {/* Scrolls sideways inside itself on small screens. */}
+              <div
+                className="overflow-x-auto rounded-control bg-field [scrollbar-width:thin]"
+                tabIndex={0}
+                role="region"
+                aria-label={t.nextHours}
+              >
+                <table className="w-full min-w-max text-[13px] tabular-nums">
+                  <thead>
+                    <tr className="text-ink-muted">
                       <th
-                        key={hour.time}
-                        scope="col"
-                        className="px-2 py-2 text-center font-semibold"
+                        scope="row"
+                        className="sticky left-0 bg-field px-3 py-2 text-left font-semibold"
                       >
-                        {hourLabel(hour.time)}
+                        <span className="sr-only">{t.nextHours}</span>
                       </th>
-                    ))}
+                      {nextHours.map((hour) => (
+                        <th
+                          key={hour.time}
+                          scope="col"
+                          className="px-1.5 py-2 text-center font-semibold whitespace-nowrap @4xl:px-0.5"
+                        >
+                          {hourLabel(hour.time)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="text-ink">
+                    <HourRow
+                      label={t.wind}
+                      values={nextHours.map((hour) => hour.windKmh)}
+                      numbers={whole}
+                    />
+                    <HourRow
+                      label={t.gusts}
+                      values={nextHours.map((hour) => hour.gustKmh)}
+                      numbers={whole}
+                    />
+                    <HourRow
+                      label={t.cloud}
+                      values={nextHours.map((hour) => hour.cloudPct)}
+                      numbers={whole}
+                      suffix="%"
+                    />
+                    <HourRow
+                      label={t.rainChance}
+                      values={nextHours.map((hour) => hour.rainChancePct)}
+                      numbers={whole}
+                      suffix="%"
+                    />
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-ink-muted">{t.hoursNote}</p>
+              {days.length > 0 ? (
+                <div className="hidden pt-4 @4xl:block">
+                  <WindChart days={days} shortLabel={shortDayLabel} t={t} />
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {days.length > 0 ? (
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-ink">{t.week}</h3>
+              <table className="w-full text-sm tabular-nums">
+                <thead>
+                  <tr className="text-left text-ink-muted">
+                    <th scope="col" className="py-1.5 pr-2 font-semibold">
+                      {t.day}
+                    </th>
+                    <th scope="col" className="px-2 py-1.5 font-semibold">
+                      {t.windGusts}
+                    </th>
+                    <th scope="col" className="px-2 py-1.5 font-semibold">
+                      {t.cloud}
+                    </th>
+                    <th scope="col" className="py-1.5 pl-2 font-semibold">
+                      {t.rain}
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="text-ink">
-                  <HourRow
-                    label={t.wind}
-                    values={nextHours.map((hour) => hour.windKmh)}
-                    numbers={whole}
-                  />
-                  <HourRow
-                    label={t.gusts}
-                    values={nextHours.map((hour) => hour.gustKmh)}
-                    numbers={whole}
-                  />
-                  <HourRow
-                    label={t.cloud}
-                    values={nextHours.map((hour) => hour.cloudPct)}
-                    numbers={whole}
-                    suffix="%"
-                  />
-                  <HourRow
-                    label={t.rainChance}
-                    values={nextHours.map((hour) => hour.rainChancePct)}
-                    numbers={whole}
-                    suffix="%"
-                  />
+                <tbody className="divide-y divide-field text-ink">
+                  {days.map((day) => (
+                    <tr key={day.date}>
+                      <th
+                        scope="row"
+                        className="py-2 pr-2 text-left font-semibold whitespace-nowrap"
+                      >
+                        {dayLabel(day.date)}
+                      </th>
+                      <td className="px-2 py-2 whitespace-nowrap">
+                        {format(t.windGustsValue, {
+                          wind: day.windMaxKmh === null ? "–" : whole.format(day.windMaxKmh),
+                          gusts: show(day.gustMaxKmh, t.kmh),
+                        })}
+                      </td>
+                      <td className="px-2 py-2">{show(day.cloudMeanPct, t.pct)}</td>
+                      <td className="py-2 pl-2">
+                        {show(day.rainChanceMaxPct, t.pct)}
+                        {/* The amount only when some rain is expected. */}
+                        {day.rainMm ? (
+                          <span className="ml-1.5 text-xs text-ink-muted">
+                            {show(day.rainMm, t.mm, tenth)}
+                          </span>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-            </div>
-            <p className="text-xs text-ink-muted">{t.hoursNote}</p>
-          </section>
-        ) : null}
-
-        {days.length > 0 ? (
-          <section className="space-y-3">
-            <h3 className="text-sm font-semibold text-ink">{t.week}</h3>
-            <table className="w-full text-sm tabular-nums">
-              <thead>
-                <tr className="text-left text-ink-muted">
-                  <th scope="col" className="py-1.5 pr-2 font-semibold">
-                    {t.day}
-                  </th>
-                  <th scope="col" className="px-2 py-1.5 font-semibold">
-                    {t.windGusts}
-                  </th>
-                  <th scope="col" className="px-2 py-1.5 font-semibold">
-                    {t.cloud}
-                  </th>
-                  <th scope="col" className="py-1.5 pl-2 font-semibold">
-                    {t.rain}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-field text-ink">
-                {days.map((day) => (
-                  <tr key={day.date}>
-                    <th scope="row" className="py-2 pr-2 text-left font-semibold whitespace-nowrap">
-                      {dayLabel(day.date)}
-                    </th>
-                    <td className="px-2 py-2 whitespace-nowrap">
-                      {format(t.windGustsValue, {
-                        wind: day.windMaxKmh === null ? "–" : whole.format(day.windMaxKmh),
-                        gusts: show(day.gustMaxKmh, t.kmh),
-                      })}
-                    </td>
-                    <td className="px-2 py-2">{show(day.cloudMeanPct, t.pct)}</td>
-                    <td className="py-2 pl-2">
-                      {show(day.rainChanceMaxPct, t.pct)}
-                      {/* The amount only when some rain is expected. */}
-                      {day.rainMm ? (
-                        <span className="ml-1.5 text-xs text-ink-muted">
-                          {show(day.rainMm, t.mm, tenth)}
-                        </span>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {/* Repeats the table's wind column, so it is folded. */}
-            <details className="group">
-              <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-olive-700 [&::-webkit-details-marker]:hidden">
-                {t.weekMore}
-                <CaretDownIcon
-                  weight="bold"
-                  className="size-3.5 transition group-open:rotate-180"
-                  aria-hidden
-                />
-              </summary>
-              <WindChart days={days} shortLabel={shortDayLabel} t={t} />
-            </details>
-          </section>
-        ) : null}
+              {/* Repeats the table's wind column, so it is folded here; wide cards
+                show it under the hours instead. */}
+              <details className="group @4xl:hidden">
+                <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-olive-700 [&::-webkit-details-marker]:hidden">
+                  {t.weekMore}
+                  <CaretDownIcon
+                    weight="bold"
+                    className="size-3.5 transition group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <WindChart days={days} shortLabel={shortDayLabel} t={t} />
+              </details>
+            </section>
+          ) : null}
+        </div>
 
         <p className="text-xs text-ink-muted">{t.area}</p>
       </div>
@@ -308,7 +324,7 @@ function HourRow({
         {label}
       </th>
       {values.map((value, index) => (
-        <td key={index} className="px-2 py-1.5 text-center">
+        <td key={index} className="px-1.5 py-1.5 text-center @4xl:px-0.5">
           {value === null ? "–" : `${numbers.format(value)}${suffix}`}
         </td>
       ))}
@@ -338,7 +354,7 @@ function WindChart({
       <figcaption className="text-xs font-semibold text-ink-muted">{t.windTrend}</figcaption>
       <svg
         viewBox={`0 0 ${width} ${height + 18}`}
-        className="h-auto w-full max-w-md"
+        className="h-auto w-full max-w-[360px]"
         role="img"
         aria-label={t.windChart}
       >

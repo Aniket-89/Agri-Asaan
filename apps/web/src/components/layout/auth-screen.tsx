@@ -25,7 +25,7 @@ async function AuthBrand() {
 export async function AuthScreen({ children }: { children: ReactNode }) {
   const { locale, t } = await getDictionary();
   return (
-    <div className="min-h-dvh bg-canvas px-4 pb-12">
+    <div className="min-h-dvh px-4 pb-12">
       <header className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-3">
         {/* Brand-neutral fallback so a white-label domain never flashes another brand. */}
         <Suspense fallback={<span aria-hidden="true" className="size-8" />}>

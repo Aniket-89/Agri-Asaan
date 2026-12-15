@@ -11,6 +11,7 @@ export {
   getFleetScope,
   listDrones,
   loadFleetJobs,
+  loadUpcomingFleetJobs,
   setDroneStatus,
   type DroneDetail,
   type DroneItem,

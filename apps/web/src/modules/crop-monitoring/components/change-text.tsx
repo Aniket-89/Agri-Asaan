@@ -6,13 +6,22 @@ export function ChangeText({
   change,
   formatValue,
   small = false,
+  onDark = false,
 }: {
   change: number;
   formatValue: (value: number) => string;
   small?: boolean;
+  // On a black card, where the arrow and sign carry the meaning.
+  onDark?: boolean;
 }) {
   const rounded = Math.round(change * 100) / 100;
-  const tone = rounded > 0 ? "text-leaf-ink" : rounded < 0 ? "text-clay" : "text-ink-muted";
+  const tone = onDark
+    ? "text-white"
+    : rounded > 0
+      ? "text-leaf-ink"
+      : rounded < 0
+        ? "text-clay"
+        : "text-ink-muted";
   const Icon = rounded < 0 ? ArrowDownRightIcon : ArrowUpRightIcon;
   return (
     <span

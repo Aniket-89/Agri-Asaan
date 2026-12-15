@@ -43,9 +43,9 @@ async function PlatformBar() {
 
 export default function PlatformLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="min-h-dvh">
       <BrandTokens branding={PLATFORM_DEFAULT_BRANDING} />
-      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur">
+      <header className="sticky top-0 z-30 page-bar">
         <div className="mx-auto max-w-5xl px-4 pt-3 pb-3 sm:px-6">
           <Suspense fallback={<div className="h-[104px]" />}>
             <PlatformBar />

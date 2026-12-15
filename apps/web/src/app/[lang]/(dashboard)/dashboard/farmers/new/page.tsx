@@ -8,7 +8,6 @@ import { MapPinAreaIcon, UserPlusIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { StatusBanner } from "@/components/shared/status-banner";
 import {
-  BackLink,
   Button,
   controlClass,
   EmptyState,
@@ -16,6 +15,7 @@ import {
   Page,
   PageHeader,
   PageSkeleton,
+  Panel,
 } from "@/components/ui";
 import { format, withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n/dictionary";
@@ -73,68 +73,79 @@ async function RegistrationForm({
       {search.error ? <StatusBanner kind="error" text={f.errors[search.error]} /> : null}
       <form
         action={registerFarmerAction}
-        className="space-y-4 rounded-card bg-surface p-4 shadow-soft sm:p-5"
+        className="grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"
       >
         {/* Fresh id per rendered form: resubmitting the same form cannot create a duplicate. */}
         <input type="hidden" name="id" value={crypto.randomUUID()} />
-        <Field label={f.fullName}>
-          <input
-            name="fullName"
-            required
-            maxLength={120}
-            autoComplete="off"
-            className={controlClass}
-          />
-        </Field>
-        <Field label={f.phone} hint={<span id="phone-hint">{f.phoneHint}</span>}>
-          <input
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            required
-            autoComplete="off"
-            aria-describedby="phone-hint"
-            className={controlClass}
-          />
-        </Field>
-        <Field label={f.village}>
-          <select
-            name="villageId"
-            required
-            defaultValue={villages.length === 1 ? villages[0].id : ""}
-            className={controlClass}
-          >
-            <option value="" disabled>
-              {f.chooseVillage}
-            </option>
-            {villages.map((village) => (
-              <option key={village.id} value={village.id}>
-                {village.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <FarmerAddressFields places={places} t={t.register} />
-        <fieldset className="rounded-control bg-field p-4">
-          <legend className="sr-only">{f.consentHeading}</legend>
-          <p aria-hidden="true" className="mb-2 text-sm font-semibold text-ink">
-            {f.consentHeading}
-          </p>
-          <label className="flex min-h-11 items-start gap-3">
-            <input
-              name="consent"
-              type="checkbox"
-              required
-              className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
-            />
-            <span className="text-sm text-ink-muted">
-              {format(f.consent, { brand: branding.name })}
-            </span>
-          </label>
-        </fieldset>
-        <Button block icon={<UserPlusIcon className="size-5" aria-hidden />}>
-          {f.submitRegistration}
-        </Button>
+        <div className="space-y-5">
+          <Panel id="register-farmer" title={f.farmerHeading}>
+            <div className="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+              <Field label={f.fullName}>
+                <input
+                  name="fullName"
+                  required
+                  maxLength={120}
+                  autoComplete="off"
+                  className={controlClass}
+                />
+              </Field>
+              <Field label={f.phone} hint={<span id="phone-hint">{f.phoneHint}</span>}>
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  required
+                  autoComplete="off"
+                  // Spaces, dashes and +91 are tidied up on the server.
+                  pattern="\+?[0-9\s\-]{10,17}"
+                  title={f.phoneHint}
+                  aria-describedby="phone-hint"
+                  className={controlClass}
+                />
+              </Field>
+              <Field label={f.village} hint={f.villageHint} className="sm:col-span-2">
+                <select
+                  name="villageId"
+                  required
+                  defaultValue={villages.length === 1 ? villages[0].id : ""}
+                  className={controlClass}
+                >
+                  <option value="" disabled>
+                    {f.chooseVillage}
+                  </option>
+                  {villages.map((village) => (
+                    <option key={village.id} value={village.id}>
+                      {village.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </Panel>
+          <Panel id="register-address" title={f.address}>
+            <div className="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+              <FarmerAddressFields places={places} t={{ ...t.register, ...f.addressFields }} />
+            </div>
+          </Panel>
+        </div>
+        <Panel id="register-consent" title={f.consentHeading} className="lg:sticky lg:top-5">
+          <div className="space-y-5">
+            <label className="flex cursor-pointer items-start gap-3 rounded-[14px] bg-field p-4 transition hover:bg-olive-100 has-checked:bg-leaf-soft has-checked:ring-2 has-checked:ring-brand">
+              <input
+                name="consent"
+                type="checkbox"
+                required
+                className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
+              />
+              <span className="text-sm text-ink">
+                {format(f.consent, { brand: branding.name })}
+              </span>
+            </label>
+            <Button block icon={<UserPlusIcon className="size-5" aria-hidden />}>
+              {f.submitRegistration}
+            </Button>
+          </div>
+        </Panel>
       </form>
     </>
   );
@@ -146,13 +157,12 @@ export default async function RegisterFarmerPage({
   const { locale, t } = await getDictionary();
 
   return (
-    <Page width="narrow">
-      <div className="space-y-2">
-        <BackLink href={withLocale(locale, "/dashboard/farmers")}>
-          {t.farmers.backToFarmers}
-        </BackLink>
-        <PageHeader title={t.farmers.registerTitle} />
-      </div>
+    <Page width="wide">
+      <PageHeader
+        large
+        back={{ href: withLocale(locale, "/dashboard/farmers"), label: t.farmers.backToFarmers }}
+        title={t.farmers.registerTitle}
+      />
       <Suspense fallback={<PageSkeleton />}>
         <RegistrationForm searchParams={searchParams} t={t} locale={locale} />
       </Suspense>

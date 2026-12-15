@@ -6,7 +6,12 @@ import { formatSlotLabel } from "@/modules/bookings";
 import type { ActiveMembershipContext } from "@/modules/organizations";
 import type { DroneInput, DroneStatus, DroneStatusInput } from "./drone.schema";
 import { canManageFleetItem, canViewFleet } from "./fleet.permissions";
-import { summarizeFleetJobs, type FleetJob, type FleetJobSummary } from "./fleet-jobs";
+import {
+  summarizeFleetJobs,
+  UPCOMING_JOB_STATUSES,
+  type FleetJob,
+  type FleetJobSummary,
+} from "./fleet-jobs";
 import * as repository from "./fleet.repository";
 
 export type FleetRegion = { id: string; name: string };
@@ -110,6 +115,53 @@ export async function setDroneStatus(
   return count ? { ok: true } : { ok: false, error: "forbidden" };
 }
 
+type FleetJobRow = NonNullable<
+  Awaited<ReturnType<typeof repository.listFleetJobs>>["data"]
+>[number];
+
+function toFleetJob({ pilot_user_id, drone_id, drone, booking }: FleetJobRow, locale: Locale) {
+  return {
+    bookingId: booking.id,
+    status: booking.status,
+    preferredDate: booking.preferred_date,
+    slotLabel: booking.slot ? formatSlotLabel(booking.slot, locale) : null,
+    farmerName: booking.farmer?.full_name ?? null,
+    place: booking.village?.name ?? booking.farmer?.locality ?? null,
+    plannedAcres: booking.total_acres,
+    actualAcres: booking.actual_total_acres,
+    pilotUserId: pilot_user_id,
+    droneId: drone_id,
+    droneUid: drone?.uid ?? null,
+  } satisfies FleetJob;
+}
+
+// Jobs still to be flown, soonest first, by drone and by pilot.
+export async function loadUpcomingFleetJobs(
+  context: ActiveMembershipContext,
+  locale: Locale
+): Promise<{ byDrone: Map<string, FleetJob[]>; byPilot: Map<string, FleetJob[]> }> {
+  const rows = unwrap(
+    await repository.listUpcomingFleetJobs(
+      context.supabase,
+      context.organizationId,
+      UPCOMING_JOB_STATUSES
+    ),
+    "jobs"
+  );
+  const jobs = rows
+    .map((row) => toFleetJob(row, locale))
+    .sort((a, b) => a.preferredDate.localeCompare(b.preferredDate));
+  const byDrone = new Map<string, FleetJob[]>();
+  const byPilot = new Map<string, FleetJob[]>();
+  for (const job of jobs) {
+    if (job.droneId) {
+      byDrone.set(job.droneId, [...(byDrone.get(job.droneId) ?? []), job]);
+    }
+    byPilot.set(job.pilotUserId, [...(byPilot.get(job.pilotUserId) ?? []), job]);
+  }
+  return { byDrone, byPilot };
+}
+
 // The current jobs of one pilot or drone that the caller may see, plus the
 // names of the pilots on them.
 export async function loadFleetJobs(
@@ -121,18 +173,7 @@ export async function loadFleetJobs(
     await repository.listFleetJobs(context.supabase, context.organizationId, filter),
     "jobs"
   );
-  const jobs: FleetJob[] = rows.map(({ pilot_user_id, drone, booking }) => ({
-    bookingId: booking.id,
-    status: booking.status,
-    preferredDate: booking.preferred_date,
-    slotLabel: booking.slot ? formatSlotLabel(booking.slot, locale) : null,
-    farmerName: booking.farmer?.full_name ?? null,
-    place: booking.village?.name ?? booking.farmer?.locality ?? null,
-    plannedAcres: booking.total_acres,
-    actualAcres: booking.actual_total_acres,
-    pilotUserId: pilot_user_id,
-    droneUid: drone?.uid ?? null,
-  }));
+  const jobs = rows.map((row) => toFleetJob(row, locale));
   const pilotIds = [...new Set(jobs.map((job) => job.pilotUserId))];
   const people = pilotIds.length
     ? unwrap(await repository.listPeople(context.supabase, pilotIds), "pilot names")

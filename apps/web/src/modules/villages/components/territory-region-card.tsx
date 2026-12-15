@@ -1,21 +1,13 @@
 import {
-  CurrencyInrIcon,
-  MapTrifoldIcon,
+  CaretDownIcon,
   HouseLineIcon,
-  MapPinAreaIcon,
-  ShieldCheckIcon,
+  PlusIcon,
   UserIcon,
   XIcon,
 } from "@phosphor-icons/react/dist/ssr";
+import type { ReactNode } from "react";
 
-import {
-  Badge,
-  Button,
-  controlClass,
-  controlOnTintClass,
-  Disclosure,
-  Field,
-} from "@/components/ui";
+import { Badge, Button, controlClass, controlOnTintClass, Field } from "@/components/ui";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Places } from "@/modules/places";
 import { PlacePicker } from "@/modules/places/components/place-picker";
@@ -45,6 +37,12 @@ type Props = {
   t: Dictionary["territory"];
 };
 
+function Hidden({ values }: { values: Record<string, string> }) {
+  return Object.entries(values).map(([name, value]) => (
+    <input key={name} type="hidden" name={name} value={value} />
+  ));
+}
+
 function AssignForm({
   action,
   hidden,
@@ -65,9 +63,7 @@ function AssignForm({
   }
   return (
     <form action={action} className="flex gap-2">
-      {Object.entries(hidden).map(([name, value]) => (
-        <input key={name} type="hidden" name={name} value={value} />
-      ))}
+      <Hidden values={hidden} />
       <select
         name="userId"
         required
@@ -91,70 +87,43 @@ function AssignForm({
   );
 }
 
-// A person chip with an optional remove button.
-function Person({
-  name,
-  remove,
-  removeLabel,
-}: {
-  name: string;
-  remove?: { action: FormAction; hidden: Record<string, string> };
-  removeLabel: string;
-}) {
-  return (
-    <li className="flex min-h-11 items-center gap-2 rounded-full bg-surface py-1 pr-1 pl-1.5 shadow-soft">
-      <span
-        aria-hidden="true"
-        className="flex size-8 items-center justify-center rounded-full bg-sky-soft text-sky"
-      >
-        <UserIcon className="size-4" />
-      </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{name}</span>
-      {remove ? (
-        <form action={remove.action}>
-          {Object.entries(remove.hidden).map(([key, value]) => (
-            <input key={key} type="hidden" name={key} value={value} />
-          ))}
-          <Button
-            variant="quiet"
-            size="sm"
-            aria-label={`${removeLabel}: ${name}`}
-            title={removeLabel}
-            className="size-9 px-0 text-ink-muted hover:bg-clay-soft hover:text-clay"
-            icon={<XIcon weight="bold" className="size-4" aria-hidden />}
-          />
-        </form>
-      ) : null}
-    </li>
-  );
-}
-
-// A covered district or tehsil, with a remove button for organization admins.
-function CoverageChip({
+// A person or a place as a chip, with a remove button for those who may.
+function Chip({
   label,
+  person = false,
   remove,
   removeLabel,
 }: {
   label: string;
+  person?: boolean;
   remove?: { action: FormAction; hidden: Record<string, string> };
   removeLabel: string;
 }) {
   return (
-    <li className="flex min-h-10 items-center gap-1 rounded-full bg-canvas py-1 pr-1 pl-3 text-sm font-semibold text-ink">
-      {label}
+    <li
+      className={`flex min-h-10 items-center gap-2 rounded-full py-1 pr-1 text-[13px] font-semibold text-ink ${
+        person ? "bg-surface pl-1 shadow-soft" : "bg-field pl-3.5"
+      }`}
+    >
+      {person ? (
+        <span
+          aria-hidden
+          className="flex size-8 items-center justify-center rounded-full bg-sand text-sand-ink"
+        >
+          <UserIcon className="size-4" />
+        </span>
+      ) : null}
+      <span className="min-w-0 truncate">{label}</span>
       {remove ? (
         <form action={remove.action}>
-          {Object.entries(remove.hidden).map(([key, value]) => (
-            <input key={key} type="hidden" name={key} value={value} />
-          ))}
-          <Button
-            variant="quiet"
-            size="sm"
+          <Hidden values={remove.hidden} />
+          <button
             aria-label={`${removeLabel}: ${label}`}
             title={removeLabel}
-            className="size-8 px-0 text-ink-muted hover:bg-clay-soft hover:text-clay"
-            icon={<XIcon weight="bold" className="size-4" aria-hidden />}
-          />
+            className="flex size-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-clay-soft hover:text-clay"
+          >
+            <XIcon weight="bold" className="size-3.5" aria-hidden />
+          </button>
         </form>
       ) : (
         <span className="pr-2" />
@@ -163,237 +132,132 @@ function CoverageChip({
   );
 }
 
+// A titled block on the region's side column.
+function Side({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2.5 py-4 first:pt-0 last:pb-0">
+      <h4 className="text-[13px] font-semibold text-ink-muted">{title}</h4>
+      {children}
+    </div>
+  );
+}
+
+// Folded under one line until needed.
+function Fold({
+  summary,
+  open = false,
+  children,
+}: {
+  summary: string;
+  open?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details className="group rounded-[14px] bg-field" open={open}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-2">
+          <PlusIcon weight="bold" className="size-4" aria-hidden />
+          {summary}
+        </span>
+        <CaretDownIcon
+          className="size-4 text-ink-faint transition group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="space-y-3 px-4 pb-4">{children}</div>
+    </details>
+  );
+}
+
+// One region: its villages and their mitras on the left; who runs it, what
+// it charges and which places it covers on the right.
 export function TerritoryRegionCard({ region, overview, places, actions, t }: Props) {
   const assignedAdminIds = new Set(region.regionalAdmins.map((admin) => admin.id));
+  const mitraCount = new Set(region.villages.flatMap((v) => v.mitras.map((m) => m.id))).size;
+  const rate =
+    region.ratePerAcre !== null
+      ? format(t.ratePerAcre, {
+          rate: new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2,
+          }).format(region.ratePerAcre),
+        })
+      : t.noRateSet;
 
   return (
     <section
-      className="space-y-5 rounded-card bg-surface p-4 shadow-soft sm:p-6"
+      className="rounded-card bg-surface p-4 shadow-raised sm:p-6"
       aria-labelledby={`region-${region.id}`}
     >
-      <header className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand"
-        >
-          <MapPinAreaIcon className="size-7" />
-        </span>
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
         <div className="min-w-0">
           <h2
             id={`region-${region.id}`}
-            className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink"
+            className="flex flex-wrap items-center gap-2 text-[22px] leading-tight tracking-[-0.02em] text-ink"
           >
             {region.name}
             {region.isActive ? null : <Badge tone="neutral">{t.inactive}</Badge>}
           </h2>
-          {region.canManage ? null : <p className="text-sm text-ink-muted">{t.readOnly}</p>}
+          {region.canManage ? null : (
+            <p className="mt-0.5 text-[13px] text-ink-muted">{t.readOnly}</p>
+          )}
         </div>
+        <p className="text-[13px] text-ink-muted tabular-nums">
+          {[
+            region.villages.length === 1
+              ? t.oneVillage
+              : format(t.villageCount, { count: region.villages.length }),
+            mitraCount === 1 ? t.oneMitra : format(t.mitraCount, { count: mitraCount }),
+            region.ratePerAcre !== null ? rate : null,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        </p>
       </header>
 
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <ShieldCheckIcon className="size-5 text-brand" aria-hidden />
-          {t.regionalAdmins}
-        </h3>
-        {region.regionalAdmins.length === 0 ? (
-          <p className="text-sm text-ink-muted">{t.noRegionalAdmins}</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {region.regionalAdmins.map((admin) => (
-              <Person
-                key={admin.id}
-                name={admin.name}
-                removeLabel={t.remove}
-                remove={
-                  overview.canManageRegions
-                    ? {
-                        action: actions.removeRegionalAdmin,
-                        hidden: { regionId: region.id, userId: admin.id },
-                      }
-                    : undefined
-                }
-              />
-            ))}
-          </ul>
-        )}
-        {overview.canManageRegions ? (
-          <AssignForm
-            action={actions.assignRegionalAdmin}
-            hidden={{ regionId: region.id }}
-            candidates={overview.regionalAdminCandidates.filter((c) => !assignedAdminIds.has(c.id))}
-            placeholder={t.chooseRegionalAdmin}
-            submit={t.assign}
-          />
-        ) : null}
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <CurrencyInrIcon className="size-5 text-brand" aria-hidden />
-          {t.rate}
-        </h3>
-        <p className="text-sm text-ink-muted">
-          {region.ratePerAcre !== null
-            ? format(t.ratePerAcre, {
-                rate: new Intl.NumberFormat("en-IN", {
-                  style: "currency",
-                  currency: "INR",
-                  maximumFractionDigits: 2,
-                }).format(region.ratePerAcre),
-              })
-            : t.noRateSet}
-        </p>
-        {overview.canManageRegions ? (
-          <form action={actions.setRate} className="flex gap-2">
-            <input type="hidden" name="regionId" value={region.id} />
-            <label className="min-w-0 flex-1">
-              <span className="sr-only">{t.rateLabel}</span>
-              <input
-                name="ratePerAcre"
-                type="number"
-                inputMode="decimal"
-                min="1"
-                max="100000"
-                step="0.01"
-                defaultValue={region.ratePerAcre ?? ""}
-                placeholder={t.rateLabel}
-                className={controlClass}
-              />
-            </label>
-            <Button variant="secondary" className="shrink-0">
-              {t.saveRate}
-            </Button>
-          </form>
-        ) : null}
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <MapTrifoldIcon className="size-5 text-brand" aria-hidden />
-          {t.coverage}
-        </h3>
-        <p className="text-sm text-ink-muted">
-          {region.districts.length === 0 && region.tehsils.length === 0
-            ? t.noCoverage
-            : t.coverageHint}
-        </p>
-        {region.districts.length + region.tehsils.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">
-            {region.districts.map((district) => (
-              <CoverageChip
-                key={`d${district.code}`}
-                label={format(t.districtChip, { name: district.name, state: district.stateName })}
-                remove={
-                  overview.canManageRegions
-                    ? {
-                        action: actions.removeDistrict,
-                        hidden: { regionId: region.id, districtCode: String(district.code) },
-                      }
-                    : undefined
-                }
-                removeLabel={t.remove}
-              />
-            ))}
-            {region.tehsils.map((tehsil) => (
-              <CoverageChip
-                key={`t${tehsil.code}`}
-                label={format(t.tehsilChip, { name: tehsil.name, district: tehsil.districtName })}
-                remove={
-                  overview.canManageRegions
-                    ? {
-                        action: actions.removeTehsil,
-                        hidden: { regionId: region.id, subdistrictCode: String(tehsil.code) },
-                      }
-                    : undefined
-                }
-                removeLabel={t.remove}
-              />
-            ))}
-          </ul>
-        ) : null}
-        {overview.canManageRegions && places ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <form action={actions.addDistrict} className="space-y-2 rounded-xl bg-canvas p-3">
-              <input type="hidden" name="regionId" value={region.id} />
-              {/* Remounts after each change so the picker starts empty again. */}
-              <PlacePicker
-                key={region.districts.map((district) => district.code).join(",")}
-                districts={places.districts}
-                level="district"
-                className={controlOnTintClass}
-                labels={{
-                  state: t.state,
-                  chooseState: t.chooseState,
-                  district: t.district,
-                  chooseDistrict: t.chooseDistrict,
-                }}
-              />
-              <Button variant="secondary" block>
-                {t.addDistrict}
-              </Button>
-            </form>
-            <form action={actions.addTehsil} className="space-y-2 rounded-xl bg-canvas p-3">
-              <input type="hidden" name="regionId" value={region.id} />
-              {/* Remounts after each change so the picker starts empty again. */}
-              <PlacePicker
-                key={region.tehsils.map((tehsil) => tehsil.code).join(",")}
-                districts={places.districts}
-                tehsils={places.tehsils}
-                level="tehsil"
-                className={controlOnTintClass}
-                labels={{
-                  state: t.state,
-                  chooseState: t.chooseState,
-                  district: t.district,
-                  chooseDistrict: t.chooseDistrict,
-                  tehsil: t.addTehsil,
-                  chooseTehsil: t.chooseTehsil,
-                  tehsilHint: t.tehsilOverrideHint,
-                }}
-              />
-              <Button variant="secondary" block>
-                {t.addTehsil}
-              </Button>
-            </form>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="space-y-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <HouseLineIcon className="size-5 text-brand" aria-hidden />
-          {t.villages}
-        </h3>
-        {region.villages.length === 0 ? (
-          <p className="text-sm text-ink-muted">{t.noVillages}</p>
-        ) : null}
-        <ul className="space-y-2">
-          {region.villages.map((village) => {
-            const assignedMitraIds = new Set(village.mitras.map((mitra) => mitra.id));
-            return (
-              <li key={village.id} className="space-y-3 rounded-xl bg-canvas p-3 sm:p-4">
-                <div>
-                  <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
-                    {village.name}
-                    {village.isActive ? null : <Badge tone="neutral">{t.inactive}</Badge>}
-                  </p>
-                  <p className="text-xs text-ink-faint tabular-nums">
-                    {village.lgdCode ? `LGD ${village.lgdCode}, ` : ""}
-                    {village.latitude !== null && village.longitude !== null
-                      ? `${village.latitude}, ${village.longitude}`
-                      : t.noPin}
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-sm font-semibold text-ink-muted">{t.mitras}</p>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-ink">{t.villages}</h3>
+          {region.villages.length === 0 ? (
+            <p className="text-sm text-ink-muted">{t.noVillages}</p>
+          ) : null}
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {region.villages.map((village) => {
+              const assignedMitraIds = new Set(village.mitras.map((mitra) => mitra.id));
+              return (
+                <li key={village.id} className="flex flex-col gap-3 rounded-[16px] bg-field p-3.5">
+                  <div className="flex items-start gap-3">
+                    <span
+                      aria-hidden
+                      className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-sand-soft text-sand-ink"
+                    >
+                      <HouseLineIcon className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
+                        {village.name}
+                        {village.isActive ? null : <Badge tone="neutral">{t.inactive}</Badge>}
+                      </p>
+                      <p className="text-xs text-ink-muted tabular-nums">
+                        {[
+                          village.lgdCode ? `LGD ${village.lgdCode}` : null,
+                          village.latitude === null || village.longitude === null ? t.noPin : null,
+                        ]
+                          .filter(Boolean)
+                          .join(", ") || t.onMap}
+                      </p>
+                    </div>
+                  </div>
                   {village.mitras.length === 0 ? (
-                    <p className="text-sm text-ink-muted">{t.noMitras}</p>
+                    <p className="text-[13px] font-medium text-ember-ink">{t.noMitras}</p>
                   ) : (
-                    <ul className="flex flex-wrap gap-2">
+                    <ul className="flex flex-wrap gap-2" aria-label={t.mitras}>
                       {village.mitras.map((mitra) => (
-                        <Person
+                        <Chip
                           key={mitra.id}
-                          name={mitra.name}
+                          person
+                          label={mitra.name}
                           removeLabel={t.remove}
                           remove={
                             region.canManage
@@ -408,64 +272,236 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
                     </ul>
                   )}
                   {region.canManage ? (
-                    <AssignForm
-                      action={actions.assignMitra}
-                      hidden={{ villageId: village.id }}
-                      candidates={overview.mitraCandidates.filter(
-                        (c) => !assignedMitraIds.has(c.id)
-                      )}
-                      placeholder={t.chooseMitra}
-                      submit={t.assign}
-                      onTint
-                    />
+                    <div className="mt-auto">
+                      <AssignForm
+                        action={actions.assignMitra}
+                        hidden={{ villageId: village.id }}
+                        candidates={overview.mitraCandidates.filter(
+                          (c) => !assignedMitraIds.has(c.id)
+                        )}
+                        placeholder={t.chooseMitra}
+                        submit={t.assign}
+                        onTint
+                      />
+                    </div>
                   ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
 
-        {region.canManage ? (
-          <Disclosure summary={t.addVillage} open={region.villages.length === 0}>
-            <form action={actions.createVillage} className="grid gap-4 sm:grid-cols-2">
-              <input type="hidden" name="regionId" value={region.id} />
-              <Field label={t.villageName}>
-                <input name="name" required maxLength={120} className={controlOnTintClass} />
-              </Field>
-              <Field label={t.lgdCode}>
-                <input
-                  name="lgdCode"
-                  inputMode="numeric"
-                  pattern="[0-9]{1,10}"
-                  className={controlOnTintClass}
-                />
-              </Field>
-              <Field label={t.latitude}>
-                <input
-                  name="latitude"
-                  type="number"
-                  step="0.000001"
-                  min={-90}
-                  max={90}
-                  className={controlOnTintClass}
-                />
-              </Field>
-              <Field label={t.longitude}>
-                <input
-                  name="longitude"
-                  type="number"
-                  step="0.000001"
-                  min={-180}
-                  max={180}
-                  className={controlOnTintClass}
-                />
-              </Field>
-              <Button className="sm:col-span-2" block>
-                {t.addVillage}
-              </Button>
-            </form>
-          </Disclosure>
-        ) : null}
+          {region.canManage ? (
+            <Fold summary={t.addVillage} open={region.villages.length === 0}>
+              <form
+                action={actions.createVillage}
+                className="grid items-start gap-4 sm:grid-cols-2"
+              >
+                <input type="hidden" name="regionId" value={region.id} />
+                <Field label={t.villageName}>
+                  <input name="name" required maxLength={120} className={controlOnTintClass} />
+                </Field>
+                <Field label={t.lgdCode}>
+                  <input
+                    name="lgdCode"
+                    inputMode="numeric"
+                    pattern="[0-9]{1,10}"
+                    className={controlOnTintClass}
+                  />
+                </Field>
+                <Field label={t.latitude}>
+                  <input
+                    name="latitude"
+                    type="number"
+                    step="0.000001"
+                    min={-90}
+                    max={90}
+                    className={controlOnTintClass}
+                  />
+                </Field>
+                <Field label={t.longitude}>
+                  <input
+                    name="longitude"
+                    type="number"
+                    step="0.000001"
+                    min={-180}
+                    max={180}
+                    className={controlOnTintClass}
+                  />
+                </Field>
+                <Button className="sm:col-span-2" block>
+                  {t.addVillage}
+                </Button>
+              </form>
+            </Fold>
+          ) : null}
+        </div>
+
+        <div className="divide-y divide-line lg:border-l lg:border-line lg:pl-6">
+          <Side title={t.regionalAdmins}>
+            {region.regionalAdmins.length === 0 ? (
+              <p className="text-[13px] font-medium text-ember-ink">{t.noRegionalAdmins}</p>
+            ) : (
+              <ul className="flex flex-wrap gap-2">
+                {region.regionalAdmins.map((admin) => (
+                  <Chip
+                    key={admin.id}
+                    person
+                    label={admin.name}
+                    removeLabel={t.remove}
+                    remove={
+                      overview.canManageRegions
+                        ? {
+                            action: actions.removeRegionalAdmin,
+                            hidden: { regionId: region.id, userId: admin.id },
+                          }
+                        : undefined
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+            {overview.canManageRegions ? (
+              <AssignForm
+                action={actions.assignRegionalAdmin}
+                hidden={{ regionId: region.id }}
+                candidates={overview.regionalAdminCandidates.filter(
+                  (c) => !assignedAdminIds.has(c.id)
+                )}
+                placeholder={t.chooseRegionalAdmin}
+                submit={t.assign}
+              />
+            ) : null}
+          </Side>
+
+          <Side title={t.rate}>
+            {overview.canManageRegions ? (
+              <form action={actions.setRate} className="flex gap-2">
+                <input type="hidden" name="regionId" value={region.id} />
+                <label className="relative min-w-0 flex-1">
+                  <span className="sr-only">{t.rateLabel}</span>
+                  <input
+                    name="ratePerAcre"
+                    type="number"
+                    inputMode="decimal"
+                    min="1"
+                    max="100000"
+                    step="0.01"
+                    defaultValue={region.ratePerAcre ?? ""}
+                    placeholder={t.rateLabel}
+                    className={`${controlClass} pr-20`}
+                  />
+                  <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[13px] text-ink-muted">
+                    {t.perAcre}
+                  </span>
+                </label>
+                <Button variant="secondary" className="shrink-0">
+                  {t.saveRate}
+                </Button>
+              </form>
+            ) : null}
+            {region.ratePerAcre === null || !overview.canManageRegions ? (
+              <p className="text-[13px] text-ink-muted">{rate}</p>
+            ) : null}
+          </Side>
+
+          <Side title={t.coverage}>
+            <p className="text-[13px] text-ink-muted">
+              {region.districts.length === 0 && region.tehsils.length === 0
+                ? t.noCoverage
+                : t.coverageHint}
+            </p>
+            {region.districts.length + region.tehsils.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
+                {region.districts.map((district) => (
+                  <Chip
+                    key={`d${district.code}`}
+                    label={format(t.districtChip, {
+                      name: district.name,
+                      state: district.stateName,
+                    })}
+                    remove={
+                      overview.canManageRegions
+                        ? {
+                            action: actions.removeDistrict,
+                            hidden: { regionId: region.id, districtCode: String(district.code) },
+                          }
+                        : undefined
+                    }
+                    removeLabel={t.remove}
+                  />
+                ))}
+                {region.tehsils.map((tehsil) => (
+                  <Chip
+                    key={`t${tehsil.code}`}
+                    label={format(t.tehsilChip, {
+                      name: tehsil.name,
+                      district: tehsil.districtName,
+                    })}
+                    remove={
+                      overview.canManageRegions
+                        ? {
+                            action: actions.removeTehsil,
+                            hidden: { regionId: region.id, subdistrictCode: String(tehsil.code) },
+                          }
+                        : undefined
+                    }
+                    removeLabel={t.remove}
+                  />
+                ))}
+              </ul>
+            ) : null}
+            {overview.canManageRegions && places ? (
+              <div className="space-y-2">
+                <Fold summary={t.addDistrict}>
+                  <form action={actions.addDistrict} className="space-y-3">
+                    <input type="hidden" name="regionId" value={region.id} />
+                    {/* Remounts after each change so the picker starts empty again. */}
+                    <PlacePicker
+                      key={region.districts.map((district) => district.code).join(",")}
+                      districts={places.districts}
+                      level="district"
+                      className={controlOnTintClass}
+                      labels={{
+                        state: t.state,
+                        chooseState: t.chooseState,
+                        district: t.district,
+                        chooseDistrict: t.chooseDistrict,
+                      }}
+                    />
+                    <Button variant="secondary" block>
+                      {t.addDistrict}
+                    </Button>
+                  </form>
+                </Fold>
+                <Fold summary={t.addTehsil}>
+                  <form action={actions.addTehsil} className="space-y-3">
+                    <input type="hidden" name="regionId" value={region.id} />
+                    {/* Remounts after each change so the picker starts empty again. */}
+                    <PlacePicker
+                      key={region.tehsils.map((tehsil) => tehsil.code).join(",")}
+                      districts={places.districts}
+                      tehsils={places.tehsils}
+                      level="tehsil"
+                      className={controlOnTintClass}
+                      labels={{
+                        state: t.state,
+                        chooseState: t.chooseState,
+                        district: t.district,
+                        chooseDistrict: t.chooseDistrict,
+                        tehsil: t.tehsil,
+                        chooseTehsil: t.chooseTehsil,
+                        tehsilHint: t.tehsilOverrideHint,
+                      }}
+                    />
+                    <Button variant="secondary" block>
+                      {t.addTehsil}
+                    </Button>
+                  </form>
+                </Fold>
+              </div>
+            ) : null}
+          </Side>
+        </div>
       </div>
     </section>
   );

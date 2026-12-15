@@ -12,8 +12,7 @@ export type TrendPoint = {
   href?: string;
 };
 
-const WIDTH = 340;
-const HEIGHT = 190;
+const SIZE = { narrow: { width: 340, height: 190 }, wide: { width: 800, height: 190 } };
 const LEFT = 38;
 const RIGHT = 12;
 const TOP = 20;
@@ -37,6 +36,7 @@ export function TrendChart({
   label,
   bandLabels,
   formatValue,
+  shape,
 }: {
   kind: IndexKind;
   // Oldest first.
@@ -45,7 +45,11 @@ export function TrendChart({
   label: string;
   bandLabels: Record<HealthStatus, string>;
   formatValue: (value: number) => string;
+  // The drawing scales to its box, so words keep their size only when its
+  // shape suits the box: narrow for phones, wide for desktops.
+  shape: keyof typeof SIZE;
 }) {
+  const { width: WIDTH, height: HEIGHT } = SIZE[shape];
   const { min, max, good, watch } = INDEX_SCALES[kind];
   const plotWidth = WIDTH - LEFT - RIGHT;
   const plotBottom = HEIGHT - BOTTOM;
@@ -79,7 +83,10 @@ export function TrendChart({
   // On a phone, eight dates side by side crowd; label every other one then,
   // always keeping the newest.
   const showDate = (index: number) =>
-    points.length <= 6 || index === points.length - 1 || (points.length - 1 - index) % 2 === 0;
+    shape === "wide" ||
+    points.length <= 6 ||
+    index === points.length - 1 ||
+    (points.length - 1 - index) % 2 === 0;
 
   return (
     <figure className="space-y-2">

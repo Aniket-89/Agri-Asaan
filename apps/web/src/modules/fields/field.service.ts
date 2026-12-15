@@ -51,6 +51,23 @@ export async function listCropOptions(context: FieldContext, locale: Locale): Pr
   );
 }
 
+type FieldRow = NonNullable<
+  Awaited<ReturnType<typeof repository.listFieldsForFarmer>>["data"]
+>[number];
+
+function toFieldItem(field: FieldRow, locale: Locale): FieldItem {
+  return {
+    id: field.id,
+    name: field.name,
+    cropName: field.crop ? cropName(field.crop, locale) : "",
+    areaAcres: field.area_acres,
+    latitude: field.latitude,
+    longitude: field.longitude,
+    boundary: toPolygon(field.boundary_geojson),
+    isActive: field.is_active,
+  };
+}
+
 export async function listFarmerFields(
   context: FieldContext,
   farmerId: string,
@@ -64,16 +81,74 @@ export async function listFarmerFields(
   if (error) {
     throw new Error("Unable to load fields.");
   }
-  return data.map((field) => ({
-    id: field.id,
-    name: field.name,
-    cropName: field.crop ? cropName(field.crop, locale) : "",
-    areaAcres: field.area_acres,
-    latitude: field.latitude,
-    longitude: field.longitude,
-    boundary: toPolygon(field.boundary_geojson),
-    isActive: field.is_active,
-  }));
+  return data.map((field) => toFieldItem(field, locale));
+}
+
+// The active fields of several farmers at once, by farmer. RLS leaves out
+// fields the caller may not read.
+export async function listFieldsByFarmer(
+  context: FieldContext,
+  farmerIds: string[],
+  locale: Locale
+): Promise<Map<string, FieldItem[]>> {
+  if (farmerIds.length === 0) {
+    return new Map();
+  }
+  const { data, error } = await repository.listFieldsForFarmers(
+    context.supabase,
+    context.organizationId,
+    farmerIds
+  );
+  if (error) {
+    throw new Error("Unable to load fields.");
+  }
+  const byFarmer = new Map<string, FieldItem[]>();
+  for (const field of data) {
+    const fields = byFarmer.get(field.farmer_id) ?? [];
+    fields.push(toFieldItem(field, locale));
+    byFarmer.set(field.farmer_id, fields);
+  }
+  return byFarmer;
+}
+
+export type FieldSummary = {
+  id: string;
+  name: string;
+  cropName: string;
+  farmerName: string;
+  boundary: GeoPolygon | null;
+};
+
+// Names and shapes of a few fields, keyed by id. RLS leaves out fields the
+// caller may not read.
+export async function listFieldSummaries(
+  context: FieldContext,
+  fieldIds: string[],
+  locale: Locale
+): Promise<Map<string, FieldSummary>> {
+  if (fieldIds.length === 0) {
+    return new Map();
+  }
+  const { data, error } = await repository.listFieldsByIds(
+    context.supabase,
+    context.organizationId,
+    fieldIds
+  );
+  if (error) {
+    throw new Error("Unable to load fields.");
+  }
+  return new Map(
+    data.map((field) => [
+      field.id,
+      {
+        id: field.id,
+        name: field.name,
+        cropName: field.crop ? cropName(field.crop, locale) : "",
+        farmerName: field.farmer?.full_name ?? "",
+        boundary: toPolygon(field.boundary_geojson),
+      },
+    ])
+  );
 }
 
 // Staff add fields for farmers they manage; a farmer adds to their own record

@@ -2,7 +2,7 @@ import { SignOutIcon } from "@phosphor-icons/react/dist/ssr";
 
 // A plain form post, so signing out works without JavaScript. `compact`
 // shows only the icon on phones, keeping the label for screen readers;
-// `iconOnly` always does, for the sidebar's profile row (dark surface).
+// `iconOnly` always does, for the black menu.
 export function SignOutButton({
   label,
   compact = false,
@@ -18,9 +18,9 @@ export function SignOutButton({
         <button
           type="submit"
           title={label}
-          className="flex size-9 items-center justify-center rounded-control text-olive-300 transition hover:bg-olive-800 hover:text-white"
+          className="flex size-11 items-center justify-center rounded-full text-white/70 transition hover:bg-olive-800 hover:text-white"
         >
-          <SignOutIcon className="size-[18px]" aria-hidden />
+          <SignOutIcon className="size-5" aria-hidden />
           <span className="sr-only">{label}</span>
         </button>
       </form>

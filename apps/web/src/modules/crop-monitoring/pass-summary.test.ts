@@ -6,7 +6,9 @@ import type { Observation } from "./crop-health.service";
 import type { PixelCell } from "./pixel-file";
 import {
   cropStage,
+  cropWatch,
   DROP_ALERT,
+  fieldCounts,
   passChanges,
   vigourDrop,
   WEAK_COLOR,
@@ -202,5 +204,43 @@ describe("cropStage", () => {
       trend: null,
     });
     expect(cropStage([], "2026-12-20", now).daysSinceSowing).toBeNull();
+  });
+});
+
+describe("cropWatch", () => {
+  it("ranks drops first, then low readings, and leaves out healthy fields", () => {
+    const newer = "2026-11-06T05:30:00Z";
+    const watched = cropWatch(
+      new Map([
+        ["healthy", [pass("a", 0.7)]],
+        ["look", [pass("b", 0.5)]],
+        ["low", [pass("c", 0.3)]],
+        ["lowest", [pass("d", 0.2)]],
+        // Still a healthy reading, but it fell sharply.
+        ["fell", [pass("e", 0.65, newer), pass("f", 0.8)]],
+        ["cloudy", [pass("g", null)]],
+      ])
+    );
+    expect(watched.map((entry) => [entry.fieldId, entry.reason])).toEqual([
+      ["fell", "dropped"],
+      ["lowest", "stressed"],
+      ["low", "stressed"],
+      ["look", "watch"],
+    ]);
+    expect(watched[0].drop?.drop).toBeCloseTo(0.15);
+    expect(watched[1].drop).toBeNull();
+  });
+
+  it("counts fields so that they agree with the list", () => {
+    const newer = "2026-11-06T05:30:00Z";
+    const passes = new Map([
+      ["healthy", [pass("a", 0.7)]],
+      ["look", [pass("b", 0.5)]],
+      ["low", [pass("c", 0.3)]],
+      ["fell", [pass("d", 0.65, newer), pass("e", 0.8)]],
+      // Fell sharply and is now low: stressed, not just worth a look.
+      ["crashed", [pass("f", 0.3, newer), pass("g", 0.8)]],
+    ]);
+    expect(fieldCounts(passes.size, cropWatch(passes))).toEqual({ good: 1, look: 2, stressed: 2 });
   });
 });

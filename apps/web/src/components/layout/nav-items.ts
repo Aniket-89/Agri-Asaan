@@ -20,20 +20,30 @@ export type NavLabel =
   | "slots"
   | "territory";
 
-export type NavItem = { label: NavLabel; path: string; icon: NavIcon; exact?: boolean };
+export type NavItem = {
+  label: NavLabel;
+  path: string;
+  icon: NavIcon;
+  exact?: boolean;
+  // Another path whose pages belong to this section.
+  also?: string;
+};
+
+// A field's pages are reached from a different section in each role.
+const FIELD_PAGES = "/dashboard/fields";
 
 // The sections a role can open, most-used first. The bottom bar on phones
 // shows the first few; the rest stay on Home and in the sidebar.
 export function navItemsForRole(role: OrganizationRole): NavItem[] {
   const items: NavItem[] = [{ label: "home", path: "/dashboard", icon: "home", exact: true }];
   if (role === "pilot") {
-    items.push({ label: "myJobs", path: "/dashboard/my-jobs", icon: "myJobs" });
+    items.push({ label: "myJobs", path: "/dashboard/my-jobs", icon: "myJobs", also: FIELD_PAGES });
   }
   if (role === "farmer") {
     // Four tabs: Home, Fields, Bookings, Profile. Other roles reach their
     // profile from the avatar in the top bar or sidebar.
     items.push(
-      { label: "myFarm", path: "/dashboard/my-farm", icon: "myFarm" },
+      { label: "myFarm", path: "/dashboard/my-farm", icon: "myFarm", also: FIELD_PAGES },
       { label: "myBookings", path: "/dashboard/my-bookings", icon: "bookings" },
       { label: "profile", path: "/dashboard/profile", icon: "profile" }
     );
@@ -42,7 +52,12 @@ export function navItemsForRole(role: OrganizationRole): NavItem[] {
     items.push({ label: "bookings", path: "/dashboard/bookings", icon: "bookings" });
   }
   if (canWorkWithFarmers(role)) {
-    items.push({ label: "farmers", path: "/dashboard/farmers", icon: "farmers" });
+    items.push({
+      label: "farmers",
+      path: "/dashboard/farmers",
+      icon: "farmers",
+      also: FIELD_PAGES,
+    });
   }
   if (canViewFieldMap(role)) {
     items.push({ label: "map", path: "/dashboard/map", icon: "map" });
@@ -62,7 +77,7 @@ export function navItemsForRole(role: OrganizationRole): NavItem[] {
 export const BOTTOM_NAV_LIMIT = 5;
 
 // Phones get at most five slots: all items when they fit, otherwise the first
-// four plus "More" (Home lists every section).
+// four plus "More", which opens the rest.
 export function bottomNavItems(items: NavItem[]): { items: NavItem[]; more: boolean } {
   if (items.length <= BOTTOM_NAV_LIMIT) {
     return { items, more: false };

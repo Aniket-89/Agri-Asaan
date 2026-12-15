@@ -26,6 +26,32 @@ export async function listFieldsForFarmer(supabase: Client, tenantId: string, fa
     .order("name");
 }
 
+export async function listFieldsForFarmers(
+  supabase: Client,
+  tenantId: string,
+  farmerIds: string[]
+) {
+  return supabase
+    .from("fields")
+    .select(
+      "id, farmer_id, name, area_acres, latitude, longitude, is_active, boundary_geojson, crop:tenant_crops!fields_crop_same_tenant(name_en, name_hi)"
+    )
+    .eq("tenant_id", tenantId)
+    .in("farmer_id", farmerIds)
+    .eq("is_active", true)
+    .order("name");
+}
+
+export async function listFieldsByIds(supabase: Client, tenantId: string, fieldIds: string[]) {
+  return supabase
+    .from("fields")
+    .select(
+      "id, name, boundary_geojson, crop:tenant_crops!fields_crop_same_tenant(name_en, name_hi), farmer:farmers!fields_farmer_same_tenant(full_name)"
+    )
+    .eq("tenant_id", tenantId)
+    .in("id", fieldIds);
+}
+
 export async function getField(supabase: Client, tenantId: string, fieldId: string) {
   return supabase
     .from("fields")

@@ -135,7 +135,10 @@ export function ComingSoonPage({
   signIn: { href: string; label: string };
 }) {
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#f8eddb] text-[#103d25]">
+    <main
+      data-full-scale
+      className="relative isolate min-h-screen overflow-hidden bg-[#f8eddb] text-[#103d25]"
+    >
       <Image
         src="/agriaasaan-hero.png"
         alt="Lush agricultural fields at sunrise with a crop-spraying drone and satellite crop imagery"

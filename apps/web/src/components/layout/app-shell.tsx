@@ -1,22 +1,20 @@
 import Link from "next/link";
-import { DotsThreeOutlineIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { BrandMark } from "@/components/brand/brand-mark";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { LanguageButton } from "@/components/shared/language-switcher";
 import { SignOutButton } from "@/components/shared/sign-out-button";
 import { withLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import type { Branding } from "@/modules/branding";
 
 import { BrandTokens } from "./brand-tokens";
 import { bottomNavItems, type NavItem, type NavLabel } from "./nav-items";
-import { BottomNavLink, SidebarLink } from "./nav-link";
+import { BottomNavLink, MoreMenu, RailLink } from "./nav-link";
 
 type ShellProps = {
   branding: Branding;
   items: NavItem[];
   userName: string;
   roleLabel: string;
-  organizationName: string;
   locale: Locale;
   t: Dictionary;
 };
@@ -27,7 +25,7 @@ function navLabel(label: NavLabel, t: Dictionary): string {
     bookings: t.dashboard.bookingsLink,
     myFarm: t.dashboard.myFarmLink,
     myBookings: t.dashboard.myBookingsLink,
-    profile: t.shell.profile,
+    profile: t.shell.short.profile,
     myJobs: t.dashboard.myJobsLink,
     farmers: t.dashboard.farmersLink,
     map: t.maps.overviewLink,
@@ -52,134 +50,102 @@ function Avatar({ name, className = "size-9" }: { name: string; className?: stri
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full bg-olive-300 text-xs font-semibold text-olive-950 ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-sand text-xs font-semibold text-sand-ink ${className}`}
     >
       {initials(name)}
     </span>
   );
 }
 
-export function AppShell({
-  branding,
-  items,
-  userName,
-  roleLabel,
-  organizationName,
-  locale,
-  t,
-}: ShellProps) {
+// Desktop: a slim floating black menu. Phones and tablets: a top bar with the
+// brand, and a floating bottom bar. Both end in the avatar, which opens the
+// profile page (account, language, sign out).
+export function AppShell({ branding, items, userName, roleLabel, locale, t }: ShellProps) {
   const bottom = bottomNavItems(items);
-  const overflow = items.slice(bottom.items.length);
-  const href = (path: string) => withLocale(locale, path);
-  const languages = (
-    <LanguageSwitcher
-      current={locale}
-      label={t.language.label}
-      names={{ en: t.language.enShort, hi: t.language.hiShort }}
-    />
-  );
+  const link = (item: NavItem) => ({
+    href: withLocale(locale, item.path),
+    icon: item.icon,
+    exact: item.exact,
+    also: item.also,
+  });
+  const home = withLocale(locale, "/dashboard");
+  const profile = withLocale(locale, "/dashboard/profile");
+  const languages = { en: t.language.enShort, hi: t.language.hiShort };
 
   return (
     <>
       <BrandTokens branding={branding} />
 
-      {/* Desktop: fixed sidebar in the darkest brand shade. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-olive-950 lg:flex">
-        <Link href={href("/dashboard")} className="flex items-center gap-2.5 px-5 pt-5 pb-6">
-          <BrandMark branding={branding} className="size-8" />
-          <span className="truncate text-[15px] font-bold tracking-tight text-white">
-            {branding.name}
-          </span>
+      <aside className="fixed inset-y-3 left-3 z-30 hidden w-[76px] flex-col items-stretch rounded-card bg-olive-950 p-2 lg:flex">
+        <Link
+          href={home}
+          title={branding.name}
+          className="mx-auto mt-1 mb-4 flex size-13 items-center justify-center rounded-2xl bg-white"
+        >
+          <BrandMark branding={branding} className="size-9" />
+          <span className="sr-only">{branding.name}</span>
         </Link>
-        <nav aria-label={t.shell.navigation} className="flex-1 space-y-1 overflow-y-auto px-3">
+        <nav
+          aria-label={t.shell.navigation}
+          className="min-h-0 flex-1 space-y-1 overflow-y-auto [scrollbar-width:none]"
+        >
           {items.map((item) => (
-            <SidebarLink
+            <RailLink
               key={item.path}
-              href={href(item.path)}
-              label={navLabel(item.label, t)}
-              icon={item.icon}
-              exact={item.exact}
+              {...link(item)}
+              label={t.shell.short[item.label]}
+              title={navLabel(item.label, t)}
             />
           ))}
         </nav>
-        <div className="m-3 flex items-center gap-1 rounded-card bg-olive-900 p-1.5">
-          <Link
-            href={href("/dashboard/profile")}
-            aria-label={t.shell.openProfile}
-            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control px-1.5 py-1"
-          >
-            <Avatar name={userName} className="size-8" />
-            <span className="min-w-0">
-              <span className="block truncate text-[13px] font-semibold text-white">
-                {userName}
-              </span>
-              <span className="block truncate text-[11.5px] text-olive-300">{roleLabel}</span>
-            </span>
-          </Link>
+        <div className="flex flex-col items-center gap-1 pt-3 pb-1">
+          <LanguageButton
+            current={locale}
+            names={languages}
+            className="text-white/80 hover:bg-olive-800 hover:text-white"
+          />
           <SignOutButton label={t.shell.signOut} iconOnly />
+          <Link
+            href={profile}
+            title={[userName, roleLabel].filter(Boolean).join(", ")}
+            className="mt-1 rounded-full"
+          >
+            <Avatar name={userName} className="size-11" />
+            <span className="sr-only">{t.shell.openProfile}</span>
+          </Link>
         </div>
       </aside>
 
-      {/* Desktop: slim top bar with the organisation and the language switch. */}
-      <header className="sticky top-0 z-20 hidden h-14 items-center justify-between gap-4 border-b border-line bg-canvas/95 pr-8 pl-[17rem] backdrop-blur lg:flex">
-        <span className="truncate text-[13px] text-ink-faint">{organizationName}</span>
-        {languages}
-      </header>
-
-      {/* Phones and tablets: top bar. */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-canvas/95 px-4 backdrop-blur lg:hidden">
-        <Link href={href("/dashboard")} className="flex min-w-0 items-center gap-2.5">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 page-bar px-4 lg:hidden">
+        <Link href={home} className="flex min-w-0 items-center gap-2.5">
           <BrandMark branding={branding} className="size-8" />
           <span className="truncate text-base font-bold tracking-tight text-ink">
             {branding.name}
           </span>
         </Link>
         <div className="flex items-center gap-2">
-          {languages}
-          <Link
-            href={href("/dashboard/profile")}
-            aria-label={t.shell.openProfile}
-            className="flex size-11 items-center justify-center rounded-full"
-          >
-            <Avatar name={userName} />
+          <LanguageButton current={locale} names={languages} className="bg-surface text-ink" />
+          <Link href={profile} className="rounded-full">
+            <Avatar name={userName} className="size-11" />
+            <span className="sr-only">{t.shell.openProfile}</span>
           </Link>
         </div>
       </header>
 
-      {/* Phones and tablets: bottom navigation. */}
       <nav
         aria-label={t.shell.navigation}
-        className="fixed inset-x-0 bottom-0 z-30 flex gap-1 bg-surface px-2 pb-[env(safe-area-inset-bottom)] shadow-nav lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-lg gap-0.5 rounded-full bg-surface p-1.5 shadow-float lg:hidden"
       >
         {bottom.items.map((item) => (
-          <BottomNavLink
-            key={item.path}
-            href={href(item.path)}
-            label={navLabel(item.label, t)}
-            icon={item.icon}
-            exact={item.exact}
-          />
+          <BottomNavLink key={item.path} {...link(item)} label={t.shell.short[item.label]} />
         ))}
         {bottom.more ? (
-          <details className="group relative flex flex-1">
-            <summary className="flex min-h-16 flex-1 cursor-pointer list-none flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-faint [&::-webkit-details-marker]:hidden">
-              <span className="flex h-8 w-14 items-center justify-center rounded-control group-open:bg-olive-100 group-open:text-olive-700">
-                <DotsThreeOutlineIcon className="size-[22px]" aria-hidden />
-              </span>
-              {t.shell.more}
-            </summary>
-            <div className="absolute right-1 bottom-full mb-2 w-60 space-y-1 rounded-card bg-surface p-2 shadow-raised">
-              {overflow.map((item) => (
-                <SidebarLink
-                  key={item.path}
-                  href={href(item.path)}
-                  label={navLabel(item.label, t)}
-                  icon={item.icon}
-                  tone="light"
-                />
-              ))}
-            </div>
-          </details>
+          <MoreMenu
+            label={t.shell.more}
+            items={items
+              .slice(bottom.items.length)
+              .map((item) => ({ ...link(item), label: navLabel(item.label, t) }))}
+          />
         ) : null}
       </nav>
     </>

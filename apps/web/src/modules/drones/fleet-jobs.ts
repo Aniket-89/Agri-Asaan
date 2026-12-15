@@ -14,6 +14,7 @@ export type FleetJob = {
   plannedAcres: number;
   actualAcres: number | null;
   pilotUserId: string;
+  droneId: string | null;
   droneUid: string | null;
 };
 
@@ -30,12 +31,12 @@ export type FleetJobSummary = {
 
 export const RECENT_JOB_LIMIT = 10;
 
-const UPCOMING: readonly BookingStatus[] = ["assigned", "in_progress"];
+export const UPCOMING_JOB_STATUSES: readonly BookingStatus[] = ["assigned", "in_progress"];
 const DONE: readonly BookingStatus[] = ["completed", "verified"];
 
 export function summarizeFleetJobs(jobs: FleetJob[]): FleetJobSummary {
   const upcoming = jobs
-    .filter((job) => UPCOMING.includes(job.status))
+    .filter((job) => UPCOMING_JOB_STATUSES.includes(job.status))
     .sort((a, b) => a.preferredDate.localeCompare(b.preferredDate));
   const done = jobs
     .filter((job) => DONE.includes(job.status))

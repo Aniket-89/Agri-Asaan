@@ -11,7 +11,7 @@ export function DropAlert({ drop, text }: { drop: VigourDrop | null; text: strin
   return (
     <p
       role="status"
-      className="flex items-start gap-2.5 rounded-control bg-ember-soft px-3.5 py-2.5 text-sm font-medium text-ember-ink"
+      className="flex items-start gap-2.5 rounded-card bg-ember-soft p-4 text-sm font-medium text-ember-ink"
     >
       <WarningIcon weight="fill" className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden />
       {text}

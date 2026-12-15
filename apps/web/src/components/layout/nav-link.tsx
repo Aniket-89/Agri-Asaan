@@ -18,7 +18,7 @@ import {
 import { stripLocale } from "@/lib/i18n/config";
 
 // Outline icons throughout navigation (ADR 0031); the active item is marked
-// by colour and a pressed-in surface, not a filled icon.
+// by a filled chip, not a filled icon.
 const ICONS = {
   home: HouseIcon,
   bookings: ClipboardTextIcon,
@@ -30,85 +30,107 @@ const ICONS = {
   slots: ClockIcon,
   territory: MapPinAreaIcon,
   profile: UserIcon,
-  more: DotsThreeOutlineIcon,
 } as const;
 
 export type NavIcon = keyof typeof ICONS;
 
-// Highlights the current section: exact match for Home, prefix match for the
-// rest (so a booking's detail page keeps "Bookings" active).
-function useIsActive(href: string, exact: boolean): boolean {
-  const current = stripLocale(usePathname()).path;
-  const target = stripLocale(href).path;
-  return exact ? current === target : current === target || current.startsWith(`${target}/`);
-}
-
-// A sidebar row (desktop, on the dark sidebar) or, with `tone="light"`, a
-// row in the phone "More" menu. The current page is a lighter olive fill.
-export function SidebarLink({
-  href,
-  label,
-  icon,
-  exact = false,
-  tone = "dark",
-}: {
+type NavLinkProps = {
   href: string;
   label: string;
   icon: NavIcon;
   exact?: boolean;
-  tone?: "dark" | "light";
-}) {
-  const active = useIsActive(href, exact);
-  const Icon = ICONS[icon];
-  const tones =
-    tone === "dark"
-      ? active
-        ? "bg-olive-800 text-white shadow-[inset_3px_0_0_var(--olive-300)] [&>svg]:text-olive-300"
-        : "text-olive-200/75 hover:bg-olive-900 hover:text-white"
-      : active
-        ? "bg-olive-100 text-olive-900"
-        : "text-ink-muted hover:text-ink";
+  also?: string;
+};
+
+// Highlights the current section: exact match for Home, prefix match for the
+// rest (so a booking's detail page keeps "Bookings" active).
+function useIsActive({ href, exact, also }: Pick<NavLinkProps, "href" | "exact" | "also">) {
+  const current = stripLocale(usePathname()).path;
+  const within = (path: string) => current === path || current.startsWith(`${path}/`);
+  const target = stripLocale(href).path;
+  return exact ? current === target : within(target) || (also !== undefined && within(also));
+}
+
+// An item of the slim desktop menu: icon over one word. The current page is
+// a white chip on the black.
+export function RailLink({ title, ...item }: NavLinkProps & { title: string }) {
+  const active = useIsActive(item);
+  const Icon = ICONS[item.icon];
   return (
     <Link
-      href={href}
+      href={item.href}
+      title={title}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-10 items-center gap-3 rounded-control px-3 text-[13.5px] font-medium transition ${tones}`}
+      className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11.5px] transition ${
+        active
+          ? "bg-white font-semibold text-ink"
+          : "font-medium text-white/70 hover:bg-olive-800 hover:text-white"
+      }`}
     >
-      <Icon weight={active ? "bold" : "regular"} className="size-[18px] shrink-0" aria-hidden />
-      {label}
+      <Icon weight={active ? "bold" : "regular"} className="size-5 shrink-0" aria-hidden />
+      <span className="max-w-full truncate">{item.label}</span>
     </Link>
   );
 }
 
-export function BottomNavLink({
-  href,
-  label,
-  icon,
-  exact = false,
-}: {
-  href: string;
-  label: string;
-  icon: NavIcon;
-  exact?: boolean;
-}) {
-  const active = useIsActive(href, exact);
-  const Icon = ICONS[icon];
+// A row in the phone "More" menu.
+function MenuLink(item: NavLinkProps) {
+  const active = useIsActive(item);
+  const Icon = ICONS[item.icon];
   return (
     <Link
-      href={href}
+      href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
-        active ? "text-olive-900" : "text-ink-faint"
+      className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 font-medium transition ${
+        active ? "bg-olive-950 text-white" : "text-ink hover:bg-canvas"
       }`}
     >
-      <span
-        className={`flex h-8 w-14 items-center justify-center rounded-control transition ${
-          active ? "bg-olive-100 text-olive-700" : ""
+      <Icon weight={active ? "bold" : "regular"} className="size-5 shrink-0" aria-hidden />
+      {item.label}
+    </Link>
+  );
+}
+
+const BOTTOM_ITEM =
+  "flex min-h-13 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] leading-tight font-semibold transition";
+
+export function BottomNavLink(item: NavLinkProps) {
+  const active = useIsActive(item);
+  const Icon = ICONS[item.icon];
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={`${BOTTOM_ITEM} flex-1 ${active ? "bg-olive-950 text-white" : "text-ink-muted"}`}
+    >
+      <Icon weight={active ? "bold" : "regular"} className="size-5" aria-hidden />
+      <span className="max-w-full truncate px-1">{item.label}</span>
+    </Link>
+  );
+}
+
+// The phone bar's "More": the sections that do not fit, in a menu above it.
+// Keyed by path so it closes once a section opens, and black while the
+// current page is one of its own.
+export function MoreMenu({ label, items }: { label: string; items: NavLinkProps[] }) {
+  const pathname = usePathname();
+  const current = stripLocale(pathname).path;
+  const active = items.some((item) => current.startsWith(stripLocale(item.href).path));
+  return (
+    <details key={pathname} className="group relative flex flex-1">
+      <summary
+        className={`${BOTTOM_ITEM} cursor-pointer list-none [&::-webkit-details-marker]:hidden ${
+          active ? "bg-olive-950 text-white" : "text-ink-muted group-open:bg-canvas"
         }`}
       >
-        <Icon weight={active ? "bold" : "regular"} className="size-[22px]" aria-hidden />
-      </span>
-      <span className="max-w-full truncate px-1">{label}</span>
-    </Link>
+        <DotsThreeOutlineIcon className="size-5" aria-hidden />
+        {label}
+      </summary>
+      <div className="absolute right-0 bottom-full mb-4 w-60 space-y-1 rounded-card bg-surface p-2 shadow-float">
+        {items.map((item) => (
+          <MenuLink key={item.href} {...item} />
+        ))}
+      </div>
+    </details>
   );
 }

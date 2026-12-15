@@ -4,6 +4,7 @@ import type { Database } from "@/types/database.types";
 
 import { INDEX_KINDS, type IndexKind } from "./indices";
 import * as repository from "./observation.repository";
+import { cropWatch, fieldCounts, type FieldCounts, type WatchedField } from "./pass-summary";
 import { parsePixelFile, type PixelCell } from "./pixel-file";
 
 export type CropHealthContext = {
@@ -52,6 +53,39 @@ export function isCurrentBoundary(
   return new Date(boundaryAt).getTime() === new Date(fieldBoundaryAt).getTime();
 }
 
+type PassRow = {
+  field_id: string;
+  observed_at: string;
+  source: string;
+  processing_version: string;
+  quality: string;
+  boundary_at: string | null;
+  field: { boundary_updated_at: string | null };
+};
+
+// One row per pass and field, newest pass first: readings of an earlier
+// boundary are dropped and the newest processing version wins.
+export function currentPasses<T extends PassRow>(data: readonly T[]): T[] {
+  const rank = (version: string) =>
+    (repository.PROCESSING_VERSIONS as readonly string[]).indexOf(version);
+  const passes = new Map<string, T>();
+  for (const row of data) {
+    if (
+      !QUALITIES.includes(row.quality as ObservationQuality) ||
+      !SOURCES.includes(row.source as ObservationSource) ||
+      !isCurrentBoundary(row.boundary_at, row.field.boundary_updated_at)
+    ) {
+      continue;
+    }
+    const key = `${row.field_id}|${new Date(row.observed_at).getTime()}`;
+    const kept = passes.get(key);
+    if (!kept || rank(row.processing_version) < rank(kept.processing_version)) {
+      passes.set(key, row);
+    }
+  }
+  return [...passes.values()].sort((a, b) => Date.parse(b.observed_at) - Date.parse(a.observed_at));
+}
+
 // Crop health of each field, keyed by field id. Fields without observations
 // are absent.
 export async function listFieldHealth(
@@ -70,27 +104,7 @@ export async function listFieldHealth(
   if (error) {
     throw new Error("Unable to load crop health.");
   }
-  // One row per pass and field: the newest processing version wins.
-  const rank = (version: string) =>
-    (repository.PROCESSING_VERSIONS as readonly string[]).indexOf(version);
-  const passes = new Map<string, (typeof data)[number]>();
-  for (const row of data) {
-    if (
-      !QUALITIES.includes(row.quality as ObservationQuality) ||
-      !SOURCES.includes(row.source as ObservationSource) ||
-      !isCurrentBoundary(row.boundary_at, row.field.boundary_updated_at)
-    ) {
-      continue;
-    }
-    const key = `${row.field_id}|${new Date(row.observed_at).getTime()}`;
-    const kept = passes.get(key);
-    if (!kept || rank(row.processing_version) < rank(kept.processing_version)) {
-      passes.set(key, row);
-    }
-  }
-  const rows = [...passes.values()].sort(
-    (a, b) => Date.parse(b.observed_at) - Date.parse(a.observed_at)
-  );
+  const rows = currentPasses(data);
   for (const row of rows) {
     const entry = health.get(row.field_id) ?? { observations: [], latestClear: null };
     if (entry.observations.length >= repository.PASSES_PER_FIELD) {
@@ -128,6 +142,46 @@ export async function listFieldHealth(
   return health;
 }
 
+// Readings older than this say little about the crop today.
+export const WATCH_WINDOW_DAYS = 30;
+
+export type WatchPass = {
+  observedAt: string;
+  values: { ndvi: number | null };
+  rasterPath: string | null;
+};
+
+export type CropWatch = {
+  // Fields with a usable reading in the window.
+  readCount: number;
+  counts: FieldCounts;
+  watched: WatchedField<WatchPass>[];
+};
+
+// Fields across the caller's area whose latest reading is worth a look.
+export async function loadCropWatch(context: CropHealthContext, now: Date): Promise<CropWatch> {
+  const since = new Date(now.getTime() - WATCH_WINDOW_DAYS * 86_400_000).toISOString();
+  const { data, error } = await repository.listRecentVigour(
+    context.supabase,
+    context.organizationId,
+    since
+  );
+  if (error) {
+    throw new Error("Unable to load the crop watch list.");
+  }
+  const passes = new Map<string, WatchPass[]>();
+  for (const row of currentPasses(data)) {
+    const pass = {
+      observedAt: row.observed_at,
+      values: { ndvi: toNumber(row.ndvi_mean) },
+      rasterPath: row.raster_path,
+    };
+    passes.set(row.field_id, [...(passes.get(row.field_id) ?? []), pass]);
+  }
+  const watched = cropWatch(passes);
+  return { readCount: passes.size, counts: fieldCounts(passes.size, watched), watched };
+}
+
 export type ScanStatus = { lastCheckedAt: string; lastError: string | null };
 
 // When the satellite worker last looked at the field, or null if never.
@@ -150,7 +204,7 @@ export async function getScanStatus(
 // cannot be read; screens then show the field averages without a map.
 export async function loadPixelCells(
   context: CropHealthContext,
-  observation: Observation
+  observation: Pick<Observation, "rasterPath">
 ): Promise<PixelCell[] | null> {
   if (!observation.rasterPath) {
     return null;

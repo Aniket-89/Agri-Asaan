@@ -7,15 +7,22 @@ import {
   addDays,
   availableBookingActions,
   bookingDateWindow,
+  bookingTasks,
+  firstBusyDay,
+  groupBookings,
+  isLateBooking,
   canAssignBooking,
   canStartJob,
   countByStatus,
   groupPilotJobs,
+  weekOf,
+  workByDay,
   type BookingActor,
   type BookingStatus,
 } from "./booking.rules";
 import {
   assignBookingSchema,
+  bookingPlanFilterSchema,
   bookingStatusChangeSchema,
   completeJobSchema,
   createBookingSchema,
@@ -353,5 +360,139 @@ describe("countByStatus", () => {
     expect(counts.verified).toBe(1);
     expect(counts.confirmed).toBe(0);
     expect(Object.keys(counts)).toHaveLength(8);
+  });
+});
+
+describe("bookingTasks (the admin's work queue)", () => {
+  const today = "2026-12-14";
+  const booking = (status: BookingStatus, preferredDate: string) => ({ status, preferredDate });
+
+  it("names the task for each status", () => {
+    expect(
+      bookingTasks(
+        [
+          booking("requested", "2026-12-15"),
+          booking("confirmed", "2026-12-16"),
+          booking("completed", "2026-12-17"),
+        ],
+        today
+      ).map((entry) => entry.task)
+    ).toEqual(["review", "assign", "verify"]);
+  });
+
+  it("chases assigned and started jobs only once their date has passed", () => {
+    expect(
+      bookingTasks(
+        [
+          booking("assigned", "2026-12-12"),
+          booking("in_progress", "2026-12-13"),
+          booking("assigned", today),
+          booking("in_progress", today),
+        ],
+        today
+      ).map((entry) => [entry.booking.preferredDate, entry.task])
+    ).toEqual([
+      ["2026-12-12", "late"],
+      ["2026-12-13", "late"],
+    ]);
+  });
+
+  it("leaves out closed bookings and puts the soonest date first", () => {
+    expect(
+      bookingTasks(
+        [
+          booking("requested", "2026-12-20"),
+          booking("cancelled", "2026-12-10"),
+          booking("rejected", "2026-12-10"),
+          booking("verified", "2026-12-10"),
+          booking("confirmed", "2026-12-11"),
+        ],
+        today
+      ).map((entry) => entry.booking.preferredDate)
+    ).toEqual(["2026-12-11", "2026-12-20"]);
+  });
+});
+
+describe("weekOf", () => {
+  it("runs Monday to Sunday, whichever day it is", () => {
+    const week = weekOf("2026-12-14");
+    expect([week[0], week[6], week.length]).toEqual(["2026-12-14", "2026-12-20", 7]);
+    expect(weekOf("2026-12-20")).toEqual(week);
+    expect(weekOf("2027-01-01")[0]).toBe("2026-12-28");
+  });
+});
+
+describe("workByDay", () => {
+  it("splits each day's agreed acres into done and still to do", () => {
+    const booking = (status: BookingStatus, preferredDate: string, totalAcres: number) => ({
+      status,
+      preferredDate,
+      totalAcres,
+    });
+    expect(
+      workByDay(
+        [
+          booking("completed", "2026-12-14", 3),
+          booking("verified", "2026-12-14", 2),
+          booking("assigned", "2026-12-14", 4),
+          // Not agreed, or called off.
+          booking("requested", "2026-12-14", 10),
+          booking("cancelled", "2026-12-14", 10),
+          booking("confirmed", "2026-12-21", 10),
+        ],
+        ["2026-12-14", "2026-12-15"]
+      )
+    ).toEqual([
+      { date: "2026-12-14", jobs: 3, jobsDone: 2, acresDone: 5, acresLeft: 4 },
+      { date: "2026-12-15", jobs: 0, jobsDone: 0, acresDone: 0, acresLeft: 0 },
+    ]);
+  });
+});
+
+describe("the day planner", () => {
+  const on = (preferredDate: string, slot: string | null = null) => ({ preferredDate, slot });
+
+  it("opens on the first day from today that has work", () => {
+    const week = [on("2026-12-19"), on("2026-12-12"), on("2026-12-15")];
+    expect(firstBusyDay(week, "2026-12-14")).toBe("2026-12-15");
+    expect(firstBusyDay([...week, on("2026-12-14")], "2026-12-14")).toBe("2026-12-14");
+  });
+
+  it("opens on today when nothing is ahead", () => {
+    expect(firstBusyDay([on("2026-12-12")], "2026-12-14")).toBe("2026-12-14");
+    expect(firstBusyDay([], "2026-12-14")).toBe("2026-12-14");
+  });
+
+  it("groups by slot in time order, bookings without one last", () => {
+    const day = [on("a", null), on("b", "16:00"), on("c", "06:00"), on("d", "16:00")];
+    expect(
+      groupBookings(day, (booking) => booking.slot).map((group) => [
+        group.key,
+        group.bookings.map((booking) => booking.preferredDate).join(),
+      ])
+    ).toEqual([
+      ["06:00", "c"],
+      ["16:00", "b,d"],
+      [null, "a"],
+    ]);
+  });
+
+  it("calls only open bookings of past days late", () => {
+    const late = (status: "assigned" | "completed" | "cancelled", preferredDate: string) =>
+      isLateBooking({ status, preferredDate }, "2026-12-14");
+    expect(late("assigned", "2026-12-13")).toBe(true);
+    expect(late("assigned", "2026-12-14")).toBe(false);
+    expect(late("completed", "2026-12-13")).toBe(false);
+    expect(late("cancelled", "2026-12-13")).toBe(false);
+  });
+
+  it("drops filters it does not know instead of failing", () => {
+    expect(
+      bookingPlanFilterSchema.parse({ q: "  ", status: "nope", region: "x", day: "soon" })
+    ).toEqual({});
+    expect(bookingPlanFilterSchema.parse({ q: " Ramesh ", status: "late" })).toEqual({
+      q: "Ramesh",
+      status: "late",
+    });
   });
 });

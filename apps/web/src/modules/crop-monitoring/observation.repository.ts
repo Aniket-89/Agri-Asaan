@@ -33,6 +33,29 @@ export async function listObservations(supabase: Client, tenantId: string, field
   );
 }
 
+// PostgREST's row cap. Newest first, so past it only the older passes of a
+// very large organization go missing.
+const RECENT_LIMIT = 1000;
+
+// Usable vigour readings of every active field the caller can read (RLS)
+// since a time, newest first.
+export async function listRecentVigour(supabase: Client, tenantId: string, since: string) {
+  return supabase
+    .from("field_observations")
+    .select(
+      "field_id, observed_at, source, processing_version, quality, ndvi_mean, raster_path, boundary_at, field:fields!inner(boundary_updated_at, is_active)"
+    )
+    .eq("tenant_id", tenantId)
+    .eq("field.is_active", true)
+    .in("processing_version", [...PROCESSING_VERSIONS])
+    .neq("quality", "cloudy")
+    .not("ndvi_mean", "is", null)
+    .not("boundary_at", "is", null)
+    .gte("observed_at", since)
+    .order("observed_at", { ascending: false })
+    .limit(RECENT_LIMIT);
+}
+
 export async function getScanStatus(supabase: Client, tenantId: string, fieldId: string) {
   return supabase
     .from("field_scan_status")
