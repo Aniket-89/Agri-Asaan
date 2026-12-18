@@ -7,12 +7,15 @@ import type { Branding } from "@/modules/branding";
 export const APP_BACKGROUND = "#f5f7f4";
 
 // Every icon the app serves, by file name under /pwa/. A maskable icon keeps
-// its mark inside the middle 80%, which Android may crop to a circle.
+// its mark inside the middle 80%, which Android may crop to a circle. The
+// browser-tab icon fills its square on a clear background, so it shows on
+// light and dark tabs alike.
 export const PWA_ICONS = {
-  "icon-192.png": { size: 192, mark: 0.76, purpose: "any" },
-  "icon-512.png": { size: 512, mark: 0.76, purpose: "any" },
-  "maskable-512.png": { size: 512, mark: 0.56, purpose: "maskable" },
-  "apple-touch.png": { size: 180, mark: 0.7, purpose: "any" },
+  "icon-192.png": { size: 192, mark: 0.76, purpose: "any", background: "#ffffff" },
+  "icon-512.png": { size: 512, mark: 0.76, purpose: "any", background: "#ffffff" },
+  "maskable-512.png": { size: 512, mark: 0.56, purpose: "maskable", background: "#ffffff" },
+  "apple-touch.png": { size: 180, mark: 0.7, purpose: "any", background: "#ffffff" },
+  "favicon-32.png": { size: 32, mark: 1, purpose: "any", background: "transparent" },
 } as const;
 
 export type PwaIconFile = keyof typeof PWA_ICONS;

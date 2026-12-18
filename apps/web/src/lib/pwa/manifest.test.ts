@@ -41,6 +41,7 @@ describe("isPwaIconFile", () => {
   it("accepts only the served icons", () => {
     expect(isPwaIconFile("icon-192.png")).toBe(true);
     expect(isPwaIconFile("maskable-512.png")).toBe(true);
+    expect(isPwaIconFile("favicon-32.png")).toBe(true);
     expect(isPwaIconFile("../secret.png")).toBe(false);
     expect(isPwaIconFile("toString")).toBe(false);
   });

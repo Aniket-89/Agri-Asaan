@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   transpilePackages: ["@agri/shared"],
   agentRules: false,
+  // Browsers that ask for /favicon.ico get the brand's tab icon (ADR 0041).
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/pwa/favicon-32.png" }];
+  },
   // The service worker is checked for updates on every visit (ADR 0041).
   async headers() {
     return [

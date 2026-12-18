@@ -15,6 +15,9 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="icon" href="/pwa/favicon-32.png" sizes="32x32" type="image/png" />
+      </head>
       <body
         style={{
           margin: 0,
