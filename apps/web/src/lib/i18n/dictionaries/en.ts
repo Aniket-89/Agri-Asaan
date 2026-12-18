@@ -101,6 +101,7 @@ export const en = {
   },
   shell: {
     back: "Back",
+    loading: "Loading",
     navigation: "Main navigation",
     home: "Home",
     more: "More",

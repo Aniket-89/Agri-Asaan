@@ -39,6 +39,13 @@ village.
     static, bilingual `/offline.html` shown;
   - is served with `no-cache` so updates are picked up on the next visit, and
     clears older `agri-` caches when a new version activates.
+- **Launch splash** (added 2026-12-16): the brand's `/pwa/` icon on the page
+  colour with a soft pulse and a moving line, shown once each time the app or
+  tab is opened and skipped on reloads in the same session (a head script
+  checks `sessionStorage` before the first paint). It is part of the static
+  shell, so it paints at once, fades out when the app is interactive (shown
+  for at least 0.7 s), and CSS hides it after 8 s whatever happens. Calm
+  under reduced motion. Moving between pages never shows it.
 - The proxy leaves `pwa/`, `sw.js`, `offline.html` and `manifest.webmanifest`
   without a locale prefix.
 
