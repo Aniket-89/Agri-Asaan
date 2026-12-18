@@ -27,6 +27,10 @@ village.
   the organization's initial on its colour. The logo is fetched from our own
   storage address (built by `brandLogoUrl`, never from the request), checked
   for type and size, and falls back if it cannot be loaded.
+- **Browser-tab icon** (added 2026-12-18): `/pwa/favicon-32.png`, drawn the
+  same way but filling its square on a clear background; `/favicon.ico` is
+  rewritten to it. It replaces the default Next.js `favicon.ico`, which
+  showed the framework's logo for every brand.
 - **The manifest link and Apple tags are fixed tags in the root layout's
   head.** Request-time metadata streams into the body, where browsers ignore
   a manifest; the tags need no request data because the manifest and icons

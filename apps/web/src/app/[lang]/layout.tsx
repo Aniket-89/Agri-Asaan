@@ -65,6 +65,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           manifest. The manifest and icons pick the brand from the hostname. */}
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/pwa/favicon-32.png" sizes="32x32" type="image/png" />
+        <link rel="icon" href="/pwa/icon-192.png" sizes="192x192" type="image/png" />
         <link rel="apple-touch-icon" href="/pwa/apple-touch.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

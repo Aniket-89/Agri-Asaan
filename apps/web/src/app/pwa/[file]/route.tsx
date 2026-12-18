@@ -37,7 +37,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/pwa/[fil
   if (!isPwaIconFile(file)) {
     return new Response(null, { status: 404 });
   }
-  const { size, mark } = PWA_ICONS[file];
+  const { size, mark, background } = PWA_ICONS[file];
   const branding = await getRequestBranding();
   const inner = Math.round(size * mark);
   const logo = branding.logoUrl ? await logoDataUrl(branding.logoUrl) : null;
@@ -73,7 +73,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/pwa/[fil
       style={{
         width: "100%",
         height: "100%",
-        background: "#ffffff",
+        background,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
