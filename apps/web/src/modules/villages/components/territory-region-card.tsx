@@ -480,7 +480,6 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
                     <PlacePicker
                       key={region.tehsils.map((tehsil) => tehsil.code).join(",")}
                       districts={places.districts}
-                      tehsils={places.tehsils}
                       level="tehsil"
                       className={controlOnTintClass}
                       labels={{
@@ -491,6 +490,8 @@ export function TerritoryRegionCard({ region, overview, places, actions, t }: Pr
                         tehsil: t.tehsil,
                         chooseTehsil: t.chooseTehsil,
                         tehsilHint: t.tehsilOverrideHint,
+                        loadingTehsils: t.loadingTehsils,
+                        tehsilsFailed: t.tehsilsFailed,
                       }}
                     />
                     <Button variant="secondary" block>

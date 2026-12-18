@@ -108,7 +108,6 @@ export function FarmerAddressFields({ places, t }: { places: Places; t: Dictiona
     <>
       <PlacePicker
         districts={places.districts}
-        tehsils={places.tehsils}
         level="tehsil"
         className={controlClass}
         labels={{
@@ -119,6 +118,8 @@ export function FarmerAddressFields({ places, t }: { places: Places; t: Dictiona
           tehsil: t.tehsil,
           chooseTehsil: t.chooseTehsil,
           tehsilHint: t.tehsilHint,
+          loadingTehsils: t.loadingTehsils,
+          tehsilsFailed: t.tehsilsFailed,
         }}
       />
       <Field label={t.pincode} hint={t.pincodeHint}>

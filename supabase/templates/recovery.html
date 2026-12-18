@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5">
+    <h2>Reset your password</h2>
+    <p>
+      Someone asked to reset the password for this email. Open the link below on your phone to
+      choose a new password. It works once and expires in an hour.
+    </p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/api/auth/confirm?token_hash={{ .TokenHash }}&type=recovery"
+        style="
+          display: inline-block;
+          padding: 12px 20px;
+          background: #111827;
+          color: #ffffff;
+          text-decoration: none;
+          border-radius: 6px;
+        "
+        >Choose a new password</a
+      >
+    </p>
+    <p style="font-size: 13px; color: #6b7280">
+      पासवर्ड रीसेट करने का अनुरोध किया गया है। नया पासवर्ड चुनने के लिए ऊपर दिए गए लिंक पर जाएँ। यह एक घंटे तक
+      और एक ही बार काम करता है।
+    </p>
+    <p style="font-size: 13px; color: #6b7280">
+      If you did not ask for this, ignore this email. Your password stays the same.
+    </p>
+  </body>
+</html>

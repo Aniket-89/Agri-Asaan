@@ -65,6 +65,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/[lang]/log
           required
           toggleLabels={{ show: t.login.showPassword, hide: t.login.hidePassword }}
         />
+        <p className="-mt-1 text-right text-sm">
+          <Link
+            className="font-semibold text-brand underline-offset-4 hover:underline"
+            href={withLocale(locale, "/forgot-password")}
+          >
+            {t.login.forgotPassword}
+          </Link>
+        </p>
         <Button block icon={<SignInIcon weight="bold" className="size-5" aria-hidden />}>
           {t.login.submit}
         </Button>
