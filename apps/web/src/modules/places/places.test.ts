@@ -1,53 +1,49 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { listPlaces } from "./places.service";
+import { listPlaces, listTehsils } from "./places.service";
 
-// Districts come back in one request; tehsils page by 1,000.
-function supabaseWith(tehsilCount: number) {
-  const tehsils = Array.from({ length: tehsilCount }, (_, i) => ({
-    code: i + 1,
-    name: `Tehsil ${String(i + 1).padStart(4, "0")}`,
-    district_code: 1,
-  }));
-  const range = vi.fn(async (from: number, to: number) => ({
-    data: tehsils.slice(from, to + 1),
-    error: null,
-  }));
+function districtsClient(rows: unknown[], error: unknown = null) {
   return {
-    range,
-    client: {
-      from: (table: string) => ({
-        select: () => ({
-          order: () =>
-            table === "geo_districts"
-              ? Promise.resolve({
-                  data: [
-                    { code: 2, name: "Agra", state: { name: "Uttar Pradesh" } },
-                    { code: 1, name: "Shimla", state: { name: "Himachal Pradesh" } },
-                  ],
-                  error: null,
-                })
-              : { range },
-        }),
-      }),
-    },
+    from: () => ({ select: () => ({ order: () => Promise.resolve({ data: rows, error }) }) }),
   };
 }
 
 describe("listPlaces", () => {
-  it("reads every tehsil, past the 1,000-row page limit", async () => {
-    const { client, range } = supabaseWith(1117);
+  it("orders districts by state, then name", async () => {
+    const client = districtsClient([
+      { code: 2, name: "Agra", state: { name: "Uttar Pradesh" } },
+      { code: 552, name: "South Goa", state: { name: "Goa" } },
+      { code: 551, name: "North Goa", state: { name: "Goa" } },
+    ]);
     const places = await listPlaces(client as never);
-    expect(places.tehsils).toHaveLength(1117);
-    expect(range).toHaveBeenCalledTimes(2);
+    expect(places.districts.map((district) => district.name)).toEqual([
+      "North Goa",
+      "South Goa",
+      "Agra",
+    ]);
   });
 
-  it("orders districts by state, then name", async () => {
-    const { client } = supabaseWith(1);
-    const places = await listPlaces(client as never);
-    expect(places.districts.map((district) => district.stateName)).toEqual([
-      "Himachal Pradesh",
-      "Uttar Pradesh",
-    ]);
+  it("refuses a list cut off at the API's row limit", async () => {
+    const rows = Array.from({ length: 1000 }, (_, i) => ({
+      code: i,
+      name: `D${i}`,
+      state: { name: "S" },
+    }));
+    await expect(listPlaces(districtsClient(rows) as never)).rejects.toThrow();
+  });
+
+  it("fails loudly when the database fails", async () => {
+    await expect(listPlaces(districtsClient([], { message: "down" }) as never)).rejects.toThrow();
+  });
+});
+
+describe("listTehsils", () => {
+  it("reads only the chosen district's tehsils", async () => {
+    const eq = vi.fn(() => ({
+      order: () => Promise.resolve({ data: [{ code: 5, name: "Ponda" }], error: null }),
+    }));
+    const client = { from: () => ({ select: () => ({ eq }) }) };
+    expect(await listTehsils(client as never, 552)).toEqual([{ code: 5, name: "Ponda" }]);
+    expect(eq).toHaveBeenCalledWith("district_code", 552);
   });
 });

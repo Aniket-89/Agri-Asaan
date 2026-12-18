@@ -28,10 +28,27 @@ export const en = {
     hidePassword: "Hide password",
     submit: "Sign in",
     createAccount: "Create an account",
+    forgotPassword: "Forgot password?",
     errors: {
       invalid_credentials: "Email or password is incorrect.",
       link_invalid:
         "This link is invalid or has expired. Ask your regional admin for a new invite.",
+    },
+  },
+  forgotPassword: {
+    title: "Reset your password",
+    intro: "Enter the email you sign in with. We will send a link to choose a new password.",
+    email: "Email",
+    submit: "Send reset link",
+    sentTitle: "Check your email",
+    sentText:
+      "If an account uses this email, a reset link is on its way. Open it on this phone. It works once and expires in an hour. Check spam if you do not see it.",
+    backToLogin: "Back to sign in",
+    errors: {
+      invalid_email: "Enter a valid email address.",
+      rate_limited: "Too many requests. Wait a few minutes, then try again.",
+      failed: "The email could not be sent. Try again in a few minutes.",
+      link_expired: "That reset link has expired or was already used. Ask for a new one below.",
     },
   },
   register: {
@@ -46,6 +63,8 @@ export const en = {
     chooseDistrict: "Choose your district",
     tehsil: "Tehsil",
     chooseTehsil: "Choose your tehsil",
+    loadingTehsils: "Loading tehsils…",
+    tehsilsFailed: "Tehsils could not be loaded. Choose the district again to retry.",
     tehsilHint: "Your tehsil tells us which team serves your area.",
     pincode: "Pincode",
     pincodeHint: "6-digit postal code, part of your address.",
@@ -93,9 +112,12 @@ export const en = {
     newPassword: "New password",
     confirmPassword: "Repeat the password",
     savePassword: "Save password",
+    resetPasswordTitle: "Choose a new password",
+    resetPasswordIntro: "Use at least 8 characters. You will stay signed in on this phone.",
     errors: {
       mismatch: "The two passwords do not match.",
       too_short: "Use at least 8 characters.",
+      same_password: "Choose a password different from your current one.",
       failed: "The password could not be saved. Try again, or ask for a new invite.",
     },
   },
@@ -1155,6 +1177,8 @@ export const en = {
     chooseDistrict: "Choose a district",
     addTehsil: "Add a single tehsil",
     chooseTehsil: "Choose a tehsil",
+    loadingTehsils: "Loading tehsils…",
+    tehsilsFailed: "Tehsils could not be loaded. Choose the district again to retry.",
     tehsilOverrideHint: "Use this when one tehsil belongs to a different region than its district.",
     inviteMitra: "Invite a new mitra",
     inviteMitraIntro:

@@ -24,7 +24,7 @@ export async function getSignupOptions(
   hostname: string | null
 ): Promise<SignupOptions> {
   if (!hostname) {
-    return { open: false, villages: [], places: { districts: [], tehsils: [] } };
+    return { open: false, villages: [], places: { districts: [] } };
   }
   const [openResult, villagesResult, places] = await Promise.all([
     supabase.rpc("farmer_registration_open", { p_hostname: hostname }),

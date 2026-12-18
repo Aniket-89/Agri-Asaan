@@ -50,3 +50,16 @@ reliably ("Mathura", "मथुरा", "Mathra").
   Adding many more states would call for loading tehsils per district.
 - LGD codes change rarely; a refresh is a new generated migration.
 - Removing coverage does not move farmers out of a region.
+
+## Update, 2026-12-18: all of India
+
+- The place list now covers all 36 states and union territories (790
+  districts, 7,112 tehsils), from the LGD mirror published 2026-12-08
+  (migration `20261218100000_geo_reference_all_india.sql`, new rows only; the
+  first four states were unchanged in that snapshot). Any organization can
+  now cover any district or tehsil, starting with a request from Goa.
+- Pages carry only the district list (about 800 names). The picker loads the
+  chosen district's tehsils from `/api/places/tehsils?district=`, public
+  reference data cached for a day by the browser and CDN. This replaces "all
+  tehsils grouped by district without JavaScript": without JavaScript a
+  district can still be chosen, but not a tehsil.

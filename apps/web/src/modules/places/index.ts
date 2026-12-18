@@ -1,1 +1,7 @@
-export { listPlaces, type DistrictOption, type Places, type TehsilOption } from "./places.service";
+export {
+  listPlaces,
+  listTehsils,
+  type DistrictOption,
+  type Places,
+  type TehsilOption,
+} from "./places.service";

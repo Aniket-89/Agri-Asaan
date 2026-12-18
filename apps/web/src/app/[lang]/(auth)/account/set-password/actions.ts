@@ -22,6 +22,9 @@ export async function setPasswordAction(formData: FormData) {
     redirect(await localizedPath("/login?error=link_invalid"));
   }
 
+  // Keeps the reset wording on the page if the form comes back with an error.
+  const forReset = formData.get("for") === "reset" ? "&for=reset" : "";
+
   const parsed = setPasswordSchema.safeParse({
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
@@ -29,13 +32,17 @@ export async function setPasswordAction(formData: FormData) {
   if (!parsed.success) {
     const mismatch = parsed.error.issues.some((issue) => issue.path[0] === "confirmPassword");
     redirect(
-      await localizedPath(`/account/set-password?error=${mismatch ? "mismatch" : "too_short"}`)
+      await localizedPath(
+        `/account/set-password?error=${mismatch ? "mismatch" : "too_short"}${forReset}`
+      )
     );
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    redirect(await localizedPath("/account/set-password?error=failed"));
+    // Supabase refuses a new password that matches the current one.
+    const code = error.code === "same_password" ? "same_password" : "failed";
+    redirect(await localizedPath(`/account/set-password?error=${code}${forReset}`));
   }
 
   redirect(await localizedPath("/dashboard"));

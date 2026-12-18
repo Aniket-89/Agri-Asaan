@@ -257,6 +257,12 @@ otp_expiry = 3600
 subject = "You have been invited to the spraying team"
 content_path = "./supabase/templates/invite.html"
 
+# Forgotten passwords: the link goes to /api/auth/confirm (type=recovery), which
+# verifies the token server-side and sends the person to choose a new password.
+[auth.email.template.recovery]
+subject = "Reset your password"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true

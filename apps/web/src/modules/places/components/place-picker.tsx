@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Field } from "@/components/ui";
 
@@ -15,23 +15,46 @@ type Labels = {
   tehsil?: string;
   chooseTehsil?: string;
   tehsilHint?: string;
+  loadingTehsils?: string;
+  tehsilsFailed?: string;
 };
 
-// State, then that state's districts, then (for level "tehsil") that
-// district's tehsils. Only the last code is submitted: `districtCode` for
-// level "district", `subdistrictCode` for level "tehsil". Until a state is
-// chosen (or without JavaScript) the lists show every option grouped, so the
-// form still works on any phone.
+type TehsilList =
+  | { status: "idle" | "loading" | "failed"; tehsils: TehsilOption[] }
+  | { status: "ready"; tehsils: TehsilOption[] };
+
+// Tehsils already fetched in this tab, shared by every picker on the page.
+const tehsilCache = new Map<string, TehsilOption[]>();
+
+async function fetchTehsils(districtCode: string, signal: AbortSignal) {
+  const cached = tehsilCache.get(districtCode);
+  if (cached) {
+    return cached;
+  }
+  const response = await fetch(`/api/places/tehsils?district=${encodeURIComponent(districtCode)}`, {
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`Tehsils request failed (${response.status}).`);
+  }
+  const { tehsils } = (await response.json()) as { tehsils: TehsilOption[] };
+  tehsilCache.set(districtCode, tehsils);
+  return tehsils;
+}
+
+// State, then that state's districts, then (for level "tehsil") the chosen
+// district's tehsils, loaded on demand: all of India has about 7,000
+// tehsils, too many to send with every page (ADR 0023). Only the last code
+// is submitted: `districtCode` for level "district", `subdistrictCode` for
+// level "tehsil".
 export function PlacePicker({
   districts,
-  tehsils = [],
   level,
   labels,
   className,
   required = true,
 }: {
   districts: DistrictOption[];
-  tehsils?: TehsilOption[];
   level: "district" | "tehsil";
   labels: Labels;
   className: string;
@@ -40,14 +63,27 @@ export function PlacePicker({
   const [stateName, setStateName] = useState("");
   const [districtCode, setDistrictCode] = useState("");
   const [tehsilCode, setTehsilCode] = useState("");
+  const [tehsilList, setTehsilList] = useState<TehsilList>({ status: "idle", tehsils: [] });
+
+  useEffect(() => {
+    if (level !== "tehsil" || !districtCode) {
+      return;
+    }
+    const controller = new AbortController();
+    fetchTehsils(districtCode, controller.signal)
+      .then((tehsils) => setTehsilList({ status: "ready", tehsils }))
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setTehsilList({ status: "failed", tehsils: [] });
+        }
+      });
+    return () => controller.abort();
+  }, [level, districtCode]);
 
   const stateNames = [...new Set(districts.map((district) => district.stateName))];
   const stateDistricts = stateName
     ? districts.filter((district) => district.stateName === stateName)
     : districts;
-  const tehsilDistricts = districtCode
-    ? stateDistricts.filter((district) => String(district.code) === districtCode)
-    : stateDistricts;
 
   const districtOptions = stateName
     ? stateDistricts.map((district) => (
@@ -67,6 +103,13 @@ export function PlacePicker({
         </optgroup>
       ));
 
+  const tehsilPlaceholder =
+    tehsilList.status === "loading"
+      ? labels.loadingTehsils
+      : districtCode
+        ? labels.chooseTehsil
+        : labels.chooseDistrict;
+
   return (
     <>
       <Field label={labels.state}>
@@ -77,6 +120,7 @@ export function PlacePicker({
             setStateName(event.target.value);
             setDistrictCode("");
             setTehsilCode("");
+            setTehsilList({ status: "idle", tehsils: [] });
           }}
         >
           <option value="">{labels.chooseState}</option>
@@ -94,8 +138,15 @@ export function PlacePicker({
           required={level === "district" && required}
           value={districtCode}
           onChange={(event) => {
-            setDistrictCode(event.target.value);
+            const code = event.target.value;
+            setDistrictCode(code);
             setTehsilCode("");
+            setTehsilList({ status: code ? "loading" : "idle", tehsils: [] });
+            // Picking a district without a state also fills in the state.
+            const district = districts.find((item) => String(item.code) === code);
+            if (district && !stateName) {
+              setStateName(district.stateName);
+            }
           }}
         >
           <option value="" disabled={level === "district"}>
@@ -105,34 +156,26 @@ export function PlacePicker({
         </select>
       </Field>
       {level === "tehsil" ? (
-        <Field label={labels.tehsil} hint={labels.tehsilHint}>
+        <Field
+          label={labels.tehsil}
+          hint={tehsilList.status === "failed" ? labels.tehsilsFailed : labels.tehsilHint}
+        >
           <select
             className={className}
             name="subdistrictCode"
             required={required}
             value={tehsilCode}
+            aria-busy={tehsilList.status === "loading"}
             onChange={(event) => setTehsilCode(event.target.value)}
           >
             <option value="" disabled>
-              {labels.chooseTehsil}
+              {tehsilPlaceholder}
             </option>
-            {tehsilDistricts.map((district) => {
-              const options = tehsils
-                .filter((tehsil) => tehsil.districtCode === district.code)
-                .map((tehsil) => (
-                  <option key={tehsil.code} value={tehsil.code}>
-                    {tehsil.name}
-                  </option>
-                ));
-              // One district chosen: a plain list; otherwise grouped.
-              return districtCode ? (
-                options
-              ) : (
-                <optgroup key={district.code} label={`${district.name}, ${district.stateName}`}>
-                  {options}
-                </optgroup>
-              );
-            })}
+            {tehsilList.tehsils.map((tehsil) => (
+              <option key={tehsil.code} value={tehsil.code}>
+                {tehsil.name}
+              </option>
+            ))}
           </select>
         </Field>
       ) : null}

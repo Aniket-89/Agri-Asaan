@@ -19,7 +19,9 @@ import { setPasswordAction } from "./actions";
 export const instant = false;
 
 const searchSchema = z.object({
-  error: z.enum(["mismatch", "too_short", "failed"]).optional().catch(undefined),
+  error: z.enum(["mismatch", "too_short", "same_password", "failed"]).optional().catch(undefined),
+  // "reset": arrived from a forgotten-password email, not an invite.
+  for: z.literal("reset").optional().catch(undefined),
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,13 +54,18 @@ async function SetPasswordForm({
     <form action={setPasswordAction} className="space-y-4">
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-card bg-olive-100 text-olive-700 "
+        className="flex size-14 items-center justify-center rounded-card bg-brand-soft text-brand"
       >
         <KeyIcon className="size-8" />
       </span>
-      <h1 className="text-2xl font-bold tracking-tight text-ink">{t.setPasswordTitle}</h1>
-      <p className="text-ink-muted">{t.setPasswordIntro}</p>
+      <h1 className="text-2xl font-bold tracking-tight text-ink">
+        {search.for === "reset" ? t.resetPasswordTitle : t.setPasswordTitle}
+      </h1>
+      <p className="text-ink-muted">
+        {search.for === "reset" ? t.resetPasswordIntro : t.setPasswordIntro}
+      </p>
       {search.error ? <StatusBanner kind="error" text={t.errors[search.error]} /> : null}
+      {search.for ? <input type="hidden" name="for" value={search.for} /> : null}
       {/* Lets password managers associate the new password with the account. */}
       <input
         type="email"
