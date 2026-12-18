@@ -99,6 +99,7 @@ export const hi: Dictionary = {
   },
   shell: {
     back: "वापस",
+    loading: "लोड हो रहा है",
     navigation: "मुख्य नेविगेशन",
     home: "होम",
     more: "और",

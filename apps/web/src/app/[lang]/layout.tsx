@@ -3,11 +3,13 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import { connection } from "next/server";
 
+import { AppSplash } from "@/components/shared/app-splash";
 import { ServiceWorker } from "@/components/shared/service-worker";
 import { getRequestBranding } from "@/lib/branding/request-branding";
 import { LOCALES } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { APP_BACKGROUND } from "@/lib/pwa/manifest";
+import { SPLASH_SKIP_SCRIPT } from "@/lib/pwa/splash";
 import "../globals.css";
 
 // Inter for Latin text and numbers; Noto Sans Devanagari for Hindi, which
@@ -49,10 +51,15 @@ async function RequestTimeMarker() {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
-  const { locale } = await getDictionary();
+  const { locale, t } = await getDictionary();
 
   return (
-    <html lang={locale} className={`${inter.variable} ${devanagari.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the splash script may mark <html> before React loads.
+    <html
+      lang={locale}
+      className={`${inter.variable} ${devanagari.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       {/* The installed app (ADR 0041). Fixed tags in the head, not request-time
           metadata: that streams into the body, where browsers ignore a
           manifest. The manifest and icons pick the brand from the hostname. */}
@@ -62,8 +69,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        {/* The launch splash: its icon is fetched first, and it is skipped on
+            reloads within a session. */}
+        <link rel="preload" as="image" href="/pwa/icon-192.png" />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SKIP_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <AppSplash label={t.shell.loading} />
         {children}
         <ServiceWorker />
         {/* Tells Next.js that request-time metadata is intentional while the
