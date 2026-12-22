@@ -3,12 +3,13 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { isWeakPasswordError, newPasswordSchema } from "@/lib/auth/password";
 import { localizedPath } from "@/lib/i18n/request-locale";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const setPasswordSchema = z
   .object({
-    password: z.string().min(8).max(72),
+    password: newPasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((value) => value.password === value.confirmPassword, { path: ["confirmPassword"] });
@@ -33,15 +34,21 @@ export async function setPasswordAction(formData: FormData) {
     const mismatch = parsed.error.issues.some((issue) => issue.path[0] === "confirmPassword");
     redirect(
       await localizedPath(
-        `/account/set-password?error=${mismatch ? "mismatch" : "too_short"}${forReset}`
+        `/account/set-password?error=${mismatch ? "mismatch" : "weak_password"}${forReset}`
       )
     );
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    // Supabase refuses a new password that matches the current one.
-    const code = error.code === "same_password" ? "same_password" : "failed";
+    // Supabase refuses a new password that matches the current one, or one
+    // that breaks its password rule.
+    const code =
+      error.code === "same_password"
+        ? "same_password"
+        : isWeakPasswordError(error)
+          ? "weak_password"
+          : "failed";
     redirect(await localizedPath(`/account/set-password?error=${code}${forReset}`));
   }
 

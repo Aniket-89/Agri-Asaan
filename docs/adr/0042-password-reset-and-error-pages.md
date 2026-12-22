@@ -34,6 +34,9 @@ English "Application error" page, with no Hindi, no brand and no way back.
   small `lib/i18n/error-strings.ts`, so error boundaries do not pull the full
   dictionaries into every page.
 
+- **Update, 2026-12-22:** the confirm route no longer verifies the token on
+  opening; it sends the person to a Continue page that does (ADR 0043).
+
 ## Consequences
 
 - Farmers without an email address still cannot recover access themselves;

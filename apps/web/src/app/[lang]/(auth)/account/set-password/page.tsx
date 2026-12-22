@@ -19,7 +19,10 @@ import { setPasswordAction } from "./actions";
 export const instant = false;
 
 const searchSchema = z.object({
-  error: z.enum(["mismatch", "too_short", "same_password", "failed"]).optional().catch(undefined),
+  error: z
+    .enum(["mismatch", "weak_password", "same_password", "failed"])
+    .optional()
+    .catch(undefined),
   // "reset": arrived from a forgotten-password email, not an invite.
   for: z.literal("reset").optional().catch(undefined),
 });

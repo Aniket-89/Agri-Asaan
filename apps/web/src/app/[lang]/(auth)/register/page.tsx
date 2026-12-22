@@ -18,7 +18,13 @@ import { registerAction } from "./actions";
 
 const searchSchema = z.object({
   error: z
-    .enum(["invalid_registration", "registration_failed", "email_in_use", "closed"])
+    .enum([
+      "invalid_registration",
+      "weak_password",
+      "registration_failed",
+      "email_in_use",
+      "closed",
+    ])
     .optional()
     .catch(undefined),
 });
