@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { isWeakPasswordError, newPasswordSchema } from "@/lib/auth/password";
 import { getRequestHostname } from "@/lib/branding/request-branding";
 import { localizedPath } from "@/lib/i18n/request-locale";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ import { farmerSignupSchema, getSignupOptions, registerSelfAsFarmer } from "@/mo
 // pilots, admins) are created by administrators.
 const registrationSchema = farmerSignupSchema.extend({
   email: z.email(),
-  password: z.string().min(6).max(72),
+  password: newPasswordSchema,
 });
 
 function formValues(formData: FormData) {
@@ -35,7 +36,13 @@ export async function registerAction(formData: FormData) {
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    redirect(await localizedPath("/register?error=invalid_registration"));
+    // Only the password is wrong: say exactly what a password needs.
+    const onlyPassword = parsed.error.issues.every((issue) => issue.path[0] === "password");
+    redirect(
+      await localizedPath(
+        `/register?error=${onlyPassword ? "weak_password" : "invalid_registration"}`
+      )
+    );
   }
 
   const supabase = await createSupabaseServerClient();
@@ -58,6 +65,9 @@ export async function registerAction(formData: FormData) {
     options: { data: { full_name: parsed.data.fullName } },
   });
 
+  if (isWeakPasswordError(error)) {
+    redirect(await localizedPath("/register?error=weak_password"));
+  }
   if (error?.code === "user_already_exists") {
     redirect(await localizedPath("/register?error=email_in_use"));
   }

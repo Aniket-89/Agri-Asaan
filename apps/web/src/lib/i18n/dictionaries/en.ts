@@ -51,6 +51,16 @@ export const en = {
       link_expired: "That reset link has expired or was already used. Ask for a new one below.",
     },
   },
+  emailLink: {
+    continue: "Continue",
+    inviteTitle: "You're invited",
+    inviteText: "Tap Continue to set up your account and choose a password.",
+    recoveryTitle: "Reset your password",
+    recoveryText: "Tap Continue to choose a new password. The link works once.",
+    signedInAs:
+      "You are signed in as {email} on this phone. Continuing switches to the account this link was sent to.",
+    notYou: "Did not ask for this? Close this page. Nothing changes unless you tap Continue.",
+  },
   register: {
     title: "Register as a farmer",
     intro: "Create your account to book drone spraying for your fields.",
@@ -76,14 +86,15 @@ export const en = {
     villageNotListed: "My village isn't listed",
     email: "Email",
     password: "Password",
-    passwordHint: "At least 6 characters.",
+    passwordHint: "At least 8 characters, with letters and numbers.",
     consent:
       "I agree to {brand} storing my name, mobile number, address, and field details to provide spraying services.",
     submit: "Create account",
     haveAccount: "Already have an account? Sign in",
     errors: {
       invalid_registration:
-        "Check the details: your name, a 10-digit mobile number, a 6-digit pincode, your village or town, your address, a valid email, a password of 6 or more characters, and the consent box.",
+        "Check the details: your name, a 10-digit mobile number, a 6-digit pincode, your village or town, your address, a valid email, a password of 8 or more characters with letters and numbers, and the consent box.",
+      weak_password: "Use a password of at least 8 characters, with both letters and numbers.",
       invalid:
         "Check your name, 10-digit mobile number, 6-digit pincode, village or town, address, and the consent box.",
       registration_failed: "The account could not be created. Try again in a moment.",
@@ -108,15 +119,16 @@ export const en = {
   account: {
     setPasswordTitle: "Set your password",
     setPasswordIntro:
-      "Choose a password to finish setting up your account. Use at least 8 characters.",
+      "Choose a password to finish setting up your account. Use at least 8 characters, with letters and numbers.",
     newPassword: "New password",
     confirmPassword: "Repeat the password",
     savePassword: "Save password",
     resetPasswordTitle: "Choose a new password",
-    resetPasswordIntro: "Use at least 8 characters. You will stay signed in on this phone.",
+    resetPasswordIntro:
+      "Use at least 8 characters, with letters and numbers. You will stay signed in on this phone.",
     errors: {
       mismatch: "The two passwords do not match.",
-      too_short: "Use at least 8 characters.",
+      weak_password: "Use at least 8 characters, with both letters and numbers.",
       same_password: "Choose a password different from your current one.",
       failed: "The password could not be saved. Try again, or ask for a new invite.",
     },

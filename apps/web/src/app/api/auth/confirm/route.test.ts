@@ -17,33 +17,39 @@ function confirm(query: string) {
 const token = "token_hash=abcdefghijklmnop";
 
 describe("GET /api/auth/confirm", () => {
-  beforeEach(() => verifyOtp.mockReset().mockResolvedValue({ error: null }));
+  beforeEach(() => verifyOtp.mockReset());
 
-  it("sends a verified invite to set a password", async () => {
+  it("sends an invite link to the Continue page without using it", async () => {
     const response = await confirm(`${token}&type=invite`);
-    expect(response.headers.get("location")).toBe("/en/account/set-password");
-    expect(verifyOtp).toHaveBeenCalledWith({ type: "invite", token_hash: "abcdefghijklmnop" });
+    expect(response.headers.get("location")).toBe(
+      "/en/email-link?token_hash=abcdefghijklmnop&type=invite"
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(verifyOtp).not.toHaveBeenCalled();
   });
 
-  it("sends a verified reset link to choose a new password", async () => {
+  it("sends a reset link to the Continue page without using it", async () => {
     const response = await confirm(`${token}&type=recovery`);
-    expect(response.headers.get("location")).toBe("/en/account/set-password?for=reset");
+    expect(response.headers.get("location")).toBe(
+      "/en/email-link?token_hash=abcdefghijklmnop&type=recovery"
+    );
+    expect(verifyOtp).not.toHaveBeenCalled();
   });
 
-  it("sends an expired reset link back to ask for a new one", async () => {
-    verifyOtp.mockResolvedValue({ error: { message: "expired" } });
-    const response = await confirm(`${token}&type=recovery`);
-    expect(response.headers.get("location")).toBe("/en/forgot-password?error=link_expired");
-  });
-
-  it("refuses other link types without verifying anything", async () => {
+  it("refuses other link types", async () => {
     const response = await confirm(`${token}&type=magiclink`);
     expect(response.headers.get("location")).toBe("/en/login?error=link_invalid");
-    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("refuses a token with unexpected characters", async () => {
+    const response = await confirm("token_hash=abc%26next%3Devil1&type=invite");
+    expect(response.headers.get("location")).toBe("/en/login?error=link_invalid");
   });
 
   it("never follows a destination taken from the link", async () => {
     const response = await confirm(`${token}&type=recovery&next=https://evil.example`);
-    expect(response.headers.get("location")).toBe("/en/account/set-password?for=reset");
+    expect(response.headers.get("location")).toBe(
+      "/en/email-link?token_hash=abcdefghijklmnop&type=recovery"
+    );
   });
 });

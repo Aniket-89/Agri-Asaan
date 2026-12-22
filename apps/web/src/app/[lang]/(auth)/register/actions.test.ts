@@ -42,7 +42,7 @@ function farmerForm(overrides: Record<string, string | null> = {}) {
     addressLine: "Near the fake well",
     consent: "on",
     email: "fake-farmer@example.test",
-    password: "strong-password",
+    password: "strong-password-1",
     ...overrides,
   };
   const formData = new FormData();
@@ -99,6 +99,26 @@ describe("registerAction", () => {
     expect(mocks.signUp).not.toHaveBeenCalled();
   });
 
+  it("explains a weak password instead of a general error", async () => {
+    await expect(registerAction(farmerForm({ password: "short1" }))).rejects.toThrow(
+      "redirect:/en/register?error=weak_password"
+    );
+    await expect(registerAction(farmerForm({ password: "onlyletters" }))).rejects.toThrow(
+      "redirect:/en/register?error=weak_password"
+    );
+    expect(mocks.signUp).not.toHaveBeenCalled();
+  });
+
+  it("reports Supabase refusing a weak password", async () => {
+    mocks.signUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { code: "weak_password" },
+    });
+    await expect(registerAction(farmerForm())).rejects.toThrow(
+      "redirect:/en/register?error=weak_password"
+    );
+  });
+
   it("creates no account when the site does not take farmer sign-ups", async () => {
     mockRpc({ open: false, villages: [] });
     await expect(registerAction(farmerForm())).rejects.toThrow(
@@ -133,7 +153,7 @@ describe("registerAction", () => {
 
     expect(mocks.signUp).toHaveBeenCalledWith({
       email: "fake-farmer@example.test",
-      password: "strong-password",
+      password: "strong-password-1",
       options: { data: { full_name: "Fake Farmer" } },
     });
     expect(mocks.rpc).not.toHaveBeenCalledWith("register_self_as_farmer", expect.anything());
